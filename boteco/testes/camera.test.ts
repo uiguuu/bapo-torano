@@ -23,3 +23,14 @@ test('a câmera automática acha a briga, não fica trocando de cena à toa e n�
     console.log(`rodada ${s} ${perfil}: ${a.cortes.length} trocas em ${a.m.t.toFixed(0)} s, viu ${a.vistas} de ${a.mortes} eliminações`);
   }
 });
+
+test('na multidão, a câmera não fica presa numa cena que já acabou', () => {
+  const m = criarMundo(rodadaPadrao('vila', 1)), camera = new Camera(m.planta), auto = new CameraAutomatica(camera); camera.tamanho(1920, 1080); auto.ligada = true; auto.limpar(m);
+  let briga = 0, viu = 0, espera = 0, maior = 0; // aos 36 s a briga que ela mostrava acaba, com outras pelo bairro
+  while (m.t < 45) {
+    m.passo(); for (const e of m.drenar()) { auto.receber(e); if (e.tipo === 'golpe' || e.tipo === 'impacto' || e.tipo === 'jogou') { briga++; if (camera.ve(e.x, e.y, e.z, 0)) viu++; } }
+    auto.quadro(m); camera.quadro(1 / 60, { x: 0, y: 0 });
+    if (m.tick % 60 === 0) { espera = briga && !viu ? espera + 1 : viu ? 0 : espera; maior = Math.max(maior, espera); briga = viu = 0; }
+  }
+  assert.ok(maior <= 3, `${maior} segundos olhando para o vazio`);
+});

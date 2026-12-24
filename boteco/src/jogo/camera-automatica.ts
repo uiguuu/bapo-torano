@@ -12,8 +12,8 @@ const LUGAR_NOVO = 5, URGENTE = 5;
 const PERMANENCIA = 4.5, PERMANENCIA_URGENTE = 1.8, VANTAGEM = 1.5;
 /** Meia-vida do interesse, em segundos, e até onde dois pontos são a mesma cena. */
 const ESFRIA = 2.2, CENA = 5;
-/** No meio da multidão, uma queda só interrompe a cena se for perto dela, e a distância para de contar a partir de tantos metros. */
-const PERTINHO = 6, MAIS_LONGE = 40;
+/** No meio da multidão, uma queda só interrompe a cena se for perto dela; depois da permanência pode ser mais longe, mas não tanto que a câmera chegue com a queda já acabada. E a distância para de contar a partir de tantos metros. */
+const PERTINHO = 6, ALCANCE = 16, MAIS_LONGE = 40;
 /** Rapidez da câmera no dia a dia, e atrás de quem despenca: uma queda dura menos de um segundo. */
 const CALMA = 2.4, ATRAS = 7;
 /** Quanto o miolo da briga pode andar sem puxar a câmera, em metros. Cada golpe desloca o miolo; o quadro só vai atrás quando a briga muda mesmo de lugar. */
@@ -22,7 +22,9 @@ const SOLTA = 1.3;
 const MUDA_ALTURA = 1.6, ASSENTA = 3;
 
 /** Com muita gente há dezenas de brigas ao mesmo tempo: fica mais tempo em cada uma, prefere a vizinha à do outro lado do mapa e escolhe quatro vezes por segundo em vez de a cada quadro. */
-const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 9, urgente: 5, urgencia: 14, porMetro: 0.09, escolhe: 15, daQueda: 0 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0, daQueda: PERMANENCIA_URGENTE } as const;
+/** Na multidão há sempre outra briga para mostrar. Tantos segundos sem nada acontecer ali e o calor que sobrou não segura mais a câmera; valendo menos que APAGOU, a cena não espera a permanência inteira. */
+const SOSSEGO = 2, APAGOU = 2.5;
+const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 9, apagada: 3.5, urgente: 5, urgencia: 14, porMetro: 0.09, escolhe: 15, daQueda: 2 } as const, QUIETO = { permanencia: PERMANENCIA, apagada: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0, daQueda: PERMANENCIA_URGENTE } as const;
 
 interface Quente { x: number; y: number; z: number; calor: number }
 export interface Plano { x: number; y: number; z: number; altura: number; valor: number }
@@ -34,6 +36,8 @@ export class CameraAutomatica {
   private vistos = new Set<number>();
   private atual: Plano | null = null;
   private desde = -99;
+  /** Quando algo aconteceu pela última vez na cena de agora. */
+  private aceso = -99;
   private t = 0;
   private _ligada = false;
   private queda = new Queda();
@@ -56,7 +60,7 @@ export class CameraAutomatica {
   receber(e: Evento): void {
     let calor = CALOR[e.tipo] ?? 0;
     if (e.tipo === 'entrou' && !this.vistos.has(e.regiao)) { calor = this.vistos.size ? LUGAR_NOVO : 1; this.vistos.add(e.regiao); }
-    if (!calor) return;
+    if (!calor) return; if (this.atual && Math.hypot(this.atual.x - e.x, this.atual.z - e.z) < CENA) this.aceso = this.t;
     const junto = this.modo === QUIETO ? null : this.quentes.find((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.2); if (junto) junto.calor += calor;
     else this.quentes.push({ x: e.x, y: Math.max(0, e.y - 1), z: e.z, calor });
   }
@@ -67,16 +71,17 @@ export class CameraAutomatica {
     this.quentes = this.quentes.filter((q) => q.calor > 0.15);
     if (!this._ligada) return;
     if (this.fim) { this.camera.focarDeLado(this.fim.x, this.fim.z, 13, 0.76, 0.45, this.fim.y); return; }
-    this.modo = m.pessoas.length > MULTIDAO ? NA_MULTIDAO : QUIETO; const { permanencia, urgente, urgencia, escolhe } = this.modo;
+    this.modo = m.pessoas.length > MULTIDAO ? NA_MULTIDAO : QUIETO; const { permanencia, apagada, urgente, urgencia, escolhe } = this.modo;
     if (this.cair(m)) return;
     const tick = this.escolheu; if (escolhe && this.atual && m.tick >= tick && m.tick - tick < escolhe) { const c = this.atual!; this.camera.focar(c.x, c.z, c.altura, c.y); return; }
+    if (escolhe && this.atual && m.t - Math.max(this.aceso, this.desde) > SOSSEGO) { const c = this.atual; this.quentes = this.quentes.filter((q) => Math.hypot(q.x - c.x, q.z - c.z) >= CENA); }
     const melhor = this.escolher(m), { atual } = this, faz = m.t - this.desde;
     this.escolheu = m.tick;
     if (!melhor) { if (atual && faz > permanencia) { this.atual = null; this.desde = m.t; } if (!this.atual) this.camera.enquadrar(); return; }
     // A cena de agora continua valendo enquanto houver algo perto dela; ela anda junto com a briga.
     const mesma = atual && Math.hypot(melhor.x - atual.x, melhor.z - atual.z) < CENA, aqui = atual ? this.valor(m, atual) : 0;
     if (!atual || mesma) { if (!atual) this.desde = m.t; this.atual = atual ? this.acompanhar(m, atual, melhor) : melhor; if (!atual) this.mexeu = m.t; }
-    else if (faz > permanencia ? melhor.valor > aqui * VANTAGEM : faz > urgente && melhor.valor - aqui > urgencia) { this.atual = melhor; this.desde = this.mexeu = m.t; }
+    else if (faz > (aqui < APAGOU ? apagada : permanencia) ? melhor.valor > aqui * VANTAGEM : faz > urgente && melhor.valor - aqui > urgencia) { this.atual = melhor; this.desde = this.mexeu = m.t; }
     const c = this.atual!; this.camera.focar(c.x, c.z, c.altura, c.y);
   }
 
@@ -87,9 +92,9 @@ export class CameraAutomatica {
     return { x: a.x + (b.x - a.x) * k, y: Math.abs(b.y - a.y) > 0.8 || k ? b.y : a.y, z: a.z + (b.z - a.z) * k, altura: muda ? b.altura : a.altura, valor: b.valor };
   }
 
-  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. Na multidão sempre há outra fervendo, então a cena da queda conta do começo. */
+  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. Na multidão sempre há outra fervendo, então o respiro é um pouco maior. */
   private cair(m: Mundo): boolean {
-    const longe = this.modo.porMetro > 0 ? this.atual : null, p = this.queda.olhar(m, longe && m.t - this.desde < this.modo.permanencia ? (q) => Math.hypot(q.x - longe.x, q.z - longe.z) < PERTINHO : undefined); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
+    const longe = this.modo.porMetro > 0 ? this.atual : null, p = this.queda.olhar(m, longe ? (q) => Math.hypot(q.x - longe.x, q.z - longe.z) < (m.t - this.desde < this.modo.permanencia ? PERTINHO : ALCANCE) : undefined); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
     this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - this.modo.daQueda; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
   }
 
