@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { criarMundo } from '../src/jogo/partida.ts';
 import { lerCodigo } from './apoio/codigo.ts';
-import { abrirBoteco, cameraSozinha, chegou, naBarra, vestir } from './navegador/abrir.mjs';
+import { abrirBoteco, cameraSozinha, chegou, fazer, naBarra, vestir } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const { b, pagina, erros, rede } = await abrirBoteco(), ok = (t) => console.log('ok  ', t);
@@ -101,6 +101,6 @@ async function pixel() {
 }
 
 const partes = { abertura, revisao, instante, busca, camera, turma, telas, pixel }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; }));
 assert.deepEqual(rede, []); assert.deepEqual(erros, []); ok('sem rede e sem erro no console');
 await b.close();

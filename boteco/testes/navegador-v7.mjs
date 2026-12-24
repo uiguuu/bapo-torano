@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { criarMundo } from '../src/jogo/partida.ts';
-import { abrirBoteco, cameraSozinha, chegou, vestir } from './navegador/abrir.mjs';
+import { abrirBoteco, cameraSozinha, chegou, fazer, LENTO, naBarra, vestir } from './navegador/abrir.mjs';
 import { ladeira } from './navegador/endereco.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
@@ -14,12 +14,12 @@ const comecar = async (p) => { await p.click('#iniciar'); await chegou(p); await
 const balanco = (p, quadros = 90) => p.evaluate(async (n) => { const g = window.boteco, c = g.palco.camera.cam, v = c.position.clone(), ponto = () => { v.set(0, 0, 8).project(c); return [v.x * innerWidth / 2, v.y * innerHeight / 2]; }, a = ponto(); let maior = 0; for (let i = 0; i < n; i++) { g.palco.impulso.pedir(1); await new Promise(requestAnimationFrame); const q = ponto(); maior = Math.max(maior, Math.hypot(q[0] - a[0], q[1] - a[1])); } return maior; }, quadros);
 
 async function camera() {
-  const p = await pagina(1280, 720, ladeira(2, 12)); await comecar(p); await p.click('#pausar'); await p.waitForTimeout(700);
+  const p = await pagina(1280, 720, ladeira(2, 12)); await comecar(p); await naBarra(p, '#pausar'); await p.waitForTimeout(700);
   for (const estilo of ['medio', 'original']) for (const metros of [4, 14]) {
-    await vestir(p, estilo); await p.evaluate((metros) => { window.boteco.palco.camera.focar(0, 8, metros); window.boteco.palco.impulso.intensidade = 1; window.boteco.palco.impulso.limpar(); }, metros); await p.waitForTimeout(1300);
+    await vestir(p, estilo); await p.evaluate((metros) => { window.boteco.palco.camera.focar(0, 8, metros); window.boteco.palco.impulso.intensidade = 1; window.boteco.palco.impulso.limpar(); }, metros); await p.waitForTimeout(1300 * LENTO);
     const v = await balanco(p); assert.ok(v > 2 && v < 6.6, `${estilo} a ${metros} m: ${v.toFixed(2)} px`);
   } ok('com o balanço no máximo, um impulso fica abaixo de 7 px, de perto e de longe, nos dois estilos');
-  await p.evaluate(() => { window.boteco.palco.impulso.intensidade = 0; localStorage.setItem('bapo.visual-7', '{"impulso":0}'); }); await p.waitForTimeout(300); assert.equal(await balanco(p), 0); await p.reload(); await p.waitForFunction(() => window.boteco); assert.equal(await p.evaluate(() => window.boteco.palco.impulso.intensidade), 0); await comecar(p); await p.click('#pausar'); await p.waitForTimeout(3500); /* desde a versão 10 a câmera sai das mesas do início e desliza até a cena; só depois dá para medir balanço */ assert.equal(await balanco(p), 0); ok('balanço no zero: a câmera não se mexe nem um pixel, e quem já tinha escolhido isso na versão 8 continua sem balanço'); await p.close();
+  await p.evaluate(() => { window.boteco.palco.impulso.intensidade = 0; localStorage.setItem('bapo.visual-7', '{"impulso":0}'); }); await p.waitForTimeout(300); assert.equal(await balanco(p), 0); await p.reload(); await p.waitForFunction(() => window.boteco); assert.equal(await p.evaluate(() => window.boteco.palco.impulso.intensidade), 0); await comecar(p); await naBarra(p, '#pausar'); await p.waitForTimeout(3500 * LENTO); /* desde a versão 10 a câmera sai das mesas do início e desliza até a cena; só depois dá para medir balanço */ assert.equal(await balanco(p), 0); ok('balanço no zero: a câmera não se mexe nem um pixel, e quem já tinha escolhido isso na versão 8 continua sem balanço'); await p.close();
   const c = await b.newContext({ reducedMotion: 'reduce' }), q = await c.newPage(); await q.goto(new URL('../../Ladeira-v11.html', import.meta.url).href); await q.waitForFunction(() => window.boteco); assert.equal(await q.evaluate(() => window.boteco.palco.impulso.intensidade), 0); await c.close(); ok('quem pede menos movimento no sistema já abre sem balanço');
 }
 async function motoristas() {
@@ -39,10 +39,10 @@ async function tempo() {
 /** Como numa página de projeto do GitHub Pages: o HTML sozinho num subcaminho, e 404 para qualquer outra coisa. */
 async function subcaminho() {
   const pedidos = [], html = readFileSync(new URL('../../Ladeira-v11.html', import.meta.url)), s = createServer((q, r) => { pedidos.push(q.url); if (q.url === '/bapo-torano/' || q.url === '/bapo-torano/index.html') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(html); } else { r.writeHead(404); r.end('não existe'); } });
-  await new Promise((f) => s.listen(0, '127.0.0.1', f)); const url = `http://127.0.0.1:${s.address().port}/bapo-torano/`, p = await b.newPage(), ruins = []; p.on('pageerror', (e) => ruins.push(e.message)); p.on('console', (m) => m.type() === 'error' && ruins.push(m.text()));
+  await new Promise((f) => s.listen(0, '127.0.0.1', f)); s.unref(); const url = `http://127.0.0.1:${s.address().port}/bapo-torano/`, p = await b.newPage(), ruins = []; p.on('pageerror', (e) => ruins.push(e.message)); p.on('console', (m) => m.type() === 'error' && ruins.push(m.text()));
   await p.goto(url + ladeira(2, 12)); await p.waitForFunction(() => window.boteco); await comecar(p); assert.equal(await p.evaluate(() => window.boteco.partida.rodada.semente), 2);
   await p.reload(); await p.waitForFunction(() => window.boteco); assert.equal(await p.evaluate(() => window.boteco.partida.rodada.semente), 2); await p.goto(`${url}index.html`); await p.waitForFunction(() => window.boteco); assert.deepEqual([...new Set(pedidos.map((x) => x.split('#')[0]))].sort(), ['/bapo-torano/', '/bapo-torano/index.html']); assert.deepEqual(ruins, []); await p.close(); s.close(); s.closeAllConnections(); ok(`num subcaminho estático só o próprio HTML é pedido (${pedidos.length} pedidos), com link direto e recarga funcionando`);
 }
 const partes = { camera, motoristas, tempo, subcaminho }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; }));
 assert.deepEqual(rede.filter((u) => !u.startsWith('http://127.0.0.1')), []); assert.deepEqual([...new Set(erros)], []); ok('arquivo aberto direto: sem rede e sem erro no console'); await b.close();

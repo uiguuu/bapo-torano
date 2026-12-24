@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { abrirBoteco, chegou } from './navegador/abrir.mjs';
+import { abrirBoteco, chegou, fazer, LENTO, naBarra } from './navegador/abrir.mjs';
 import { MAXIMO } from '../src/sim/bairro/povoar.ts';
 import { ladeira } from './navegador/endereco.mjs';
 
@@ -21,7 +21,7 @@ async function assistir() {
   ok('um clique começa, com quatro botões e a câmera automática ligada');
 
   await p.waitForTimeout(4500); assert.equal(await opacidade(p), '0'); await foto(p, '3-assistindo');
-  await p.mouse.move(500, 400); await p.waitForTimeout(500); assert.equal(await opacidade(p), '1');
+  await p.mouse.move(500, 400); await p.waitForTimeout(500 * LENTO); assert.equal(await opacidade(p), '1');
   ok('sem mexer no mouse os botões somem, e voltam quando ele mexe');
 
   await p.mouse.move(700, 400); await p.mouse.down(); await p.mouse.move(600, 350, { steps: 5 }); await p.mouse.up();
@@ -71,7 +71,7 @@ async function fim() {
 async function telas() {
   for (const [l, a] of [[390, 844], [844, 390], [1280, 720], [1920, 1080]]) {
     const p = await pagina(l, a);
-    await p.click('#iniciar'); await p.waitForTimeout(200); await p.click('#ver-opcoes'); await p.waitForTimeout(300); await foto(p, `tela-${l}`);
+    await p.click('#iniciar'); await p.waitForTimeout(200); await naBarra(p, '#ver-opcoes'); await p.waitForTimeout(300); await foto(p, `tela-${l}`);
     const fora = await p.$$eval('#barra button, #opcoes, #opcoes *', (q) => q.filter((e) => e.checkVisibility()).map((e) => [e.id || e.tagName, e.getBoundingClientRect()]).filter(([, r]) => r.left < 0 || r.right > innerWidth + 0.5).map(([n]) => n));
     assert.deepEqual(fora, []); await p.close();
   }
@@ -82,7 +82,7 @@ async function telas() {
 async function corte() {
   const p = await pagina(1600, 900, '?oficina'); await p.click('#iniciar'); await p.waitForTimeout(300); assert.deepEqual(await botoes(p), ['Pausar', 'Outra rodada', 'Achar', 'Opções']);
   for (const id of ['painel', 'momentos', 'jogadas', 'diag', 'rever', 'lados', 'medidas', 'narracao', 'semente', 'ajustes', 'ir-oficina']) assert.equal(await p.locator(`#${id}`).count(), 0, id);
-  await p.click('#ver-opcoes'); assert.deepEqual(await p.$$eval('#opcoes input, #opcoes button, #opcoes a, #opcoes textarea, #opcoes summary', (l) => l.filter((e) => e.checkVisibility()).map((e) => e.id || e.textContent)), ['nomes', 'op-som', 'op-sangue', 'op-fps-30', 'op-fps-60', 'op-fps-0', 'Placar geral']);
+  await naBarra(p, '#ver-opcoes'); assert.deepEqual(await p.$$eval('#opcoes input, #opcoes button, #opcoes a, #opcoes textarea, #opcoes summary', (l) => l.filter((e) => e.checkVisibility()).map((e) => e.id || e.textContent)), ['nomes', 'op-som', 'op-sangue', 'op-fps-30', 'op-fps-60', 'op-fps-0', 'Placar geral']);
   await p.evaluate(() => localStorage.setItem('bapo.visual-7', JSON.stringify({ sangue: false, facetado: false, poucos: true, estilo: 'original', impulso: 0 }))); await p.reload(); await p.waitForFunction(() => window.boteco);
   assert.deepEqual(await p.evaluate(() => { const { palco: q } = window.boteco; return [q.sangue, q.impulso.intensidade, q.grossura, q.modelo]; }), [false, 0, 'medio', 'facetado']); ok('não sobrou nada da oficina, e as escolhas da versão 8 valem só no que ainda tem tela'); await p.close();
 }
@@ -97,5 +97,5 @@ async function endereco() {
 }
 
 const partes = { assistir, nomes, fim, telas, corte, endereco }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message.slice(0, 600)); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message.slice(0, 600)); process.exitCode = 1; }));
 assert.deepEqual(rede, []); assert.deepEqual([...new Set(erros)], []); ok('sem rede e sem erro no console'); await b.close();

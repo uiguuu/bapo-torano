@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { abrirBoteco, naBarra } from './navegador/abrir.mjs';
+import { abrirBoteco, fazer, naBarra } from './navegador/abrir.mjs';
 import { ladeira } from './navegador/endereco.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
@@ -51,5 +51,5 @@ async function acesso() {
 }
 
 const partes = { medidas, acesso }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message.slice(0, 900)); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message.slice(0, 900)); process.exitCode = 1; }));
 assert.deepEqual(rede, []); assert.deepEqual([...new Set(erros)], []); ok('sem rede e sem erro no console'); await b.close();

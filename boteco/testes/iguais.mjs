@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { NAVEGADOR, recadoDoProcessador } from './navegador/abrir.mjs';
+import { fazer, LENTO, NAVEGADOR, recadoDoProcessador } from './navegador/abrir.mjs';
 import { ladeira } from './navegador/endereco.mjs';
 const pasta = fileURLToPath(new URL('../resultados/v11/iguais/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const [antes, depois, so] = process.argv.slice(2), quais = so?.split('=')[1]?.split(',');
@@ -15,13 +15,13 @@ const CENAS = {
 };
 const b = await chromium.launch(NAVEGADOR), erros = [];
 async function fotografar(html, [endereco, x, z, metros, passos]) {
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !recadoDoProcessador(m.text()) && erros.push(m.text())); p.on('pageerror', (e) => erros.push(e.message));
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.setDefaultTimeout(30000 * LENTO); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !recadoDoProcessador(m.text()) && erros.push(m.text())); p.on('pageerror', (e) => erros.push(e.message));
   await p.addInitScript(() => {
     let s = 1, t = 1000; const fila = []; window.semear = () => { s = 12345; }; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     window.requestAnimationFrame = (f) => fila.push(f); window.quadro = () => { window.semear(); t += 1000 / 60; for (const f of fila.splice(0)) f(t); };
   });
   await p.goto(pathToFileURL(resolve(html)).href + endereco); await p.waitForFunction(() => { window.quadro(); return window.boteco; }, null, { polling: 30 }); await p.evaluate(async () => { for (let i = 0; i < 60 && window.boteco.pronto === false; i++) { window.quadro(); await new Promise((ok) => setTimeout(ok, 20)); } }); await p.click('#iniciar');
-  await p.waitForFunction(() => { window.quadro(); return window.boteco.mundo.t > 5 && !window.boteco.partida.procurando; }, null, { polling: 5, timeout: 120000 });
+  await p.waitForFunction(() => { window.quadro(); return window.boteco.mundo.t > 5 && !window.boteco.partida.procurando; }, null, { polling: 5, timeout: 120000 * LENTO });
   const r = await p.evaluate(([x, z, metros, passos]) => {
     const g = window.boteco, c = g.palco.camera, a = document.getElementById('camera-auto'); if (a.getAttribute('aria-pressed') === 'true') a.click();
     c.enquadrar(); if (metros) c.focar(x, z, metros); c.quadro(30, { x: 0, y: 0 }); g.palco.poucosQuadros = false; const ate = Math.round(g.mundo.t * 60 - 1e-6) + passos; window.semear();
@@ -38,8 +38,8 @@ const comparar = (a, d) => comparador.evaluate(async ([a, d]) => {
   k.putImageData(o, 0, 0); return { mudou: (mudou / (A.data.length / 4)) * 100, muito: (muito / (A.data.length / 4)) * 100, url: c.toDataURL() };
 }, [a, d]);
 const gravar = (n, u) => writeFileSync(`${pasta}${n}.png`, Buffer.from(u.split(',')[1], 'base64'));
-await Promise.all(Object.entries(CENAS).filter(([n]) => !quais || quais.includes(n)).map(async ([n, c]) => {
+await fazer(Object.entries(CENAS).filter(([n]) => !quais || quais.includes(n)), async ([n, c]) => {
   const [a, d] = [await fotografar(antes, c), await fotografar(depois, c)], r = await comparar(a.url, d.url); gravar(`${n}-antes`, a.url); gravar(`${n}-depois`, d.url); gravar(`${n}-diferenca`, r.url);
   console.log(n.padEnd(14), `${r.mudou.toFixed(3)}% dos pixels mudaram, ${r.muito.toFixed(3)}% mudaram bastante`, a.ass === d.ass ? '' : 'RODADA DIFERENTE');
-}));
+});
 await b.close(); if (erros.length) { console.log([...new Set(erros)]); process.exitCode = 1; }

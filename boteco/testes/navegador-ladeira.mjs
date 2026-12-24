@@ -8,7 +8,7 @@ import { DEMONSTRACOES } from './apoio/demonstracoes.ts';
 import { escreverEndereco } from '../src/jogo/endereco.ts';
 import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
 import { doPerfil } from '../src/sim/perfis.ts';
-import { abrirBoteco, cameraSozinha, chegou, naBarra } from './navegador/abrir.mjs';
+import { abrirBoteco, cameraSozinha, chegou, fazer, naBarra } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const { b, pagina, erros, rede } = await abrirBoteco(), ok = (t) => console.log('ok  ', t);
@@ -59,6 +59,6 @@ async function escolhidas() {
 }
 
 const partes = { abertura, soma, revisao, fogo, andares, escolhidas }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; }));
 assert.deepEqual(rede, []); assert.deepEqual([...new Set(erros)], []); ok('sem rede e sem erro no console');
 await b.close();

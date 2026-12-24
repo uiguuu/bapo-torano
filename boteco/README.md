@@ -1,6 +1,6 @@
 # Bapo Torano · A ladeira
 
-Protótipo descrito em `../GAME_DESIGN.md`. Um pedaço de bairro em descida, com 120 moradores, todos com o corpo do Bapinho e cada um com seu temperamento. O quarteirão da versão 4 e o boteco da versão 3 continuam lá dentro, com as mesmas regras e as mesmas rodadas.
+Protótipo descrito em `../GAME_DESIGN.md`. Um pedaço de bairro em descida, com 120 moradores, todos com o corpo do Bapinho e cada um com seu temperamento. O quarteirão da versão 4 e o boteco da versão 3 continuam lá dentro, com as mesmas regras e as mesmas rodadas. A Vila São Jorge, com 1000 moradores, abre só por endereço.
 
 ## Assistir
 
@@ -21,7 +21,7 @@ No fim aparece o cartaz de quem venceu. **Outra rodada** segue o jogo, **Ver o b
 
 **Opções** tem os nomes do chat, som, sangue e placar geral. Mais nada.
 
-A lista aceita até 2.000 nomes, um por linha ou separados por vírgula. O bairro cresce até 152 moradores para caber mais gente; se ainda sobrarem nomes, cada rodada sorteia quem entra.
+A lista aceita até 2.000 nomes, um por linha ou separados por vírgula. O bairro cresce até 152 moradores para caber mais gente; se ainda sobrarem nomes, cada rodada sorteia quem entra. Na vila cabem 1000.
 
 A rodada começa tranquila. Uma única desavença acontece no bar, e daí em diante só valem as decisões dos moradores. Às vezes ninguém briga, às vezes fica no bar, às vezes desce a escada ou sai pela janela. No fim, entre os sobreviventes, vence quem fez mais bagunça.
 
@@ -55,6 +55,15 @@ As versões anteriores, com roteiros, relatórios, fotos e registros, estão em 
 
 Nada disso tem hora marcada. A frequência medida em rodadas normais está no relatório.
 
+## A Vila São Jorge
+
+Um bairro para 1000 moradores: duas avenidas, dois escadões, uma ladeirinha, feira, praça com coreto, campinho e 15 lugares abertos. Abra com `../Ladeira-v11.html#mapa=vila&rodada=1`. A ladeira continua sendo o mapa que abre sozinho.
+
+- Cada lugar é feito por uma receita, a partir de tipo, tamanho do lote e semente. O bairro é fixo; onde fica cada lugar está em `src/sim/vila/lotes.ts`.
+- As regras são as da ladeira, com contágio menor. Se a briga morrer com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes.
+- Com tanta gente, a câmera automática fica mais tempo em cada cena e prefere a briga vizinha.
+- Pular para um instante distante demora: a rodada é refeita passo a passo.
+
 ## Câmera e balanço
 
 Numa briga comum a câmera não treme, por mais gente que tenha. Só explosão, capotamento e batida forte dentro do quadro dão um empurrão breve, de no máximo 6 pixels em qualquer zoom, e nunca dois seguidos em menos de 2,6 s.
@@ -65,12 +74,12 @@ Quem pede menos movimento no sistema operacional tem a câmera sempre parada. Qu
 
 O endereço da página leva a rodada: `#mapa=ladeira&rodada=5&moradores=120&…`. Quem abrir o mesmo endereço vê a mesma coisa. `node testes/apoio/endereco.ts 5 intenso` escreve um pronto.
 
-- `mapa`: `ladeira`, `quarteirao`, `boteco` ou `patio`. **Outra rodada** continua no mesmo lugar.
+- `mapa`: `ladeira`, `vila`, `quarteirao`, `boteco` ou `patio`. **Outra rodada** continua no mesmo lugar.
 - `t=52.5` abre naquele segundo. `olhar=x,z,altura` põe a câmera num ponto e `olhar=auto` liga a automática.
 - `demonstracao=janela`, `escada`, `cadeira` ou `incendio` arma uma cena na ladeira. Ela não entra no placar geral.
 - Uma lista com mais nomes do que moradores faz o bairro crescer, e a rodada passa a ser outra.
 
-As regras também cabem no endereço, para os testes. Em 1 tudo é igual à versão 3:
+As regras também cabem no endereço, para os testes. Em 1 tudo é igual à versão 3. A vila é a exceção: o que não for dito fica como em `DA_VILA`, em `src/sim/perfis.ts`.
 
 - `preparo`: a espera antes de acertar. `contagio`: até onde uma briga puxa gente. `teimosia`: quanto demora para cansar e fugir. `fragilidade`: quanto cada pancada machuca. `letalidade`: quanto do estrago vira morte em vez de desmaio.
 - `perigos`, `transito`, `tiroteio`, `motoristas`, `briga` e `espalha`: 1 liga. Os três últimos são os moradores ao volante, a briga da versão 6 e a briga que anda pelo bairro.
@@ -137,7 +146,7 @@ Valores em `BAGUNCA`, em `parametros.ts`; regras em `src/sim/regras/bagunca.ts`;
 
 ## Desenvolver
 
-Precisa de Node 24 ou mais novo e do Edge instalado para os testes de navegador.
+Precisa de Node 24 ou mais novo. Os testes de navegador usam o Edge com a placa de vídeo. Em Linux, como na nuvem, usam o Chromium do Playwright desenhando pelo processador: serve para ver se funciona e para fotos, não para medir desempenho.
 
 ```
 npm install
@@ -147,6 +156,10 @@ npm test            # regras, boteco igual à versão 3, quarteirão, revisão, 
 npm run navegador   # testa o Ladeira-v11.html no Edge e o roteiro da v7; fotos em resultados/
 node testes/fotos-telas.mjs    # fotografa cada tela em resultados/v11/; aceita medidas, como 390x844
 node testes/fotos-extremos.mjs # o cartaz com nome comprido, figurinha, empate, ninguém vivo e ninguém brigando
+node testes/navegador-vila.mjs # só a vila no navegador; também vai no npm run navegador
+node testes/foto-vila.mjs pasta 1 70 bar:3,0,14 # pasta, semente, instante e nome:x,z,altura; altura 0 é o mapa inteiro
+node testes/mostruario.mjs pasta # fotografa várias saídas de cada receita
+node testes/apoio/rodadas-vila.ts 1-3 # rodadas da vila até o fim
 npm run preservado  # confere que os arquivos das versões anteriores não mudaram
 npm run provocadas  # repete uma demonstração com muitas sementes; aceita qual, quantas e perfil
 npm run endereco    # escreve o endereço de uma rodada da ladeira
@@ -191,6 +204,8 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Os perfis prontos | `src/sim/perfis.ts` |
 | Posição de móveis do boteco | `src/sim/planta.ts` |
 | Mapa da ladeira: alturas, lojas, móveis, paradas | `src/sim/ladeira/`; a regra de altura é `src/sim/relevo.ts` |
+| Mapa da vila: terreno, lotes, ruas, moradores | `src/sim/vila/`; desenho em `src/cena/vila/` |
+| Receitas dos lugares: bar, padaria, mercado e outros | `src/sim/receitas/`; desenho em `src/cena/receitas/` |
 | Quem dirige, embarca, desce e foge de carro | `src/sim/volante/`: `embarque.ts`, `conducao.ts`, `saida.ts`, `inicio.ts`; vagas e bancos em `lugares.ts` |
 | Carro aberto e gente sentada nele | `src/cena/quarteirao/conversivel.ts`, `src/cena/quarteirao/assento.ts` |
 | Tamanho, cor e duração das explosões | `src/cena/explosao/receitas.ts`; som em `src/jogo/sons/explosao.ts` |
