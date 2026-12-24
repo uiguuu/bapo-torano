@@ -60,11 +60,12 @@ export function decidir(m: Mundo, p: Pessoa): void {
   const gas = lim(p.disposicao, 0, 1);
   // A primeira desavença tem um empurrãozinho pra não murchar sempre.
   const d = m.direcaoDe(p), origem = p.id === d.b && o.culpado === d.a && d.golpes === 0;
+  const denovo = origem && !!d.vezes; // a briga do bairro já morreu uma vez: agora não fica só na conversa
   const escolha = m.rng.peso({
     revidar: Math.max(0.03, brio - medo * 0.55) * gas * cheio * (corporal || o.causa === 'mesa' || o.causa === 'amigo' ? 1.25 : 0.35),
-    satisfacao: corporal ? 0 : (0.25 + p.coragem * 0.7) * gas * cheio,
+    satisfacao: corporal || denovo ? 0 : (0.25 + p.coragem * 0.7) * gas * cheio,
     fugir: origem ? 0 : corporal ? medo * 0.75 : medo * 0.22,
-    ignorar: ((1 - p.pavio) * (1.05 - o.g) * 0.75 + (gas < 0.25 ? 1 : 0)) * (origem ? 0.1 : 1),
+    ignorar: ((1 - p.pavio) * (1.05 - o.g) * 0.75 + (gas < 0.25 ? 1 : 0)) * (denovo ? 0 : origem ? 0.1 : 1),
   });
   p.causa = o.causa;
   p.causadoPor = o.culpado;

@@ -51,10 +51,23 @@ export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
   return r;
 }
 
+/** Tanto tempo parado atrás de algo que não vai sair dali, e o motorista tenta também rente à guia, tantos metros para fora da pista. */
+const SEM_SAIDA = 3, RENTE = 0.6, CABE = 3;
+/** Um corpo no meio da rua fecha as duas faixas por um palmo. Sem isto, o carro e a fila atrás dele ficam ali até o fim da rodada. */
+function passarRente(m: Mundo, c: Carro, l: Livre): Livre {
+  const { pista, contorno = pista } = viaDe(m, c); let melhor = l;
+  for (const z of [pista, contorno, pista - RENTE]) {
+    if (z === c.faixa) continue;
+    const la = livre(m, c, z); if (la.d > melhor.d + (melhor === l ? CABE : 0)) { melhor = la; c.faixa = z; }
+  }
+  return melhor;
+}
+
 /** Corpo no chão, mesa ou carro batido na pista: passa pelo outro lado se der, e volta depois. */
 export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
   const { pista, contorno } = viaDe(m, c);
   if (contorno === undefined || c.manobra || c.destino >= 0) return l; // quem vai estacionar já escolheu por onde
+  if (m.planta.vias && m.tick % 12 === 0 && l.imovel && c.tBloqueado > SEM_SAIDA) return passarRente(m, c, l);
   if (m.tick % 12 === 0) {
     const outra = c.faixa === pista ? contorno : pista, la = livre(m, c, outra);
     if (c.faixa === pista ? l.imovel && l.d < 10 && la.d > l.d + 5 : la.d > 9 && !m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - c.x) < 4)) { c.faixa = outra; return la; }

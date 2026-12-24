@@ -105,7 +105,7 @@ function conduzir(m: Mundo, d: Direcao): void {
   const pronto = a.passoRotina === ESPERANDO_INCIDENTE && (d.tipo !== 'sinuca' || b.passoRotina === ESPERANDO_INCIDENTE);
   if (pronto && d.tipo === 'sinuca' && a.gesto === 'nada' && espera < 90) { a.gesto = 'tacada'; a.tGesto = 1; d.tEtapa = m.t - 100; return; }
   if (pronto && (d.tipo !== 'sinuca' || a.gesto === 'nada')) return acontecer(m, d);
-  if (espera <= 18 || espera >= 90) return;
+  if (espera <= (d.vezes ? PRESSA : 18) || espera >= 90) return;
   // No quarteirão ninguém puxa cadeira do outro lado do bar: quem não conseguiu chegar desiste, e a desavença fica para outra dupla.
   if (m.planta.bairro && d.tipo !== 'sinuca' && dist(a, b) > LONGE_DEMAIS) { desistir(m, a); b.tRotina = 1; d.etapa = 'espera'; d.tInicio = m.t + 1; return; }
   acontecer(m, d); // não conseguiu chegar perto, a reclamação vem de longe
@@ -113,6 +113,8 @@ function conduzir(m: Mundo, d: Direcao): void {
 
 /** Só acontece no pátio, quando não sobra gente sentada para começar outra desavença. */
 const DESISTE_DE_COMECAR = 120;
+/** Segundos que alguém tem para chegar ao lugar quando a briga já morreu uma vez: quem assiste está esperando. */
+const PRESSA = 8;
 /** Distância em que ainda dá para reclamar sem ter chegado ao lugar. */
 const LONGE_DEMAIS = 2.4;
 const EM_ATRITO: ReadonlySet<Estado> = new Set<Estado>(['fugindo', 'reagindo', 'segurado', 'apaziguando']);
@@ -121,7 +123,7 @@ const FORA_DE_ACAO: ReadonlySet<Estado> = new Set<Estado>(['desmaiado', 'acordan
 /** Num bairro grande, uma briga que morreu com pouca gente não é a rodada: o bar volta à rotina e dali a pouco nasce outra desavença. */
 function recomecar(m: Mundo, { envolvidos, vezes }: { envolvidos: number; vezes: number }): boolean {
   const d = m.direcao; if ((d.vezes ?? 0) >= vezes || m.registro.length >= envolvidos || !m.incidentes) return false;
-  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(2, 5), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
+  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(0.3, 1), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
 }
 
 /** Confusão, calmaria e fim da rodada. */
