@@ -6,7 +6,7 @@ O pedido original, a situação de cada item e o que falta estão em `PROGRESSO-
 
 ## A Vila São Jorge
 
-Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou sobre a v11 sem conflito, e a lista completa dos trechos está em `../mapa-novo/INTEGRAR.md`. `mapa-novo/` agora é só referência: mexa aqui.
+Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou sobre a v11 sem conflito, e a lista completa dos trechos está em `../mapa-novo/INTEGRAR.md`. `mapa-novo/` continuou mudando depois disso, com bairros sorteados e resgate de gente presa. Essa parte ainda não está aqui.
 
 - **Outros mapas:** iguais. Os testes de ouro passaram sem regravar.
 - **Conferido contra os avisos abaixo:** o desenho da vila não usa `marcarDono`, `onBeforeCompile`, `instanceMatrix` nem `flat`. São malhas paradas, que contam como cenário, então nada precisou mudar.
