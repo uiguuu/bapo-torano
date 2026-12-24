@@ -18,7 +18,7 @@ Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único 
 1. **Tudo por receita.** Cada lugar é feito por código, a partir de tipo, tamanho do lote, lado da rua e semente. Nada de `Modulos.json`; `biblioteca-v2` é só referência visual.
 2. **Sem cringe.** Nada de meme, gíria forçada, trocadilho, referência à live ou texto tentando ser engraçado. Nomes que existiriam num bairro de verdade.
 3. **Sem segundo andar.** Uma altura por ponto do chão, como na Ladeira.
-4. O bairro é **um mapa fixo, com semente fixa**. Botão de sortear bairro não foi pedido: não faça. Receita e disposição do bairro ficam separadas para isso ser possível um dia.
+4. **O bairro muda a cada rodada** (decisão de 24/12/2026, no lugar da antiga, de bairro fixo). Ruas, terreno, praça, feira e lotes ficam onde estão; o lugar que abre em cada lote e o interior dele saem da semente da rodada. Sem botão nem opção para isso.
 5. Jogo simples, sem mecânica nova.
 
 ## Pronto e conferido
@@ -58,7 +58,7 @@ A nuvem não tem placa de vídeo. Lá não valem: quadros por segundo, tempo de 
 Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`), câmera (menos o tempo) e receitas. As fotos podem precisar de ajuste em `testes/navegador/abrir.mjs:4`, que pede o Edge com `d3d11`.
 
 ## Problemas conhecidos
-- `src/sim/regras/incidentes.ts:122`: uma briga pode morrer cedo. Com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes. O número está em `src/sim/vila/vila.ts:31`.
+- `src/sim/regras/incidentes.ts:122`: uma briga pode morrer cedo. Com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes. O número está em `insiste`, em `src/sim/vila/vila.ts`.
 - **Começo lento em algumas sementes:** o primeiro minuto às vezes tem só 60 a 90 envolvidos, e há trechos de 5 a 14 segundos sem golpe.
 - `testes/vila.test.ts:18`: baixei de 5 para 3 o mínimo de gente ao abrir cada lugar. A barbearia é a menor e abre com 4 a 12 pessoas.
 - **Pular para um instante distante é demorado:** a rodada é refeita passo a passo, e com 1000 isso pesa.
@@ -74,10 +74,11 @@ Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`),
 - **Câmera de multidão** só acima de 400 pessoas (`src/jogo/camera-automatica.ts:25`): fica mais em cada cena e prefere a briga vizinha.
 - **Cada carro fica na sua avenida.** Com uma avenida só, a conta é a mesma de antes, para não mudar as rodadas da Ladeira.
 - **O que muda comportamento só vale na vila** (`vias`, `insiste`, `assenta` em `src/sim/planta.ts`). Móvel assentar em rampa valendo para todos quebrou o ouro da versão 6.
+- **Móvel preso no ar:** uma cadeira podia quicar para sempre num vão estreito, e a rodada não acabava. Depois de 3 segundos voando, ela pula até o chão livre mais próximo (`src/sim/fisica/resgate.ts`). Só na vila.
 - **O elenco fixo do bar, de 26, mantém os nomes atuais.** Os outros 974 têm nome e sobrenome comuns.
 
 ## Números medidos
-**Rodadas até o fim**, contágio 1,25 (`medicoes/vila/`):
+**Rodadas até o fim**, contágio 1,25, no bairro fixo de antes (`medicoes/vila/`):
 
 | Semente | Duração | Envolvidos | Vivos | Lugares | Focos (mediana/máx.) | Maior pausa |
 |---|---|---|---|---|---|---|
@@ -88,6 +89,7 @@ Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`),
 | 17 | 313 s | 859 | 719 | 93% | 11/46 | 9 s |
 | 18 | 363 s | 847 | 722 | 96% | 8/41 | 14 s |
 
+- **Rodadas até o fim com o bairro sorteado** (sementes 1 a 14, na nuvem): todas terminaram, entre 267 e 422 s. Envolvidos de 806 a 871, lugares de 91% a 96%, maior pausa de 19 s.
 - **Câmera** (sementes 1 e 2, contágio 1): 5,3 e 4 trocas por minuto. Com a câmera de perto e alguma briga no bairro, havia briga no quadro em 94% e 92% do tempo.
 - **Simulação:** a única medida com o PC livre é antiga (semente 1, 80 s, contágio 2,6, antes do trânsito na segunda avenida): típico 3,1 ms, 95% abaixo de 5,8, 99% abaixo de 8,6. Refazer.
 - **Quadros por segundo:** nunca medidos.
@@ -110,13 +112,21 @@ Todas variam com o tamanho do lote, os lados abertos, a posição de portas e vi
 | Escola de samba | bateria, carro alegórico (tucano, coroa, sol ou onça), fantasias, troféus |
 | Academia | ordem dos aparelhos, com ou sem ringue, sacos de pancada |
 
-Para trocar um lugar do bairro, mude a semente em `src/sim/vila/lotes.ts` e rode os testes da vila.
+## O sorteio do bairro
+`src/sim/vila/sorteio.ts` decide, com um sorteio só dele, separado do da briga:
+- **O bar é sempre o primeiro lote.** O resto recebe só o que cabe no tamanho e funciona com as saídas e paredes dali. No lote pequeno ao lado do bar só cabe barbearia.
+- **Variedade:** o tipo que ainda não apareceu tem 4 vezes mais chance. No máximo dois de cada, e um só de igreja, cinema e samba. Nenhum nome se repete.
+- **Porta livre:** a receita é refeita com outra semente se uma porta abrir para poste, árvore ou mesa de rua. Depois de 8 sementes, tenta outro tipo; se nada servir, entra o lugar de `reserva` do lote, em `lotes.ts`.
+- **O que é da rua é calculado uma vez só** (`fora.ts`). Cada bairro tira as rodinhas e refúgios que ficaram na frente das suas portas e acrescenta o que é dos lugares (`dentro.ts`), com cadeiras de rodas no posto e carrinhos no mercado.
+- `vilaDe(semente)` guarda os dois últimos bairros. Ao trocar de rodada, a cena refaz só os lugares, os vidros e os botijões.
 
 ## Comandos
 ```
 npm ci
 npm run build                                   # compila e grava Mapa-novo.html
 node --test testes/vila.test.ts                 # o mapa (alguns minutos)
+node --test testes/bairros.test.ts              # o sorteio; BAIRROS=200 na frente confere 200 bairros
+node --test testes/resgate.test.ts              # nenhum móvel fica no ar para sempre
 node --test testes/receitas.test.ts testes/arquitetura.test.ts
 node --test testes/ouro.test.ts testes/ouro-v4.test.ts testes/ouro-v5.test.ts testes/ouro-v6.test.ts
 npm test                                        # tudo; demora
