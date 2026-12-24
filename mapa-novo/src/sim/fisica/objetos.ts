@@ -63,8 +63,13 @@ function assentar(m: Mundo, o: Objeto): void {
   o.y = h;
 }
 
-/** Empurrado por outro móvel para cima de um degrau baixo, sobe na hora. Descer e cair ficam para assentar, no passo seguinte. */
-function subirDegrau(m: Mundo, o: Objeto): void { const h = m.chao(o.x, o.z); if (h > o.y && h <= o.y + DEGRAU) o.y = h; }
+/** Fim do passo: o que foi empurrado para cima de um degrau baixo, por móvel, gente, carrinho ou carro, sobe na hora. Descer e cair ficam para assentar. */
+export function subirDegraus(m: Mundo): void {
+  for (const o of m.objetos) {
+    if ((o.x === o.px && o.z === o.pz) || o.estado === 'mao' || o.estado === 'voando') continue;
+    const h = m.chao(o.x, o.z); if (h > o.y && h <= o.y + DEGRAU) o.y = h;
+  }
+}
 
 const perderGarrafas = (m: Mundo, o: Objeto) => { if (o.tipo === 'mesa') for (const g of m.objetos) if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor); };
 
@@ -92,7 +97,6 @@ function separarMoveis(m: Mundo): void {
       const fa = a.ocupante >= 0 ? 0 : a.tipo === 'mesa' && b.tipo !== 'mesa' ? 0.1 : 0.5, fb = b.ocupante >= 0 ? 0 : 1 - fa;
       a.x -= nx * s * fa; a.z -= nz * s * fa; b.x += nx * s * fb; b.z += nz * s * fb;
       colidirFixos(m.planta, a, alturaDe(m, a)); colidirFixos(m.planta, b, alturaDe(m, b));
-      if (m.planta.assenta) { subirDegrau(m, a); subirDegrau(m, b); }
     }
   }
 }

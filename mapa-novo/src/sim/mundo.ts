@@ -7,7 +7,7 @@ import { Grade } from './rota.ts';
 import { Rng } from './rng.ts';
 import { type Ensaio, ensaiar, prepararEnsaio } from './ensaio.ts';
 import { Vizinhanca } from './fisica/vizinhanca.ts';
-import { acompanharMesas, moverObjetos } from './fisica/objetos.ts';
+import { acompanharMesas, moverObjetos, subirDegraus } from './fisica/objetos.ts';
 import { moverPessoas } from './fisica/pessoas.ts';
 import { type Botijao, cuidarDosBotijoes } from './ambiente/botijoes.ts';
 import { bloqueioDe, type Carro, carroPerigoso, cuidarDosCarros, novosCarros } from './ambiente/carro.ts';
@@ -183,7 +183,7 @@ export class Mundo {
     moverObjetos(this);
     if (this.rodados.length) moverRodados(this);
     if (this.tiros.length) moverTiros(this);
-    cuidarDosBotijoes(this); cuidarDosCarros(this); if (bairro) acompanharMesas(this);
+    cuidarDosBotijoes(this); cuidarDosCarros(this); if (this.planta.assenta) subirDegraus(this); if (bairro) acompanharMesas(this);
     if (this.tick % 30 === 0) this.pocas = this.pocas.filter((q) => this.t - q.t < 45);
   }
 
