@@ -25,3 +25,12 @@ for (const qual of [0, 1]) test(`avenida ${qual + 1}: o carro passa rente à gui
   assert.ok(c.x >= x + 6, `ficou preso em x=${c.x.toFixed(1)}, com o corpo em ${x}`);
   assert.equal(m.pessoas[0].estado, 'morto');
 });
+
+test('corpos de lado a lado da rua: o carro empurra devagar, sem atropelar', () => {
+  const m = mundoDaVila(1, 40), { c, x } = ruaComCorpo(m, 0), via = viasDe(m)[0];
+  for (const [i, z] of [[2, via.pista - 0.8], [3, via.contorno! + 0.8]] as const) { const y = m.chao(x, z); Object.assign(m.pessoas[i], { x, z, px: x, pz: z, y, py: y, vx: 0, vz: 0, kx: 0, kz: 0, vida: 0, estado: 'morto' }); }
+  let atropelou = 0;
+  for (let i = 0; i < 60 * 40 && c.x < x + 6; i++) { m.passo(); atropelou += m.drenar().filter((e) => e.tipo === 'atropelou').length; }
+  assert.ok(c.x >= x + 6, `ficou preso em x=${c.x.toFixed(1)}, com os corpos em ${x}`);
+  assert.equal(atropelou, 0);
+});

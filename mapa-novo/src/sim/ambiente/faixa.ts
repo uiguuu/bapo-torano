@@ -1,5 +1,5 @@
 import { arco } from '../contas.ts';
-import { deitado } from '../estados.ts';
+import { deitado, vivo } from '../estados.ts';
 import type { Via } from '../bairro/tipos.ts';
 import type { Mundo } from '../mundo.ts';
 import { DT, TRANSITO as C } from '../parametros.ts';
@@ -21,7 +21,7 @@ export const mesmaVia = (m: Mundo, a: Carro, b: Carro) => !m.planta.vias || viaD
 
 /** Até aqui do meio da pista, a pessoa está na frente do carro. Quem espera, espera fora disso, senão os dois ficam se olhando para sempre. */
 export const NA_FRENTE = C.raio + 0.42;
-/** Tanto tempo parado por causa de um móvel no asfalto, e o motorista empurra com o para-choque. */
+/** Tanto tempo parado por causa de um móvel ou de um corpo no asfalto, e o motorista empurra com o para-choque. */
 const PACIENCIA = 6, EMPURRANDO = 1.6;
 
 /** Já esperou 2 s: por 4 s quem está na calçada é que dá a vez. Depois passam as pessoas, e assim por diante, porque o que segura o carro pode nunca sair da frente. */
@@ -53,7 +53,7 @@ export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
 
 /** Tanto tempo parado atrás de algo que não vai sair dali, e o motorista tenta também rente à guia, tantos metros para fora da pista. */
 const SEM_SAIDA = 3, RENTE = 0.6, CABE = 3;
-/** Um corpo no meio da rua fecha as duas faixas por um palmo. Sem isto, o carro e a fila atrás dele ficam ali até o fim da rodada. */
+/** Um corpo no meio da rua fecha as duas faixas por um palmo. Antes de empurrar, tenta passar sem encostar. */
 function passarRente(m: Mundo, c: Carro, l: Livre): Livre {
   const { pista, contorno = pista } = viaDe(m, c); let melhor = l;
   for (const z of [pista, contorno, pista - RENTE]) {
@@ -75,10 +75,10 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
   return l;
 }
 
-/** Quanto pode andar agora, já contando a paciência com um móvel caído. */
+/** Quanto pode andar agora, já contando a paciência com um móvel caído e, onde há mais de uma avenida, com um corpo que não vai sair dali. */
 export function velocidadeSegura(m: Mundo, c: Carro, l: Livre): number {
   const { velocidade, contorno } = viaDe(m, c);
-  if (contorno !== undefined && l.movel && c.tBloqueado > PACIENCIA) return EMPURRANDO;
+  if (contorno !== undefined && (l.movel || (m.planta.vias && l.quem && !vivo(l.quem))) && c.tBloqueado > PACIENCIA) return EMPURRANDO;
   return Math.min(velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)), c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity);
 }
 
