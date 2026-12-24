@@ -6,20 +6,21 @@ import type { Modelo } from './modelo.ts';
 /** O Bapinho low poly: as mesmas medidas do boneco, com poucas faces planas. */
 
 /** Separa os triângulos e dá uma direção só a cada um. É o que deixa as facetas visíveis. */
-function facetar(g: T.BufferGeometry): T.BufferGeometry {
+export function facetar(g: T.BufferGeometry): T.BufferGeometry {
   const n = g.index ? g.toNonIndexed() : g;
   n.computeVertexNormals();
   return n;
 }
-function deTriangulos(v: number[], idx: number[]): T.BufferGeometry {
+function deTriangulos(v: number[], idx: number[], liso = false): T.BufferGeometry {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(idx);
+  if (liso) { g.computeVertexNormals(); return g; }
   return facetar(g);
 }
 
 type Anel = [y: number, rx: number, rz: number, cx?: number, cz?: number];
-/** Tubo de seção poligonal feito de anéis empilhados, de baixo para cima. O topo fica aberto quando outra peça o esconde. */
-function empilhar(aneis: Anel[], lados: number, topo = false): T.BufferGeometry {
+/** Tubo de seção poligonal feito de anéis empilhados, de baixo para cima. O topo fica aberto quando outra peça o esconde. liso arredonda a luz em vez de mostrar as facetas. */
+export function empilhar(aneis: Anel[], lados: number, topo = false, liso = false): T.BufferGeometry {
   const v: number[] = [], idx: number[] = [], n = aneis.length;
   for (const [y, rx, rz, cx = 0, cz = 0] of aneis) for (let i = 0; i < lados; i++) {
     const a = ((i + 0.5) / lados) * Math.PI * 2;
@@ -30,7 +31,7 @@ function empilhar(aneis: Anel[], lados: number, topo = false): T.BufferGeometry 
     idx.push(a, b, a + lados, b, b + lados, a + lados);
   }
   for (let i = 1; i < lados - 1; i++) { idx.push(0, i + 1, i); if (topo) { const t = (n - 1) * lados; idx.push(t, t + i, t + i + 1); } }
-  return deTriangulos(v, idx);
+  return deTriangulos(v, idx, liso);
 }
 
 /** Aplique com espessura colado na frente da cabeça. corte vai de 0, um retângulo, a 0,5, um losango. */

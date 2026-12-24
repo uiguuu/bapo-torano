@@ -87,15 +87,24 @@ export class Pixel {
   }
 
   /** Cada malha abre ou fecha a folha do dono logo antes de ser desenhada, só quando muda. */
-  private preparar(render: T.WebGLRenderer, cena: T.Scene): void {
+  private preparar(render: T.WebGLRenderer, cena: T.Scene, escondidos = false): void {
     const gl = render.getContext() as WebGL2RenderingContext;
-    cena.traverseVisible((o) => {
+    cena[escondidos ? 'traverse' : 'traverseVisible']((o) => {
       if (!(o instanceof T.Mesh)) return;
       const s = solido(o); if (s) for (const m of Array.isArray(o.material) ? o.material : [o.material]) ensinar(m);
       if (this.prontas.has(o)) return;
       this.prontas.add(o);
       o.onBeforeRender = () => { if (this.anotando === null || this.anotando === s) return; this.anotando = s; gl.drawBuffers([gl.COLOR_ATTACHMENT0, s ? gl.COLOR_ATTACHMENT1 : gl.NONE]); };
     });
+  }
+  /** Pede à placa os programas da cena inteira e espera sem travar a página. Onde o navegador não sabe esperar, eles ficam prontos aos poucos, no ensaio. */
+  async compilar(render: T.WebGLRenderer, cena: T.Scene, cam: T.Camera): Promise<void> {
+    this.preparar(render, cena, true); if (!render.extensions.has('KHR_parallel_shader_compile')) return;
+    render.setRenderTarget(this.mundo); const pronto = render.compileAsync(cena, cam); render.setRenderTarget(null); await pronto;
+  }
+  /** Desenha sem mostrar: só para a placa conhecer o que vem aí. */
+  ensaiar(render: T.WebGLRenderer, cena: T.Scene, cam: T.OrthographicCamera): void {
+    render.getDrawingBufferSize(this.tela); this.pintar(render, cena, cam, this.tela.x, this.tela.y, this.escala(this.tela.y)); render.setRenderTarget(null);
   }
   descartar(): void { for (const x of [this.mundo, this.desenho, this.tinta, this.ampliar, this.quadro.geometry]) x.dispose(); }
 }

@@ -8,6 +8,9 @@ const COR = { base: '#5a3a2a', azulejo: '#1f8f8a', faixa: '#e9b44c', parede: '#f
 
 /** Parte da cena que não se mexe, com o pouco que muda conforme a rodada. */
 export interface Cenario { grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void }
+/** Um cenário grande montado em pedaços. Na abertura há uma folga entre um e outro, para a tela inicial continuar respondendo. */
+export type Montagem = Generator<undefined, Cenario>;
+export function deUmaVez(partes: Montagem): Cenario { let p = partes.next(); while (!p.done) p = partes.next(); return p.value; }
 
 export function pisoSalao(largura: number, fundo: number): T.CanvasTexture {
   // Ladrilho hidráulico em dois tons, com variação pequena para não chapar.

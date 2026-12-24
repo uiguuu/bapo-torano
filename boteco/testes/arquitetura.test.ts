@@ -51,6 +51,12 @@ test('não há importação circular em tempo de execução', () => {
   for (const f of de.keys()) visitar(f, []);
 });
 
+test('a tela inicial não espera a simulação nem a cena carregarem', () => {
+  const de = new Map(arquivos.map((a) => [a.nome, a.importa.filter((i) => !i.soTipo).map((i) => i.alvo)])), visto = new Set<string>(), fila = ['main.ts'];
+  while (fila.length) { const f = fila.pop()!; if (!visto.has(f)) { visto.add(f); fila.push(...(de.get(f) ?? [])); } }
+  assert.ok(visto.has('ui/telas/abertura.ts')); for (const f of visto) assert.ok(!/^(sim|cena)\/|^three/.test(f), `main.ts carrega ${f} antes de a tela inicial aparecer`);
+});
+
 test('nenhum arquivo virou monólito', () => {
   for (const a of arquivos) assert.ok(a.texto.split('\n').length <= 220, `${a.nome} passou de 220 linhas: divida por responsabilidade`);
 });
