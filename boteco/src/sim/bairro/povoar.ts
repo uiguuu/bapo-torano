@@ -12,10 +12,11 @@ const PASSANDO = 0.18;
 
 /** O bar recebe o elenco de sempre. Os vizinhos se dividem entre balcões, mesas, paradas e gente no meio do caminho. */
 export function povoarBairro(m: Mundo, b: Bairro, habitantes: number): Pessoa[] {
-  if (habitantes < MINIMO || habitantes > MAXIMO) throw new Error(`O bairro recebe de ${MINIMO} a ${MAXIMO} moradores, foram pedidos ${habitantes}`);
+  const moradores = b.moradores ?? VIZINHOS, maximo = ELENCO.length + moradores.length;
+  if (habitantes < MINIMO || habitantes > maximo) throw new Error(`O bairro recebe de ${MINIMO} a ${maximo} moradores, foram pedidos ${habitantes}`);
   const lista: Pessoa[] = [], r = m.rng;
   povoar(m, m.planta.saloes[0], 0, ELENCO.length, lista);
-  const fichas = r.embaralhar([...VIZINHOS]).slice(0, habitantes - ELENCO.length);
+  const fichas = r.embaralhar([...moradores]).slice(0, habitantes - ELENCO.length);
   const entra = (v: Partial<Vaga> & Pick<Vaga, 'x' | 'z' | 'dir'>, parada = -1): Pessoa => {
     const f = fichas[lista.length - ELENCO.length], p = criarPessoa(m, lista.length, f.nome, f, { papel: 'morador', salao: -1, mesa: -1, cadeira: -1, ...v });
     p.regiao = b.regiaoEm(p.x, p.z); p.parada = parada; lista.push(p);

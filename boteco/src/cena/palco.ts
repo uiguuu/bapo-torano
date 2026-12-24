@@ -15,6 +15,7 @@ import { type AcharMao, Moveis, type Vista } from './moveis.ts';
 import { criarPatio } from './patio.ts';
 import { criarQuarteirao } from './quarteirao/quarteirao.ts';
 import { criarLadeira } from './ladeira/ladeira.ts';
+import { criarVila } from './vila/vila.ts';
 import { MODELO_PADRAO, type NomeModelo } from './modelos/catalogo.ts';
 import { type Grossura, Pixel } from './pixel/pixel.ts';
 import { Personagens } from './personagens.ts';
@@ -62,7 +63,7 @@ export class Palco {
   montar(m: Mundo): void {
     if (this.planta !== m.planta) {
       if (this.cenario) this.tirar(this.cenario.grupo);
-      this.cenario = { boteco: criarBoteco, patio: criarPatio, quarteirao: criarQuarteirao, ladeira: criarLadeira }[m.planta.nome](m.planta);
+      this.cenario = { boteco: criarBoteco, patio: criarPatio, quarteirao: criarQuarteirao, ladeira: criarLadeira, vila: criarVila }[m.planta.nome](m.planta);
       this.cena.add(this.cenario.grupo);
       this.luzes.enquadrar(m.planta.limite); this.camera.trocarPlanta(m.planta);
       this.planta = m.planta;

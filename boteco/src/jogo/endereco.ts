@@ -8,17 +8,19 @@ import { LOTACAO, type Mapa, type Rodada, rodadaPadrao } from './partida.ts';
  */
 
 export const NOMES_AJUSTE = Object.keys(AJUSTES_PADRAO) as (keyof Ajustes)[];
-const MAPAS: readonly Mapa[] = ['ladeira', 'quarteirao', 'boteco', 'patio'];
+const MAPAS: readonly Mapa[] = ['ladeira', 'vila', 'quarteirao', 'boteco', 'patio'];
+/** De onde os ajustes partem num endereço com rodada. A vila nasceu depois da versão 7 e tem os seus. */
+const base = (mapa: Mapa): Ajustes => (mapa === 'vila' ? rodadaPadrao(mapa, 1).ajustes : AJUSTES_PADRAO);
 
 export function ajustar(nome: keyof Ajustes, valor: number): number {
   const [min, max] = LIMITES_AJUSTE[nome];
   return Number.isFinite(valor) ? Math.min(max, Math.max(min, valor)) : AJUSTES_PADRAO[nome];
 }
-export const mudados = (a: Ajustes) => NOMES_AJUSTE.filter((n) => a[n] !== AJUSTES_PADRAO[n]);
+export const mudados = (a: Ajustes, mapa: Mapa = 'boteco') => NOMES_AJUSTE.filter((n) => a[n] !== base(mapa)[n]);
 export const caber = (mapa: Mapa, moradores: number) => Math.min(LOTACAO[mapa].max, Math.max(LOTACAO[mapa].min, moradores));
 
 /** A preferência de fuga só existe onde há vizinhança. */
-export const temRotas = (mapa: Mapa) => mapa === 'ladeira' || mapa === 'quarteirao';
+export const temRotas = (mapa: Mapa) => mapa === 'ladeira' || mapa === 'vila' || mapa === 'quarteirao';
 const ENSAIO = Object.keys(ENSAIOS) as Ensaio[];
 export const conheceMapa = (nome: string) => MAPAS.some((m) => m === nome);
 
@@ -33,7 +35,7 @@ function lerOlhar(v: string | null): Olhar | undefined {
 export function lerEndereco(hash: string): Pedido {
   const q = new URLSearchParams(hash.replace(/^#/, '')), inteiro = (n: string) => (/^\d{1,6}$/.test(q.get(n) ?? '') ? Number(q.get(n)) : null);
   const carga = inteiro('habitantes'), dito = MAPAS.find((m) => m === q.get('mapa')), mapa = dito ?? (carga ? 'patio' : q.has('rodada') ? 'boteco' : 'ladeira');
-  const ajustes = { ...((dito && !(dito === 'ladeira' && q.size === 1)) || q.has('rodada') || carga ? AJUSTES_PADRAO : rodadaPadrao(mapa, 1).ajustes) };
+  const ajustes = { ...((dito && !(dito === 'ladeira' && q.size === 1)) || q.has('rodada') || carga ? base(mapa) : rodadaPadrao(mapa, 1).ajustes) };
   for (const n of NOMES_AJUSTE) if (q.has(n)) ajustes[n] = ajustar(n, parseFloat(q.get(n)!));
   const t = parseFloat(q.get('t') ?? ''), olhar = lerOlhar(q.get('olhar'));
   return { rodada: { mapa, semente: inteiro('rodada'), ajustes, moradores: caber(mapa, inteiro('moradores') ?? carga ?? LOTACAO[mapa].padrao), rotas: q.get('rotas') === 'novas' ? 'novas' : 'natural', ensaio: mapa === 'ladeira' ? ENSAIO.find((e) => e === q.get('demonstracao')) ?? null : null }, t: Number.isFinite(t) && t > 0 ? Math.min(3600, t) : null, ...(olhar && { olhar }) };
@@ -47,7 +49,7 @@ export function escreverEndereco(r: Rodada, t = 0): string {
   if (r.mapa !== 'boteco') q.set('moradores', String(r.moradores));
   if (r.rotas === 'novas' && temRotas(r.mapa)) q.set('rotas', 'novas');
   if (r.ensaio) q.set('demonstracao', r.ensaio);
-  for (const n of mudados(r.ajustes)) q.set(n, String(r.ajustes[n]));
+  for (const n of mudados(r.ajustes, r.mapa)) q.set(n, String(r.ajustes[n]));
   if (t > 0) q.set('t', String(Math.round(t * 100) / 100));
   return `#${q}`;
 }

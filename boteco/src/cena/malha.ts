@@ -9,8 +9,8 @@ export class Molde {
   constructor(leve = false) { this.leve = leve; }
   private partes: T.BufferGeometry[] = [];
   private lugar: T.Matrix4 | null = null;
-  /** Tudo que vier depois é desenhado a partir deste ponto, inclinado para o lado se o chão for uma ladeira. Sem nada, volta à origem. */
-  em(x = 0, y = 0, z = 0, cai = 0): this { this.lugar = x || y || z || cai ? new T.Matrix4().makeTranslation(x, y, z).multiply(new T.Matrix4().makeRotationZ(cai)) : null; return this; }
+  /** Tudo que vier depois é desenhado a partir deste ponto, inclinado para o lado se o chão for uma ladeira e virado de giro. Sem nada, volta à origem. */
+  em(x = 0, y = 0, z = 0, cai = 0, giro = 0): this { this.lugar = x || y || z || cai || giro ? new T.Matrix4().makeTranslation(x, y, z).multiply(new T.Matrix4().makeRotationZ(cai)) : null; if (giro) this.lugar!.multiply(new T.Matrix4().makeRotationY(giro)); return this; }
   por(g: T.BufferGeometry, cor: string | number, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1): this {
     const n = g.index ? g.toNonIndexed() : g.clone();
     n.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz)));

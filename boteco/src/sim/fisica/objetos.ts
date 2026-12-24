@@ -37,7 +37,7 @@ function repousar(m: Mundo, o: Objeto): void {
     return;
   }
   if (m.planta.relevo && o.estado === 'caida') escorrer(m, o);
-  if (o.vx === 0 && o.vz === 0 && (!m.planta.relevo || (o.x === o.px && o.z === o.pz))) return;
+  if (o.vx === 0 && o.vz === 0 && (!m.planta.relevo || (o.x === o.px && o.z === o.pz && (!m.planta.assenta || Math.abs(o.y - m.chao(o.x, o.z)) < 0.12)))) return; // empurrado por outro móvel, ainda precisa achar o chão
   if (o.ocupante >= 0) { o.vx = o.vz = 0; return; }
   o.x += o.vx * DT; o.z += o.vz * DT;
   const f = expo(-(o.tipo === 'mesa' ? 6 : 5) * DT);

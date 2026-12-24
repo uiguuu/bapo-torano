@@ -5,15 +5,16 @@ import type { Ensaio } from '../sim/ensaio.ts';
 import { LADEIRA } from '../sim/ladeira/ladeira.ts';
 import { HABITANTES_DO_BAIRRO, Mundo, type Rotas } from '../sim/mundo.ts';
 import { type Ajustes, AJUSTES_PADRAO, DT } from '../sim/parametros.ts';
-import { doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
+import { DA_VILA, doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
 import { type Planta, patio } from '../sim/planta.ts';
 import type { Evento } from '../sim/tipos.ts';
+import { VILA } from '../sim/vila/vila.ts';
 import { Cronica } from './cronica.ts';
 import { Fita } from './fita.ts';
 
-export type Mapa = 'ladeira' | 'quarteirao' | 'boteco' | 'patio';
+export type Mapa = 'ladeira' | 'vila' | 'quarteirao' | 'boteco' | 'patio';
 /** Os mapas com vizinhança: regiões, portas, trânsito e população variável. */
-const BAIRROS: Partial<Record<Mapa, Planta>> = { ladeira: LADEIRA, quarteirao: QUARTEIRAO };
+const BAIRROS: Partial<Record<Mapa, Planta>> = { ladeira: LADEIRA, quarteirao: QUARTEIRAO, vila: VILA };
 export const ehBairro = (mapa: Mapa) => !!BAIRROS[mapa];
 export interface Rodada {
   mapa: Mapa;
@@ -31,11 +32,12 @@ export interface Rodada {
 export const LOTACAO: Readonly<Record<Mapa, { min: number; max: number; padrao: number }>> = {
   ladeira: { min: MINIMO, max: MAXIMO, padrao: HABITANTES_DO_BAIRRO },
   quarteirao: { min: MINIMO, max: MAXIMO, padrao: HABITANTES_DO_BAIRRO },
+  vila: { min: MINIMO, max: 1000, padrao: 1000 },
   boteco: { min: ELENCO.length, max: ELENCO.length, padrao: ELENCO.length },
   patio: { min: 1, max: 1000, padrao: 250 },
 };
 /** Como o jogo abre. A ladeira abre no caos intenso com tiros, escolha do Igor depois de jogar a versão 5; o quarteirão e o boteco continuam como eram. */
-export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, rotas: 'natural', ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
+export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, rotas: 'natural', ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : mapa === 'vila' ? { ...DA_VILA } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
 
 /** 26 por salão. O pátio repete o salão quantas vezes precisar. */
 export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajustes = AJUSTES_PADRAO) =>

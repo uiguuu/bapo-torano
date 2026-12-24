@@ -20,6 +20,8 @@ export interface Direcao {
   tIncidente: number;
   /** Golpes dados por gente deste salão. */
   golpes: number;
+  /** Quantas vezes já recomeçou. Só num mapa que pede. */
+  vezes?: number;
 }
 
 export function novaDirecao(m: Mundo, salao: number): Direcao {
@@ -93,7 +95,7 @@ export function dirigir(m: Mundo): void {
 function conduzir(m: Mundo, d: Direcao): void {
   if (d.etapa === 'espera') {
     if (!m.incidentes) d.tInicio = Math.max(d.tInicio, m.t + 2);
-    else if (m.t > DESISTE_DE_COMECAR) d.etapa = 'feito'; // a confusão dos outros salões esvaziou este
+    else if (m.t > DESISTE_DE_COMECAR + (d.vezes ? d.tEtapa : 0)) d.etapa = 'feito'; // a confusão dos outros salões esvaziou este
     else if (m.t >= d.tInicio && !preparar(m, d)) d.tInicio = m.t + 1;
     return;
   }
@@ -116,6 +118,12 @@ const LONGE_DEMAIS = 2.4;
 const EM_ATRITO: ReadonlySet<Estado> = new Set<Estado>(['fugindo', 'reagindo', 'segurado', 'apaziguando']);
 const FORA_DE_ACAO: ReadonlySet<Estado> = new Set<Estado>(['desmaiado', 'acordando', 'caido', 'carregado', 'voando']);
 
+/** Num bairro grande, uma briga que morreu com pouca gente não é a rodada: o bar volta à rotina e dali a pouco nasce outra desavença. */
+function recomecar(m: Mundo, { envolvidos, vezes }: { envolvidos: number; vezes: number }): boolean {
+  const d = m.direcao; if ((d.vezes ?? 0) >= vezes || m.registro.length >= envolvidos || !m.incidentes) return false;
+  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(2, 5), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
+}
+
 /** Confusão, calmaria e fim da rodada. */
 function encerrar(m: Mundo): void {
   if (m.fase === 'fim') return;
@@ -126,6 +134,7 @@ function encerrar(m: Mundo): void {
   }
   if (m.tFim < 0) m.tFim = m.t;
   if (m.t - m.tFim > 2.5) m.fase = 'calmaria';
+  if (m.t - m.tFim > 3 && m.planta.insiste && recomecar(m, m.planta.insiste)) return;
   // Ninguém é julgado com algo ainda no ar: objeto voando, corpo caindo ou gente que vai acordar.
   if (m.t - m.tFim > 6 && !m.pessoas.some((p) => FORA_DE_ACAO.has(p.estado)) && !m.objetos.some((o) => o.estado === 'voando') && !m.perigoAtivo) {
     m.fase = 'fim'; m.evento('fim', -1);

@@ -23,7 +23,7 @@ function parede(m: Molde, r: Trecho): void {
 }
 
 /** Muro de arrimo do chão de baixo até o de cima. Com guarda-corpo, ganha postes finos e corrimão que não escondem ninguém. */
-function arrimo(m: Molde, r: Ret): void {
+export function arrimo(m: Molde, r: Ret): void {
   const w = r.x1 - r.x0, d = r.z1 - r.z0, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2, grade = r.nome === 'guarda-corpo', topo = r.h - (grade ? 0.95 : -0.05), aoLongo = w > d;
   m.caixa(REBOCO, w + 0.03, topo + 0.3, d + 0.03, x, topo / 2 - 0.15, z).caixa(SOMBRA, w + 0.03, 0.09, d + 0.06, x, topo, z);
   if (!grade) return;
@@ -43,7 +43,7 @@ function fachada(m: Molde, alt: (x: number, z: number) => number): void {
 }
 
 /** Casinhas do morro atrás dos comércios. Só fundo: ninguém chega lá. */
-function casario(m: Molde, r: Ret): void {
+export function casario(m: Molde, r: Ret): void {
   const TINTAS = ['#e88f6a', '#8fc4b0', '#f2c86a', '#9db9e0', '#e6a5b8', '#d9d2c0'], n = Math.round((r.x1 - r.x0) / 2.6), w = (r.x1 - r.x0) / n, base = r.base ?? 0, d = r.z1 - r.z0, z = (r.z0 + r.z1) / 2;
   for (let i = 0; i < n; i++) {
     const x = r.x0 + (i + 0.5) * w, h = 2.9 + ((i * 7) % 4) * 0.28, k = Math.round(x + 50) % 6;

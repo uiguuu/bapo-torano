@@ -10,7 +10,14 @@ import type { Carro } from './carro.ts';
 /** O que o motorista enxerga na frente e por que lado resolve passar. */
 
 const DO_QUARTEIRAO: Via = { pista: C.pista, velocidade: C.velocidade, intervalo: C.intervalo, carros: 1 };
-export const viaDe = (m: Mundo): Via => m.planta.via ?? DO_QUARTEIRAO;
+/** Todas as avenidas do mapa. Quase sempre é uma só. */
+export const viasDe = (m: Mundo): readonly Via[] => m.planta.vias ?? [m.planta.via ?? DO_QUARTEIRAO];
+/** A avenida deste carro: a da faixa que ele escolheu por último. Batido ou não, ele nunca muda de avenida. */
+export function viaDe(m: Mundo, c?: Carro): Via {
+  const { vias } = m.planta; if (!vias || !c) return m.planta.via ?? DO_QUARTEIRAO;
+  return vias.reduce((a, b) => (Math.abs(b.pista - c.faixa) < Math.abs(a.pista - c.faixa) ? b : a));
+}
+export const mesmaVia = (m: Mundo, a: Carro, b: Carro) => !m.planta.vias || viaDe(m, a) === viaDe(m, b);
 
 /** Até aqui do meio da pista, a pessoa está na frente do carro. Quem espera, espera fora disso, senão os dois ficam se olhando para sempre. */
 export const NA_FRENTE = C.raio + 0.42;
@@ -20,12 +27,14 @@ const PACIENCIA = 6, EMPURRANDO = 1.6;
 /** Já esperou 2 s: por 4 s quem está na calçada é que dá a vez. Depois passam as pessoas, e assim por diante, porque o que segura o carro pode nunca sair da frente. */
 export const minhaVez = (c: Carro) => c.tipo === 'bombeiros' || c.tBloqueado % 8 > 2 && c.tBloqueado % 8 < 6;
 
+/** Nem correndo ou voando alguém entra na pista vindo de mais longe que isto no tempo que o motorista prevê. */
+const LONGE_DA_PISTA = 30;
 /** Espaço livre até o primeiro obstáculo numa faixa e quem é, contando quem está a ponto de entrar nela. imovel: não vai sair dali sozinho. */
 export interface Livre { d: number; quem: Pessoa | null; imovel: boolean; movel: boolean }
 export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
   const v = Math.max(1, c.vx), r: Livre = { d: 99, quem: null, imovel: false, movel: false };
   for (const p of m.pessoas) {
-    const dx = p.x - c.x - C.frente; if (dx < -0.6 || dx > 14 || p.estado === 'embarcado' || p.y - m.chao(p.x, p.z) > 1) continue;
+    const dx = p.x - c.x - C.frente; if (dx < -0.6 || dx > 14 || Math.abs(p.z - pista) > LONGE_DA_PISTA || p.estado === 'embarcado' || p.y - m.chao(p.x, p.z) > 1) continue;
     const t = Math.min(1.1, Math.max(0, dx) / v), z = p.z + p.vz * t, agora = Math.abs(p.z - pista) < NA_FRENTE, depois = Math.abs(z - pista) < NA_FRENTE || (p.z - pista) * (z - pista) < 0;
     if ((agora || (depois && !minhaVez(c))) && dx - p.raio < r.d) { r.d = dx - p.raio; r.quem = p; r.imovel = deitado(p); }
   }
@@ -44,7 +53,7 @@ export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
 
 /** Corpo no chão, mesa ou carro batido na pista: passa pelo outro lado se der, e volta depois. */
 export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
-  const { pista, contorno } = viaDe(m);
+  const { pista, contorno } = viaDe(m, c);
   if (contorno === undefined || c.manobra || c.destino >= 0) return l; // quem vai estacionar já escolheu por onde
   if (m.tick % 12 === 0) {
     const outra = c.faixa === pista ? contorno : pista, la = livre(m, c, outra);
@@ -55,14 +64,14 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
 
 /** Quanto pode andar agora, já contando a paciência com um móvel caído. */
 export function velocidadeSegura(m: Mundo, c: Carro, l: Livre): number {
-  const { velocidade, contorno } = viaDe(m);
+  const { velocidade, contorno } = viaDe(m, c);
   if (contorno !== undefined && l.movel && c.tBloqueado > PACIENCIA) return EMPURRANDO;
   return Math.min(velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)), c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity);
 }
 
 /** Escorrega para a faixa escolhida enquanto anda e aponta o bico para onde vai. */
 export function seguirFaixa(m: Mundo, c: Carro): void {
-  if (viaDe(m).contorno === undefined) return;
+  if (viaDe(m, c).contorno === undefined) return;
   const vira = c.manobra ? 1 : 0.5; c.vz = lim((c.faixa - c.z) * 2.2, -vira * c.vx, vira * c.vx);
   c.z += c.vz * DT;
   const rumo = arco(Math.max(0.5, c.vx), c.vz); c.dir = c.manobra ? c.dir + (rumo - c.dir) * Math.min(1, 7 * DT) : rumo;

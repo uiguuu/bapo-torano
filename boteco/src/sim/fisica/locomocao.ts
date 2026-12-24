@@ -38,7 +38,7 @@ export function irPara(m: Mundo, p: Pessoa, x: number, z: number, vel: number, t
   // Desvio suave de quem está logo à frente.
   let lado = 0;
   for (const i of m.gentePerto.perto(p.x, p.z)) {
-    const q = m.pessoas[i];
+    const q = m.pessoas[i]; if (Math.abs(q.x - p.x) > 1 || Math.abs(q.z - p.z) > 1) continue;
     if (q === p || deitado(q) || noAr(q) || q.id === p.alvo || (rodas && (q.rodas.em === empurra || q.rodas.empurra === em))) continue;
     const qx = q.x - p.x, qz = q.z - p.z, qd = hyp(qx, qz);
     if (qd > 1.0 || qd < 0.01) continue;

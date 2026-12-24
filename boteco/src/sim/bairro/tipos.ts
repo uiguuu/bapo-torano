@@ -1,4 +1,5 @@
 import type { Limite, Ret } from '../planta.ts';
+import type { Ficha } from '../elenco.ts';
 import type { Gesto } from '../tipos.ts';
 import type { Ponto } from '../util.ts';
 
@@ -33,6 +34,8 @@ export interface Via {
   intervalo: readonly [number, number]; carros: number;
   /** Meio do caminho de quem desvia de um corpo ou de uma batida. Sem isto, o carro só espera. */
   contorno?: number;
+  /** Só onde há mais de uma avenida: distância até a primeira, vagas, onde os carros amanhecem rodando e quantos carros andando valem por um na vontade de passear. */
+  dz?: number; vagas?: readonly number[]; rodando?: readonly number[]; folga?: number;
 }
 
 export interface Bairro {
@@ -43,6 +46,10 @@ export interface Bairro {
   refugios: readonly (Ponto & { regiao: number })[];
   /** Pista de carros, fora da faixa: dá para atravessar, mas quem está com calma prefere a faixa. */
   rua: Limite; faixas: readonly Limite[];
+  /** Todas as avenidas, quando há mais de uma. */
+  ruas?: readonly Limite[];
+  /** Quem pode morar aqui além do elenco do bar. Sem isto, os vizinhos de sempre. */
+  moradores?: readonly Ficha[];
   /** Onde nasce quem começa a caminho de algum lugar. null usa as calçadas do quarteirão. */
   calcadas: readonly Limite[] | null;
   regiaoEm: (x: number, z: number) => number;
