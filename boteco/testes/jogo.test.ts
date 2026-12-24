@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { escreverEndereco, lerEndereco } from '../src/jogo/endereco.ts';
+import { Cronica } from '../src/jogo/cronica.ts';
 import { Partida, type Rodada, rodadaPadrao } from '../src/jogo/partida.ts';
 import { resumir } from '../src/medicao/estatistica.ts';
 import { arco, cosseno, expo, sen } from '../src/sim/contas.ts';
 import { AJUSTES_PADRAO } from '../src/sim/parametros.ts';
+import type { Evento } from '../src/sim/tipos.ts';
 
 const RODADA: Rodada = rodadaPadrao('boteco', 8);
 const nova = () => { const p = new Partida({ acontecer: () => {}, chegar: () => {} }); p.comecar(RODADA, true); return p; };
@@ -43,6 +45,11 @@ test('o endereço guarda a rodada inteira e ignora valores estranhos', () => {
   assert.deepEqual(lerEndereco('#rodada=8').rodada, RODADA);
   assert.equal(lerEndereco('#rodada=8&habitantes=250').rodada.mapa, 'patio');
   const aberto = lerEndereco('').rodada; assert.equal(aberto.mapa, 'ladeira'); assert.equal(aberto.ajustes.preparo, 0.25);
+});
+
+test('uma rodada comprida com mil pessoas cabe inteira na crônica', () => {
+  const c = new Cronica(), e = { t: 0 } as Evento; for (let k = 1; k <= 4000; k++) c.anotar(k, Array<Evento>(10).fill(e)); // a mais comprida medida, a rodada 6 da vila, tem 32 mil
+  assert.equal(c.eventos.length, 40000);
 });
 
 test('mediana e p95', () => {

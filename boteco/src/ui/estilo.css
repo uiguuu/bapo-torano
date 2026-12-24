@@ -89,7 +89,9 @@ body:has(:is(#opcoes, #achar):not([hidden])) #aviso-pausa { display: none; }
 #soma .plaquinha { margin: calc(var(--p) * 4) 0; }
 
 #achar { left: 50%; bottom: var(--piso, 80px); transform: translateX(-50%); width: min(calc(var(--p) * 190), calc(100vw - 16px)); max-height: calc(100vh - 12px - var(--piso, 80px)); }
-#achar input { display: block; width: 100%; height: calc(var(--p) * 21); padding: 0 calc(var(--p) * 2); font: calc(var(--p) * 16)/calc(var(--p) * 17) var(--letra-giz); color: var(--giz); background: transparent; border: 0; border-bottom: var(--p) dashed var(--giz-amarelo); border-radius: 0; outline-offset: 0; caret-color: var(--giz-amarelo); appearance: none; }
+/* Com nomes compridos a lista rola sozinha, e o campo onde se escreve não sai da janela. */
+#achar > .dentro { display: flex; flex-direction: column; overflow: hidden; } #achados { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
+#achar input { flex: none; display: block; width: 100%; height: calc(var(--p) * 21); padding: 0 calc(var(--p) * 2); font: calc(var(--p) * 16)/calc(var(--p) * 17) var(--letra-giz); color: var(--giz); background: transparent; border: 0; border-bottom: var(--p) dashed var(--giz-amarelo); border-radius: 0; outline-offset: 0; caret-color: var(--giz-amarelo); appearance: none; }
 #achar input:focus-visible { outline: none; box-shadow: none; border-bottom-style: solid; border-bottom-width: calc(var(--p) * 2); }
 #achar input::placeholder { color: var(--giz-verde); opacity: 1; } #achar input::-webkit-search-cancel-button { display: none; }
 .fichas { margin: 0; padding: 0; list-style: none; }
