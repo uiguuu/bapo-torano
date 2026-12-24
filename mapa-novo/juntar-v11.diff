@@ -1,0 +1,1616 @@
+diff --git a/src/cena/cenario.ts b/src/cena/cenario.ts
+index 96daa92..44386d0 100644
+--- a/src/cena/cenario.ts
++++ b/src/cena/cenario.ts
+@@ -1,13 +1,17 @@
+ import * as T from 'three';
+ import type { Mundo } from '../sim/mundo.ts';
+-import { BOTECO, PORTA_Z, TV } from '../sim/planta.ts';
++import { BOTECO, type Planta, PORTA_Z, TV } from '../sim/planta.ts';
+ import { MAT, Molde, malha, tela } from './malha.ts';
+ 
+ const X0 = -8, X1 = 8, Z0 = -5, ALT = 2.75;
+ const COR = { base: '#5a3a2a', azulejo: '#1f8f8a', faixa: '#e9b44c', parede: '#f6d9a0', madeira: '#8c4f2b', madeiraClara: '#c98248', granito: '#efe6d6' };
+ 
+ /** Parte da cena que não se mexe, com o pouco que muda conforme a rodada. */
+-export interface Cenario { grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void }
++export interface Cenario {
++  grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void;
++  /** Passa para outra planta do mesmo mapa refazendo só o que mudou. soltar tira um grupo da cena e devolve a memória dele. Quem não tem isto é refeito inteiro. */
++  trocar?: (planta: Planta, soltar: (g: T.Group) => void) => void;
++}
+ /** Um cenário grande montado em pedaços. Na abertura há uma folga entre um e outro, para a tela inicial continuar respondendo. */
+ export type Montagem = Generator<undefined, Cenario>;
+ export function deUmaVez(partes: Montagem): Cenario { let p = partes.next(); while (!p.done) p = partes.next(); return p.value; }
+diff --git a/src/cena/palco.ts b/src/cena/palco.ts
+index 57ac58a..f9f0bc9 100644
+--- a/src/cena/palco.ts
++++ b/src/cena/palco.ts
+@@ -71,8 +71,9 @@ export class Palco {
+     this.cena.add(this.luzes.grupo, this.efeitos.grupo); this.sombra = new Sombra(this.render, this.cena, this.luzes);
+   }
+ 
+-  /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou. */
++  /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou, e só o que mudou se o mapa é o mesmo. */
+   montar(m: Mundo): void {
++    if (this.planta !== m.planta && this.planta?.nome === m.planta.nome && this.cenario?.trocar) { this.cenario.trocar(m.planta, (g) => this.tirar(g)); this.planta = m.planta; }
+     if (this.planta !== m.planta) this.mudar(m.planta, erguer(m.planta));
+     if (this.moveis) { this.cena.remove(this.moveis.grupo); this.moveis.descartar(); }
+     this.moveis = new Moveis(m.objetos); this.cena.add(this.moveis.grupo);
+@@ -167,7 +168,7 @@ export class Palco {
+   }
+ 
+   private tirar(g: T.Group): void {
+-    this.cena.remove(g);
++    g.removeFromParent();
+     g.traverse((o) => {
+       if (!(o instanceof T.Mesh)) return;
+       o.geometry.dispose();
+diff --git a/src/cena/vila/vila.ts b/src/cena/vila/vila.ts
+index 2c62af3..a2a52e1 100644
+--- a/src/cena/vila/vila.ts
++++ b/src/cena/vila/vila.ts
+@@ -1,9 +1,9 @@
+ import * as T from 'three';
+ import type { Limite, Planta, Ret } from '../../sim/planta.ts';
+ import { DE_RECEITA } from '../../sim/vila/lugares.ts';
+-import { LUGARES } from '../../sim/vila/lotes.ts';
+ import { ALTO, ARRIMOS } from '../../sim/vila/terreno.ts';
+-import type { Montagem } from '../cenario.ts';
++import type { PlantaDaVila } from '../../sim/vila/vila.ts';
++import { type Cenario, deUmaVez, type Montagem } from '../cenario.ts';
+ import { Balas } from '../ladeira/balas.ts';
+ import { Fogo } from '../ladeira/fogo.ts';
+ import { DA_LADEIRA } from '../ladeira/objetos.ts';
+@@ -34,13 +34,24 @@ function porao(m: Molde): void {
+   m.caixa('#1f8f8a', 15.8, 0.14, 0.06, 3.3, ALTO - 0.16, z);
+ }
+ 
++/** O que muda de uma rodada para outra: os lugares, as vidraças e os botijões. */
++function* montarLugares(planta: PlantaDaVila): Montagem {
++  const grupo = new T.Group(), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(); grupo.add(vidros.grupo, botijoes.grupo);
++  for (const l of planta.lugares) { grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) })); yield; }
++  return { grupo, atualizar: (mundo) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); } };
++}
++
+ export function* montarVila(planta: Planta): Montagem {
+-  const grupo = new T.Group(), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), m = new Molde(), fora = planta.fixos.filter((r) => r.nome !== 'parede' && !r.nome.startsWith(DE_RECEITA));
++  const grupo = new T.Group(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), m = new Molde(), fora = planta.fixos.filter((r) => r.nome !== 'parede' && !r.nome.startsWith(DE_RECEITA));
+   for (const r of ARRIMOS) arrimo(m, r); for (const r of fora) if (r.nome === 'casario') casario(m, r); porao(m); yield;
+-  for (const l of LUGARES) { grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) })); yield; }
++  let lugares: Cenario = yield* montarLugares(planta as PlantaDaVila);
+   const terreno = criarTerreno(planta); yield;
+   const moveis = malha(pintarMoveis(fora.map(vestido), new Set(['arrimo', 'guarda-corpo', 'casario', ...TAPAM]), planta.relevo, { ...DA_LADEIRA, ...DA_VILA })); yield;
+   const nome = letreiro({ texto: 'VILA SÃO JORGE', x: -36.6, y: 1.65, z: 28.7, w: 9.5, h: 1.7, fundo: '#e8dcc6', tinta: '#1f6f8a', borda: '#e8dcc6', sombra: '#e9b44c' });
+-  grupo.add(terreno, malha(m.geometria()), moveis, nome, vidros.grupo, botijoes.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo);
+-  return { grupo, atualizar: (mundo, selecionado, k) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); } };
++  grupo.add(terreno, malha(m.geometria()), moveis, nome, lugares.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo);
++  return {
++    grupo,
++    trocar: (nova, soltar) => { soltar(lugares.grupo); lugares = deUmaVez(montarLugares(nova as PlantaDaVila)); grupo.add(lugares.grupo); },
++    atualizar: (mundo, selecionado, k) => { lugares.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); },
++  };
+ }
+diff --git a/src/jogo/camera-automatica.ts b/src/jogo/camera-automatica.ts
+index 71ccfb3..f07269d 100644
+--- a/src/jogo/camera-automatica.ts
++++ b/src/jogo/camera-automatica.ts
+@@ -13,7 +13,7 @@ const PERMANENCIA = 4.5, PERMANENCIA_URGENTE = 1.8, VANTAGEM = 1.5;
+ /** Meia-vida do interesse, em segundos, e até onde dois pontos são a mesma cena. */
+ const ESFRIA = 2.2, CENA = 5;
+ /** No meio da multidão, uma queda só interrompe a cena se for perto dela, e a distância para de contar a partir de tantos metros. */
+-const PERTINHO = 14, MAIS_LONGE = 40;
++const PERTINHO = 6, MAIS_LONGE = 40;
+ /** Rapidez da câmera no dia a dia, e atrás de quem despenca: uma queda dura menos de um segundo. */
+ const CALMA = 2.4, ATRAS = 7;
+ /** Quanto o miolo da briga pode andar sem puxar a câmera, em metros. Cada golpe desloca o miolo; o quadro só vai atrás quando a briga muda mesmo de lugar. */
+@@ -22,7 +22,7 @@ const SOLTA = 1.3;
+ const MUDA_ALTURA = 1.6, ASSENTA = 3;
+ 
+ /** Com muita gente há dezenas de brigas ao mesmo tempo: fica mais tempo em cada uma, prefere a vizinha à do outro lado do mapa e escolhe quatro vezes por segundo em vez de a cada quadro. */
+-const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 7.5, urgente: 4, urgencia: 9, porMetro: 0.09, escolhe: 15 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0 } as const;
++const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 9, urgente: 5, urgencia: 14, porMetro: 0.09, escolhe: 15, daQueda: 0 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0, daQueda: PERMANENCIA_URGENTE } as const;
+ 
+ interface Quente { x: number; y: number; z: number; calor: number }
+ export interface Plano { x: number; y: number; z: number; altura: number; valor: number }
+@@ -87,10 +87,10 @@ export class CameraAutomatica {
+     return { x: a.x + (b.x - a.x) * k, y: Math.abs(b.y - a.y) > 0.8 || k ? b.y : a.y, z: a.z + (b.z - a.z) * k, altura: muda ? b.altura : a.altura, valor: b.valor };
+   }
+ 
+-  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. */
++  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. Na multidão sempre há outra fervendo, então a cena da queda conta do começo. */
+   private cair(m: Mundo): boolean {
+     const longe = this.modo.porMetro > 0 ? this.atual : null, p = this.queda.olhar(m, longe && m.t - this.desde < this.modo.permanencia ? (q) => Math.hypot(q.x - longe.x, q.z - longe.z) < PERTINHO : undefined); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
+-    this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - PERMANENCIA_URGENTE; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
++    this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - this.modo.daQueda; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
+   }
+ 
+   private valor(m: Mundo, p: { x: number; z: number }): number {
+diff --git a/src/jogo/partida.ts b/src/jogo/partida.ts
+index 5830cc4..facd6fb 100644
+--- a/src/jogo/partida.ts
++++ b/src/jogo/partida.ts
+@@ -8,13 +8,13 @@ import { type Ajustes, AJUSTES_PADRAO, DT } from '../sim/parametros.ts';
+ import { DA_VILA, doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
+ import { type Planta, patio } from '../sim/planta.ts';
+ import type { Evento } from '../sim/tipos.ts';
+-import { VILA } from '../sim/vila/vila.ts';
++import { vilaDe } from '../sim/vila/vila.ts';
+ import { Cronica } from './cronica.ts';
+ import { Fita } from './fita.ts';
+ 
+ export type Mapa = 'ladeira' | 'vila' | 'quarteirao' | 'boteco' | 'patio';
+-/** Os mapas com vizinhança: regiões, portas, trânsito e população variável. */
+-const BAIRROS: Partial<Record<Mapa, Planta>> = { ladeira: LADEIRA, quarteirao: QUARTEIRAO, vila: VILA };
++/** Os mapas com vizinhança: regiões, portas, trânsito e população variável. A vila é outra a cada semente; os demais são sempre iguais. */
++const BAIRROS: Partial<Record<Mapa, (semente: number) => Planta>> = { ladeira: () => LADEIRA, quarteirao: () => QUARTEIRAO, vila: vilaDe };
+ export const ehBairro = (mapa: Mapa) => !!BAIRROS[mapa];
+ export interface Rodada {
+   mapa: Mapa;
+@@ -45,7 +45,7 @@ export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajust
+ 
+ /** O começo de uma rodada. Mesmo pedido, mesmo mundo. */
+ export function criarMundo(r: Rodada, incidentes = true): Mundo {
+-  const planta = BAIRROS[r.mapa];
++  const planta = BAIRROS[r.mapa]?.(r.semente);
+   if (planta) return new Mundo(r.semente, { planta, habitantes: r.moradores, rotas: r.rotas, ajustes: r.ajustes, incidentes, ensaio: r.ensaio });
+   return r.mapa === 'boteco' ? new Mundo(r.semente, { incidentes, ajustes: r.ajustes }) : mundoDeCarga(r.semente, r.moradores, r.ajustes);
+ }
+diff --git a/src/sim/ambiente/faixa.ts b/src/sim/ambiente/faixa.ts
+index 51a8dea..750d25f 100644
+--- a/src/sim/ambiente/faixa.ts
++++ b/src/sim/ambiente/faixa.ts
+@@ -1,5 +1,5 @@
+ import { arco } from '../contas.ts';
+-import { deitado } from '../estados.ts';
++import { deitado, vivo } from '../estados.ts';
+ import type { Via } from '../bairro/tipos.ts';
+ import type { Mundo } from '../mundo.ts';
+ import { DT, TRANSITO as C } from '../parametros.ts';
+@@ -21,7 +21,7 @@ export const mesmaVia = (m: Mundo, a: Carro, b: Carro) => !m.planta.vias || viaD
+ 
+ /** Até aqui do meio da pista, a pessoa está na frente do carro. Quem espera, espera fora disso, senão os dois ficam se olhando para sempre. */
+ export const NA_FRENTE = C.raio + 0.42;
+-/** Tanto tempo parado por causa de um móvel no asfalto, e o motorista empurra com o para-choque. */
++/** Tanto tempo parado por causa de um móvel ou de um corpo no asfalto, e o motorista empurra com o para-choque. */
+ const PACIENCIA = 6, EMPURRANDO = 1.6;
+ 
+ /** Já esperou 2 s: por 4 s quem está na calçada é que dá a vez. Depois passam as pessoas, e assim por diante, porque o que segura o carro pode nunca sair da frente. */
+@@ -51,10 +51,23 @@ export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
+   return r;
+ }
+ 
++/** Tanto tempo parado atrás de algo que não vai sair dali, e o motorista tenta também rente à guia, tantos metros para fora da pista. */
++const SEM_SAIDA = 3, RENTE = 0.6, CABE = 3;
++/** Um corpo no meio da rua fecha as duas faixas por um palmo. Antes de empurrar, tenta passar sem encostar. */
++function passarRente(m: Mundo, c: Carro, l: Livre): Livre {
++  const { pista, contorno = pista } = viaDe(m, c); let melhor = l;
++  for (const z of [pista, contorno, pista - RENTE]) {
++    if (z === c.faixa) continue;
++    const la = livre(m, c, z); if (la.d > melhor.d + (melhor === l ? CABE : 0)) { melhor = la; c.faixa = z; }
++  }
++  return melhor;
++}
++
+ /** Corpo no chão, mesa ou carro batido na pista: passa pelo outro lado se der, e volta depois. */
+ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
+   const { pista, contorno } = viaDe(m, c);
+   if (contorno === undefined || c.manobra || c.destino >= 0) return l; // quem vai estacionar já escolheu por onde
++  if (m.planta.vias && m.tick % 12 === 0 && l.imovel && c.tBloqueado > SEM_SAIDA) return passarRente(m, c, l);
+   if (m.tick % 12 === 0) {
+     const outra = c.faixa === pista ? contorno : pista, la = livre(m, c, outra);
+     if (c.faixa === pista ? l.imovel && l.d < 10 && la.d > l.d + 5 : la.d > 9 && !m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - c.x) < 4)) { c.faixa = outra; return la; }
+@@ -62,10 +75,10 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
+   return l;
+ }
+ 
+-/** Quanto pode andar agora, já contando a paciência com um móvel caído. */
++/** Quanto pode andar agora, já contando a paciência com um móvel caído e, onde há mais de uma avenida, com um corpo que não vai sair dali. */
+ export function velocidadeSegura(m: Mundo, c: Carro, l: Livre): number {
+   const { velocidade, contorno } = viaDe(m, c);
+-  if (contorno !== undefined && l.movel && c.tBloqueado > PACIENCIA) return EMPURRANDO;
++  if (contorno !== undefined && (l.movel || (m.planta.vias && l.quem && !vivo(l.quem))) && c.tBloqueado > PACIENCIA) return EMPURRANDO;
+   return Math.min(velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)), c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity);
+ }
+ 
+diff --git a/src/sim/bairro/construir.ts b/src/sim/bairro/construir.ts
+index ac67f34..23087a7 100644
+--- a/src/sim/bairro/construir.ts
++++ b/src/sim/bairro/construir.ts
+@@ -50,12 +50,16 @@ export const vidracas = (m: Muro, relevo: Relevo | null): Vidraca[] => (m.vidros
+   nome: 'vidro', h: baseDoMuro(m, relevo) + 2.3, ...(relevo && { base: baseDoMuro(m, relevo) }), eixo: m.eixo, liga: v.liga, ...(m.eixo === 'x' ? { x0: v.de, x1: v.ate, z0: m.em - 0.05, z1: m.em + 0.05 } : { x0: m.em - 0.05, x1: m.em + 0.05, z0: v.de, z1: v.ate }),
+ }));
+ 
+-/** Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. */
+-function encostos(r: Ret, todos: readonly Ret[], l: Limite): Ret {
++/** A vidraça é fina, e o móvel encosta na parede em volta dela: para saber o que tapa, conta com a grossura da parede. */
++const engrossar = (v: Ret): Ret => ({ ...v, x0: v.x0 - 0.11, x1: v.x1 + 0.11, z0: v.z0 - 0.11, z1: v.z1 + 0.11 });
++
++/** Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. Com sempreSai, se tudo estiver tapado fica aberto o lado que tem alguma fresta. */
++function encostos(r: Ret, todos: readonly Ret[], l: Limite, sempreSai: boolean): Ret {
+   const cheio = (x: number, z: number) => !dentro(l, x, z) || todos.some((o) => o !== r && dentro(o, x, z));
+-  const lado = (ponto: (f: number) => [number, number]) => [0.2, 0.5, 0.8].filter((f) => cheio(...ponto(f))).length > 1, F = 0.3;
++  const lado = (ponto: (f: number) => [number, number]) => [0.2, 0.5, 0.8].filter((f) => cheio(...ponto(f))).length, F = 0.3;
+   const emX = (x: number) => lado((f) => [x, r.z0 + (r.z1 - r.z0) * f]), emZ = (z: number) => lado((f) => [r.x0 + (r.x1 - r.x0) * f, z]);
+-  const tapado = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const;
++  const quanto = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const, cercado = sempreSai && quanto.every((n) => n > 1), t = (n: number) => n > (cercado ? 2 : 1);
++  const tapado = [t(quanto[0]), t(quanto[1]), t(quanto[2]), t(quanto[3])] as const;
+   const cai = !tapado[3] ? { x: 0, z: 1 } : !tapado[1] ? { x: 1, z: 0 } : !tapado[0] ? { x: -1, z: 0 } : { x: 0, z: -1 };
+   return { ...r, tapado, cai };
+ }
+@@ -85,7 +89,8 @@ function erguer(r: Ret, relevo: Relevo | null): Ret {
+ 
+ export function construir(d: Desenho): Planta {
+   const relevo = d.relevo ? criarRelevo(d.relevo, d.limite) : null, paredes = d.muros.flatMap((m) => trechos(m, relevo)), moveis = [...d.boteco.fixos, ...d.moveis].map((r) => erguer(r, relevo)), soltos = [...paredes, ...moveis];
+-  const fixos = [...paredes, ...moveis.map((r) => (r.tapado ? r : encostos(r, soltos, d.limite)))];
++  const vidros = d.muros.flatMap((m) => vidracas(m, relevo)), tapam = d.assenta ? [...soltos, ...vidros.map(engrossar)] : soltos;
++  const fixos = [...paredes, ...moveis.map((r) => (r.tapado ? r : encostos(r, tapam, d.limite, !!d.assenta)))];
+   const portas = d.regioes.map((): Porta[] => []);
+   for (const m of d.muros) for (const p of m.portas ?? []) {
+     const meio = (p.de + p.ate) / 2, ponto = { ...(m.eixo === 'x' ? { x: meio, z: m.em } : { x: m.em, z: meio }), largura: p.ate - p.de };
+@@ -105,6 +110,6 @@ export function construir(d: Desenho): Planta {
+   return {
+     nome: d.nome, limite: d.limite, saloes: [d.boteco], fixos, fixosPerto: indexarFixos(d.limite, fixos), origens: [0],
+     mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede, enxerga: relevo ? (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1) : semParede,
+-    vidros: d.muros.flatMap((m) => vidracas(m, relevo)), botijoes: d.botijoes, bairro, relevo, via: d.via ?? null, beirais: d.beirais ?? [], rodados: d.rodados ?? [], ...(d.vias && { vias: d.vias }), ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
++    vidros, botijoes: d.botijoes, bairro, relevo, via: d.via ?? null, beirais: d.beirais ?? [], rodados: d.rodados ?? [], ...(d.vias && { vias: d.vias }), ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
+   };
+ }
+diff --git a/src/sim/fisica/objetos.ts b/src/sim/fisica/objetos.ts
+index ab0cfe8..6934b3f 100644
+--- a/src/sim/fisica/objetos.ts
++++ b/src/sim/fisica/objetos.ts
+@@ -11,6 +11,7 @@ import { virarMesa } from '../regras/moveis.ts';
+ import type { Objeto } from '../tipos.ts';
+ import { angulo, hyp } from '../util.ts';
+ import { colidirFixos } from './fixos.ts';
++import { preso, resgatar } from './resgate.ts';
+ 
+ /** Nos mapas planos um objeto bate em qualquer móvel fixo, como sempre foi; com relevo, só nos que chegam à altura dele. */
+ const alturaDe = (m: Mundo, o: Objeto) => (m.planta.relevo ? o.y : 0);
+@@ -62,6 +63,14 @@ function assentar(m: Mundo, o: Objeto): void {
+   o.y = h;
+ }
+ 
++/** Fim do passo: o que foi empurrado para cima de um degrau baixo, por móvel, gente, carrinho ou carro, sobe na hora. Descer e cair ficam para assentar. */
++export function subirDegraus(m: Mundo): void {
++  for (const o of m.objetos) {
++    if ((o.x === o.px && o.z === o.pz) || o.estado === 'mao' || o.estado === 'voando') continue;
++    const h = m.chao(o.x, o.z); if (h > o.y && h <= o.y + DEGRAU) o.y = h;
++  }
++}
++
+ const perderGarrafas = (m: Mundo, o: Objeto) => { if (o.tipo === 'mesa') for (const g of m.objetos) if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor); };
+ 
+ /** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. No boteco clássico fica como na versão 3. */
+@@ -105,6 +114,7 @@ function voar(m: Mundo, o: Objeto): void {
+   const dirV = angulo(o.vx, o.vz);
+   const chao = m.chao(o.x, o.z);
+   if (o.ativo && o.y > chao + 0.1 && (acertarGente(m, o) || acertarMesa(m, o))) return;
++  if (preso(m, o)) { resgatar(m, o); if (o.y <= chao) tocarChao(m, o, dirV, chao); return; }
+   if (m.vidros.length && objetoNoVidro(m, o)) { if (o.tipo === 'garrafa') { pousou(m, o, 1); quebrar(m, o, 1); return; } o.ativo = false; }
+   if (objetoNoBotijao(m, o)) o.ativo = false;
+   if (acertarFixo(m, o)) return;
+diff --git a/src/sim/fisica/resgate.ts b/src/sim/fisica/resgate.ts
+new file mode 100644
+index 0000000..1f2265d
+--- /dev/null
++++ b/src/sim/fisica/resgate.ts
+@@ -0,0 +1,48 @@
++import type { Mundo } from '../mundo.ts';
++import type { Limite } from '../planta.ts';
++import type { Objeto } from '../tipos.ts';
++import { hyp, lim } from '../util.ts';
++
++/**
++ * Tira do ar o móvel que ficou preso quicando num vão estreito, entre um vaso e uma parede, por exemplo. Enquanto há algo voando, a rodada não acaba.
++ * Ele continua pulando, agora na direção do pedaço de chão livre mais próximo. Os candidatos são fixos no mapa, então cada pulo chega mais perto e o socorro sempre termina.
++ */
++/** Voando há mais tempo que isto, está preso: um arremesso não passa de dois segundos. */
++const PRESO = 3;
++const MALHA = 0.25, ALCANCES = [3, 9], FOLGA = 0.08, RITMO = 1.5, PULO = 1.2;
++
++/** Está preso no ar? Garrafa não precisa disto: quebra na primeira batida. Só na vila; os outros mapas têm o socorro deles em objetos.ts. */
++export const preso = (m: Mundo, o: Objeto) => !!m.planta.assenta && o.tVoo > PRESO && o.tipo !== 'garrafa';
++
++const encosta = (r: Limite, x: number, z: number, f: number) => x > r.x0 - f && x < r.x1 + f && z > r.z0 - f && z < r.z1 + f;
++
++interface Alvo { x: number; z: number; d: number }
++/** Dá para ir reto, sem parede nem vidro inteiro no meio? */
++function semBarreira(m: Mundo, o: Objeto, x: number, z: number): boolean {
++  if (!m.planta.semParede(o.x, o.z, x, z)) return false;
++  const vidros = m.planta.vidros.filter((v, i) => !m.vidros[i].quebrado && v.x0 < Math.max(o.x, x) + 0.1 && v.x1 > Math.min(o.x, x) - 0.1 && v.z0 < Math.max(o.z, z) + 0.1 && v.z1 > Math.min(o.z, z) - 0.1), n = Math.ceil(hyp(x - o.x, z - o.z) / 0.1);
++  for (let k = 1; k <= n; k++) if (vidros.some((v) => encosta(v, o.x + ((x - o.x) * k) / n, o.z + ((z - o.z) * k) / n, 0.01))) return false;
++  return true;
++}
++/** O chão livre mais perto, de preferência sem barreira no caminho. */
++function chaoLivre(m: Mundo, o: Objeto): Alvo | null {
++  const f = o.raio + FOLGA, l = m.planta.limite;
++  for (const alcance of ALCANCES) {
++    let perto: Alvo | null = null, atras: Alvo | null = null;
++    for (let x = Math.ceil((o.x - alcance) / MALHA) * MALHA; x <= o.x + alcance; x += MALHA) for (let z = Math.ceil((o.z - alcance) / MALHA) * MALHA; z <= o.z + alcance; z += MALHA) {
++      const d = hyp(x - o.x, z - o.z); if ((perto && d >= perto.d) || x < l.x0 + f || x > l.x1 - f || z < l.z0 + f || z > l.z1 - f) continue;
++      const chao = m.chao(x, z); if (chao > o.y + 0.2 || m.planta.fixosPerto(x, z).some((r) => r.h > chao + 0.05 && encosta(r, x, z, f))) continue;
++      if (semBarreira(m, o, x, z)) perto = { x, z, d }; else if (!atras || d < atras.d) atras = { x, z, d };
++    }
++    if (perto ?? atras) return perto ?? atras;
++  }
++  return null;
++}
++
++export function resgatar(m: Mundo, o: Objeto): void {
++  const l = m.planta.limite; o.x = lim(o.x, l.x0 + o.raio, l.x1 - o.raio); o.z = lim(o.z, l.z0 + o.raio, l.z1 - o.raio); o.ativo = false;
++  const toca = m.planta.fixosPerto(o.x, o.z).filter((r) => o.y < r.h && encosta(r, o.x, o.z, o.raio)); if (!toca.length) return;
++  const alvo = chaoLivre(m, o); if (!alvo) return;
++  const v = Math.min(RITMO, alvo.d * 4) / (alvo.d || 1); o.vx = (alvo.x - o.x) * v; o.vz = (alvo.z - o.z) * v;
++  const apoio = toca.filter((r) => o.y > r.h - 0.35); if (o.vy <= 0 && apoio.length) { o.y = Math.max(...apoio.map((r) => r.h)); o.vy = PULO; o.giro *= -0.6; }
++}
+diff --git a/src/sim/mundo.ts b/src/sim/mundo.ts
+index 3e95c06..debd44b 100644
+--- a/src/sim/mundo.ts
++++ b/src/sim/mundo.ts
+@@ -7,7 +7,7 @@ import { Grade } from './rota.ts';
+ import { Rng } from './rng.ts';
+ import { type Ensaio, ensaiar, prepararEnsaio } from './ensaio.ts';
+ import { Vizinhanca } from './fisica/vizinhanca.ts';
+-import { acompanharMesas, moverObjetos } from './fisica/objetos.ts';
++import { acompanharMesas, moverObjetos, subirDegraus } from './fisica/objetos.ts';
+ import { moverPessoas } from './fisica/pessoas.ts';
+ import { type Botijao, cuidarDosBotijoes } from './ambiente/botijoes.ts';
+ import { bloqueioDe, type Carro, carroPerigoso, cuidarDosCarros, novosCarros } from './ambiente/carro.ts';
+@@ -183,7 +183,7 @@ export class Mundo {
+     moverObjetos(this);
+     if (this.rodados.length) moverRodados(this);
+     if (this.tiros.length) moverTiros(this);
+-    cuidarDosBotijoes(this); cuidarDosCarros(this); if (bairro) acompanharMesas(this);
++    cuidarDosBotijoes(this); cuidarDosCarros(this); if (this.planta.assenta) subirDegraus(this); if (bairro) acompanharMesas(this);
+     if (this.tick % 30 === 0) this.pocas = this.pocas.filter((q) => this.t - q.t < 45);
+   }
+ 
+diff --git a/src/sim/porrada/caca.ts b/src/sim/porrada/caca.ts
+index 5ce0be9..9451fc8 100644
+--- a/src/sim/porrada/caca.ts
++++ b/src/sim/porrada/caca.ts
+@@ -5,7 +5,7 @@ import type { Mundo } from '../mundo.ts';
+ import { DT } from '../parametros.ts';
+ import { tentarAgarrar } from '../regras/agarrao.ts';
+ import { acharArma } from '../regras/armas.ts';
+-import { apelar, continuar, desistir } from '../regras/briga.ts';
++import { apelar, continuar, desistir, outraCorrida } from '../regras/briga.ts';
+ import { cansar, temposDoAgarrao } from '../regras/ritmo.ts';
+ import type { Pessoa } from '../tipos.ts';
+ import { angulo, difAng, dist } from '../util.ts';
+@@ -49,7 +49,7 @@ export function trocarDeAlvo(m: Mundo, p: Pessoa, q: Pessoa | null): boolean {
+     if (n > nota) { nota = n; melhor = o; causa = dele === p || rancor > 0.3 ? 'golpe' : meu ? 'amigo' : 'golpe'; }
+   }
+   if (!melhor) return false;
+-  p.alvo = melhor.id; p.causa = causa; p.causadoPor = melhor.id; p.tPerseguindo = 0; p.combo = 0; m.estado(p, 'perseguindo'); m.evento('comprou', p.id, melhor.id, { causa }); return true;
++  p.alvo = melhor.id; p.causa = causa; p.causadoPor = melhor.id; outraCorrida(m, p); p.combo = 0; m.estado(p, 'perseguindo'); m.evento('comprou', p.id, melhor.id, { causa }); return true;
+ }
+ 
+ /** O outro está no chão ou nas mãos de alguém. Cada um faz uma coisa, e ninguém fica esperando em fila. */
+diff --git a/src/sim/receitas/chao.ts b/src/sim/receitas/chao.ts
+new file mode 100644
+index 0000000..01b5cc9
+--- /dev/null
++++ b/src/sim/receitas/chao.ts
+@@ -0,0 +1,40 @@
++import type { Limite } from '../planta.ts';
++import { dist, lim } from '../util.ts';
++import { PAREDE } from './obreiro.ts';
++import type { Obra, Vao } from './tipos.ts';
++
++/** O chão de uma obra em quadradinhos: por onde um corpo consegue andar a partir da primeira porta. */
++const C = 0.2;
++
++/** Distância de um ponto a um retângulo. */
++export const afasta = (r: Limite, x: number, z: number) => dist({ x, z }, { x: lim(x, r.x0, r.x1), z: lim(z, r.z0, r.z1) });
++/** Ponto no meio do vão, um passo para dentro. */
++export function soleira(o: Obra, v: Vao, dentro = 0.6): { x: number; z: number } {
++  const X = o.pedido.larg / 2 - PAREDE - dentro, Z = o.pedido.prof / 2 - PAREDE - dentro, m = (v.de + v.ate) / 2;
++  return v.lado === 'norte' ? { x: m, z: -Z } : v.lado === 'sul' ? { x: m, z: Z } : v.lado === 'oeste' ? { x: -X, z: m } : { x: X, z: m };
++}
++/** O que segura um corpo lá dentro, fora as mesas: móveis e botijões. */
++export const durosDe = (o: Obra): (Limite & { nome: string })[] => [...o.pecas, ...o.botijoes.map((b) => ({ nome: 'botijão', x0: b.x - 0.15, x1: b.x + 0.15, z0: b.z - 0.15, z1: b.z + 0.15 }))];
++
++export interface Chao {
++  /** Fração do lugar em que dá para andar. */ livre: number;
++  /** Dá para chegar a até folga metros deste ponto? Medido a partir do meio do lote. */ chega: (x: number, z: number, folga: number) => boolean;
++}
++/** corpo: folga até móveis e paredes. mesa: folga até o meio de uma mesa. */
++export function chaoDe(o: Obra, corpo: number, mesa: number): Chao {
++  const X = o.pedido.larg / 2 - PAREDE, Z = o.pedido.prof / 2 - PAREDE, nx = Math.floor((2 * X) / C), nz = Math.floor((2 * Z) / C), livre = new Uint8Array(nx * nz), visto = new Uint8Array(nx * nz);
++  const px = (i: number) => -X + (i + 0.5) * C, pz = (k: number) => -Z + (k + 0.5) * C, cel = (x: number, z: number) => [lim(Math.floor((x + X) / C), 0, nx - 1), lim(Math.floor((z + Z) / C), 0, nz - 1)];
++  const entradas = o.vaos.filter((v) => !v.vidro).map((v) => soleira(o, v));
++  for (let k = 0; k < nz; k++) if (Math.abs(pz(k)) < Z - corpo) for (let i = 0; i < nx; i++) if (Math.abs(px(i)) < X - corpo) livre[k * nx + i] = 1;
++  /** Aplica em cada célula que pode estar a até f do retângulo. */
++  const perto = (r: Limite, f: number, usar: (n: number, x: number, z: number) => void) => { const [i0, k0] = cel(r.x0 - f, r.z0 - f), [i1, k1] = cel(r.x1 + f, r.z1 + f); for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) usar(k * nx + i, px(i), pz(k)); };
++  const ponto = ({ x, z }: { x: number; z: number }): Limite => ({ x0: x, x1: x, z0: z, z1: z });
++  for (const s of entradas) perto(ponto(s), 0.5, (n, x, z) => { if (dist(s, { x, z }) < 0.5) livre[n] = 1; });
++  const fechar = (r: Limite, f: number) => perto(r, f, (n, x, z) => { if (livre[n] && afasta(r, x, z) <= f) livre[n] = 0; });
++  for (const r of durosDe(o)) fechar(r, corpo);
++  for (const m of o.mesas) fechar(ponto(m), mesa);
++  const [i0, k0] = cel(entradas[0].x, entradas[0].z), fila = new Int32Array(nx * nz); let n = 0;
++  const entrar = (q: number) => { if (livre[q] && !visto[q]) { visto[q] = 1; fila[n++] = q; } }; entrar(k0 * nx + i0);
++  for (let j = 0; j < n; j++) { const c = fila[j], i = c % nx; if (i) entrar(c - 1); if (i < nx - 1) entrar(c + 1); if (c >= nx) entrar(c - nx); if (c < nx * (nz - 1)) entrar(c + nx); }
++  return { livre: n / visto.length, chega: (x, z, folga) => { const [i, k] = cel(x, z), r = Math.ceil(folga / C); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (i + a >= 0 && i + a < nx && k + b >= 0 && k + b < nz && visto[(k + b) * nx + i + a]) return true; return false; } };
++}
+diff --git a/src/sim/receitas/conferir.ts b/src/sim/receitas/conferir.ts
+index 7639c1b..10e829f 100644
+--- a/src/sim/receitas/conferir.ts
++++ b/src/sim/receitas/conferir.ts
+@@ -1,45 +1,28 @@
+-import type { Limite } from '../planta.ts';
+-import { dist, lim } from '../util.ts';
++import { dist } from '../util.ts';
++import { afasta, chaoDe, durosDe, soleira } from './chao.ts';
+ import { PAREDE } from './obreiro.ts';
+-import type { Obra, Vao } from './tipos.ts';
++import type { Obra } from './tipos.ts';
+ 
+ /** A receita só vale se o lugar funcionar: ninguém preso, porta livre, corredor para fugir e nada em cima de nada. */
+-const C = 0.2, CORPO = 0.3, CORREDOR = 0.52, CADEIRAS = 1.04;
+-
+-const afasta = (r: Limite, x: number, z: number) => dist({ x, z }, { x: lim(x, r.x0, r.x1), z: lim(z, r.z0, r.z1) });
+-/** Ponto no meio do vão, um passo para dentro. */
+-export function soleira(o: Obra, v: Vao, dentro = 0.6): { x: number; z: number } {
+-  const X = o.pedido.larg / 2 - PAREDE - dentro, Z = o.pedido.prof / 2 - PAREDE - dentro, m = (v.de + v.ate) / 2;
+-  return v.lado === 'norte' ? { x: m, z: -Z } : v.lado === 'sul' ? { x: m, z: Z } : v.lado === 'oeste' ? { x: -X, z: m } : { x: X, z: m };
+-}
++const CORPO = 0.3, CORREDOR = 0.52, CADEIRAS = 1.04;
+ 
+ export function conferir(o: Obra): string[] {
+-  const falhas: string[] = [], X = o.pedido.larg / 2 - PAREDE, Z = o.pedido.prof / 2 - PAREDE, nx = Math.floor((2 * X) / C), nz = Math.floor((2 * Z) / C), portas = o.vaos.filter((v) => !v.vidro);
+-  const gas = o.botijoes.map((b) => ({ x0: b.x - 0.15, x1: b.x + 0.15, z0: b.z - 0.15, z1: b.z + 0.15 })), duros = [...o.pecas, ...gas];
+-  const px = (i: number) => -X + (i + 0.5) * C, pz = (k: number) => -Z + (k + 0.5) * C, cel = (x: number, z: number) => [lim(Math.floor((x + X) / C), 0, nx - 1), lim(Math.floor((z + Z) / C), 0, nz - 1)];
+-  /** Chão que se alcança a partir da primeira porta com este corpo. */
+-  const andar = (corpo: number, mesa: number): Uint8Array => {
+-    const livre = new Uint8Array(nx * nz), visto = new Uint8Array(nx * nz);
+-    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { const x = px(i), z = pz(k), naPorta = portas.some((v) => dist(soleira(o, v), { x, z }) < 0.5); livre[k * nx + i] = duros.every((r) => afasta(r, x, z) > corpo) && o.mesas.every((m) => dist(m, { x, z }) > mesa) && (naPorta || (Math.abs(x) < X - corpo && Math.abs(z) < Z - corpo)) ? 1 : 0; }
+-    const s = soleira(o, portas[0]), [i0, k0] = cel(s.x, s.z), fila = [k0 * nx + i0]; if (!livre[fila[0]]) return visto; visto[fila[0]] = 1;
+-    while (fila.length) { const c = fila.pop()!, i = c % nx, k = (c - i) / nx; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (k + b) * nx + i + a; if (i + a >= 0 && i + a < nx && k + b >= 0 && k + b < nz && livre[n] && !visto[n]) { visto[n] = 1; fila.push(n); } } }
+-    return visto;
+-  };
+-  const chega = (g: Uint8Array, x: number, z: number, folga: number) => { const [i, k] = cel(x, z), r = Math.ceil(folga / C); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (i + a >= 0 && i + a < nx && k + b >= 0 && k + b < nz && g[(k + b) * nx + i + a]) return true; return false; };
+-  const p2 = (q: { x: number; z: number }) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`;
+-
++  const falhas: string[] = [], X = o.pedido.larg / 2 - PAREDE, Z = o.pedido.prof / 2 - PAREDE, portas = o.vaos.filter((v) => !v.vidro), duros = durosDe(o), p2 = (q: { x: number; z: number }) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`;
+   if (!portas.length) return ['sem porta'];
+-  const largo = andar(CORREDOR, CADEIRAS + 0.12), justo = andar(CORPO, 0.5 + CORPO);
+-  for (const v of portas) { const s = soleira(o, v); if (v.ate - v.de < 1.9) falhas.push(`porta estreita ${v.lado}`); if (!chega(largo, s.x, s.z, 0)) falhas.push(`porta sem corredor ${v.lado}`); }
+-  for (const q of o.paradas) { if (!chega(justo, q.x, q.z, 0.2)) falhas.push(`parada presa ${p2(q)}`); else if (!chega(largo, q.x, q.z, 3.2)) falhas.push(`parada apertada ${p2(q)}`); }
+-  for (const q of o.postos) if (!chega(justo, q.x, q.z, 0.2)) falhas.push(`posto preso ${p2(q)}`);
+-  for (const m of o.mesas) if (!chega(largo, m.x, m.z, 1.5)) falhas.push(`mesa presa ${p2(m)}`);
+-  if (o.pedido.tipo === 'restaurante' && o.mesas.length < 4) falhas.push(`só ${o.mesas.length} mesas`);
+-  if (o.bar) { if (o.mesas.length < 8) falhas.push(`só ${o.mesas.length} mesas`); for (const q of [...o.bar.balcao, ...o.bar.dono, ...o.bar.sinuca, ...o.bar.voltas, ...o.bar.refugios]) if (!chega(justo, q.x, q.z, 0.2)) falhas.push(`lugar do bar preso ${p2(q)}`); }
++  if (o.mesas.length < (o.bar ? 8 : o.pedido.tipo === 'restaurante' ? 4 : 0)) return [`só ${o.mesas.length} mesas`]; // o mais comum e o mais barato de ver
++  const largo = chaoDe(o, CORREDOR, CADEIRAS + 0.12), justo = chaoDe(o, CORPO, 0.5 + CORPO);
++  for (const v of portas) { const s = soleira(o, v); if (v.ate - v.de < 1.9) falhas.push(`porta estreita ${v.lado}`); if (!largo.chega(s.x, s.z, 0)) falhas.push(`porta sem corredor ${v.lado}`); }
++  for (const q of o.paradas) { if (!justo.chega(q.x, q.z, 0.2)) falhas.push(`parada presa ${p2(q)}`); else if (!largo.chega(q.x, q.z, 3.2)) falhas.push(`parada apertada ${p2(q)}`); }
++  for (const q of o.postos) if (!justo.chega(q.x, q.z, 0.2)) falhas.push(`posto preso ${p2(q)}`);
++  for (const m of o.mesas) if (!largo.chega(m.x, m.z, 1.5)) falhas.push(`mesa presa ${p2(m)}`);
++  if (o.bar) for (const q of [...o.bar.balcao, ...o.bar.dono, ...o.bar.sinuca, ...o.bar.voltas, ...o.bar.refugios]) if (!justo.chega(q.x, q.z, 0.2)) falhas.push(`lugar do bar preso ${p2(q)}`);
+   if (o.postos.length < o.equipe) falhas.push('faltam postos');
+-  duros.forEach((a, i) => { if (a.x0 < -X - 0.02 || a.x1 > X + 0.02 || a.z0 < -Z - 0.02 || a.z1 > Z + 0.02) falhas.push(`${'nome' in a ? a.nome : 'botijão'} fora do lote`); for (let j = i + 1; j < duros.length; j++) { const b = duros[j]; if (a.x0 < b.x1 - 0.02 && a.x1 > b.x0 + 0.02 && a.z0 < b.z1 - 0.02 && a.z1 > b.z0 + 0.02) falhas.push(`${'nome' in a ? a.nome : 'botijão'} em cima de ${'nome' in b ? b.nome : 'botijão'}`); } });
++  duros.forEach((a, i) => {
++    if (a.x0 < -X - 0.02 || a.x1 > X + 0.02 || a.z0 < -Z - 0.02 || a.z1 > Z + 0.02) falhas.push(`${a.nome} fora do lote`);
++    for (let j = i + 1; j < duros.length; j++) { const b = duros[j]; if (a.x0 < b.x1 - 0.02 && a.x1 > b.x0 + 0.02 && a.z0 < b.z1 - 0.02 && a.z1 > b.z0 + 0.02) falhas.push(`${a.nome} em cima de ${b.nome}`); }
++  });
+   o.mesas.forEach((m, i) => { if (duros.some((r) => afasta(r, m.x, m.z) < CADEIRAS)) falhas.push(`mesa encostada ${p2(m)}`); if (Math.abs(m.x) > X - CADEIRAS || Math.abs(m.z) > Z - CADEIRAS) falhas.push(`mesa na parede ${p2(m)}`); if (o.mesas.some((n, j) => j > i && dist(m, n) < 2.2)) falhas.push(`mesas coladas ${p2(m)}`); });
+   for (const g of o.garrafas) if (!o.pecas.some((r) => afasta(r, g.x, g.z) === 0)) falhas.push(`garrafa no ar ${p2(g)}`);
+-  let livres = 0; for (const v of largo) livres += v; if (livres / largo.length < 0.24) falhas.push(`entulhado ${Math.round((livres / largo.length) * 100)}%`);
++  if (largo.livre < 0.24) falhas.push(`entulhado ${Math.round(largo.livre * 100)}%`);
+   return falhas;
+ }
+diff --git a/src/sim/receitas/receitas.ts b/src/sim/receitas/receitas.ts
+index f4727f7..a983718 100644
+--- a/src/sim/receitas/receitas.ts
++++ b/src/sim/receitas/receitas.ts
+@@ -18,15 +18,20 @@ export const LOTES: Record<Tipo, readonly [min: readonly [number, number], max:
+ /** Quantas variações tentar antes de dizer que o lote não serve. */
+ const TENTATIVAS = 60;
+ 
+-/**
+- * Faz um lugar. Mesmo pedido, mesma obra. Se a variação sorteada não passar na conferência, tenta a próxima da mesma semente.
+- * As cores e o nome saem da semente, não da tentativa.
+- */
+-export function fazer(p: Pedido): Obra {
+-  const { nomes, cores } = VITRINES[p.tipo], cara = new Rng(p.semente * 7919 + 17), [nome, placa] = cara.um(nomes), cor = cara.um(cores); let ultima: string[] = [];
++/** O nome e as cores saem da semente, não da tentativa. Dá para saber o nome sem fazer o lugar. */
++function cara(tipo: Tipo, semente: number): Pick<Obra, 'nome' | 'placa' | 'cores'> { const { nomes, cores } = VITRINES[tipo], r = new Rng(semente * 7919 + 17), [nome, placa] = r.um(nomes); return { nome, placa, cores: r.um(cores) }; }
++export const nomeDe = (tipo: Tipo, semente: number): string => cara(tipo, semente).nome;
++
++/** Faz um lugar ou diz por que não coube. Mesmo pedido, mesma obra. Se a variação sorteada não passar na conferência, tenta a próxima da mesma semente. */
++export function tentar(p: Pedido): Obra | string[] {
++  const { nome, placa, cores } = cara(p.tipo, p.semente), nobres = p.tipo === 'bar' || p.tipo === 'igreja' || p.tipo === 'cinema' || p.tipo === 'samba' ? (['norte'] as const) : undefined; let ultima: string[] = [];
+   for (let t = 0; t < TENTATIVAS; t++) {
+-    const o = new Obreiro(p, new Rng(p.semente * 1009 + t * 131 + 3), p.tipo === 'bar' || p.tipo === 'igreja' || p.tipo === 'cinema' || p.tipo === 'samba' ? ['norte'] : undefined), { equipe, estilo, bar: b } = RECEITAS[p.tipo](o), obra = o.entregar(nome, placa, estilo, cor, equipe, t, b);
++    const o = new Obreiro(p, new Rng(p.semente * 1009 + t * 131 + 3), nobres), { equipe, estilo, bar: b } = RECEITAS[p.tipo](o), obra = o.entregar(nome, placa, estilo, cores, equipe, t, b);
+     ultima = conferir(obra); if (!ultima.length) return obra;
+   }
+-  throw new Error(`Não coube ${p.tipo} em ${p.larg}×${p.prof} (semente ${p.semente}): ${ultima.slice(0, 4).join('; ')}`);
++  return ultima;
++}
++export function fazer(p: Pedido): Obra {
++  const o = tentar(p); if (!Array.isArray(o)) return o;
++  throw new Error(`Não coube ${p.tipo} em ${p.larg}×${p.prof} (semente ${p.semente}): ${o.slice(0, 4).join('; ')}`);
+ }
+diff --git a/src/sim/regras/briga.ts b/src/sim/regras/briga.ts
+index 34b9609..ff26bb4 100644
+--- a/src/sim/regras/briga.ts
++++ b/src/sim/regras/briga.ts
+@@ -36,11 +36,14 @@ export function desistir(m: Mundo, p: Pessoa, como: 'cansou' | 'desistiu'): void
+   m.estado(p, 'ofegante', m.rng.entre(1.6, 2.6));
+ }
+ 
++/** Quem já vinha correndo e só troca de alvo continua com o mesmo tempo para alcançar alguém. Num mapa grande, a corrida emendava sem fim. */
++export function outraCorrida(m: Mundo, p: Pessoa): void { if (!m.planta.insiste || p.estado !== 'perseguindo') p.tPerseguindo = 0; }
++
+ /** Depois de apagar um rival, pode ir atrás do próximo da lista. */
+ export function proximoRancor(m: Mundo, p: Pessoa): void {
+   let id = -1, maior = 0.45;
+   for (const [k, g] of p.rancor) if (g > maior && consciente(m.pessoas[k])) { maior = g; id = k; }
+-  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) { p.alvo = id; p.causa = 'golpe'; p.tPerseguindo = 0; m.estado(p, 'perseguindo'); }
++  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) { p.alvo = id; p.causa = 'golpe'; outraCorrida(m, p); m.estado(p, 'perseguindo'); }
+   else voltar(m, p);
+ }
+ 
+diff --git a/src/sim/regras/incidentes.ts b/src/sim/regras/incidentes.ts
+index 0008c5a..22c44d9 100644
+--- a/src/sim/regras/incidentes.ts
++++ b/src/sim/regras/incidentes.ts
+@@ -105,7 +105,7 @@ function conduzir(m: Mundo, d: Direcao): void {
+   const pronto = a.passoRotina === ESPERANDO_INCIDENTE && (d.tipo !== 'sinuca' || b.passoRotina === ESPERANDO_INCIDENTE);
+   if (pronto && d.tipo === 'sinuca' && a.gesto === 'nada' && espera < 90) { a.gesto = 'tacada'; a.tGesto = 1; d.tEtapa = m.t - 100; return; }
+   if (pronto && (d.tipo !== 'sinuca' || a.gesto === 'nada')) return acontecer(m, d);
+-  if (espera <= 18 || espera >= 90) return;
++  if (espera <= (d.vezes ? PRESSA : 18) || espera >= 90) return;
+   // No quarteirão ninguém puxa cadeira do outro lado do bar: quem não conseguiu chegar desiste, e a desavença fica para outra dupla.
+   if (m.planta.bairro && d.tipo !== 'sinuca' && dist(a, b) > LONGE_DEMAIS) { desistir(m, a); b.tRotina = 1; d.etapa = 'espera'; d.tInicio = m.t + 1; return; }
+   acontecer(m, d); // não conseguiu chegar perto, a reclamação vem de longe
+@@ -113,6 +113,8 @@ function conduzir(m: Mundo, d: Direcao): void {
+ 
+ /** Só acontece no pátio, quando não sobra gente sentada para começar outra desavença. */
+ const DESISTE_DE_COMECAR = 120;
++/** Segundos que alguém tem para chegar ao lugar quando a briga já morreu uma vez: quem assiste está esperando. */
++const PRESSA = 8;
+ /** Distância em que ainda dá para reclamar sem ter chegado ao lugar. */
+ const LONGE_DEMAIS = 2.4;
+ const EM_ATRITO: ReadonlySet<Estado> = new Set<Estado>(['fugindo', 'reagindo', 'segurado', 'apaziguando']);
+@@ -121,7 +123,7 @@ const FORA_DE_ACAO: ReadonlySet<Estado> = new Set<Estado>(['desmaiado', 'acordan
+ /** Num bairro grande, uma briga que morreu com pouca gente não é a rodada: o bar volta à rotina e dali a pouco nasce outra desavença. */
+ function recomecar(m: Mundo, { envolvidos, vezes }: { envolvidos: number; vezes: number }): boolean {
+   const d = m.direcao; if ((d.vezes ?? 0) >= vezes || m.registro.length >= envolvidos || !m.incidentes) return false;
+-  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(2, 5), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
++  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(0.3, 1), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
+ }
+ 
+ /** Confusão, calmaria e fim da rodada. */
+diff --git a/src/sim/regras/motivos.ts b/src/sim/regras/motivos.ts
+index 65ea75b..c853309 100644
+--- a/src/sim/regras/motivos.ts
++++ b/src/sim/regras/motivos.ts
+@@ -60,11 +60,12 @@ export function decidir(m: Mundo, p: Pessoa): void {
+   const gas = lim(p.disposicao, 0, 1);
+   // A primeira desavença tem um empurrãozinho pra não murchar sempre.
+   const d = m.direcaoDe(p), origem = p.id === d.b && o.culpado === d.a && d.golpes === 0;
++  const denovo = origem && !!d.vezes; // a briga do bairro já morreu uma vez: agora não fica só na conversa
+   const escolha = m.rng.peso({
+     revidar: Math.max(0.03, brio - medo * 0.55) * gas * cheio * (corporal || o.causa === 'mesa' || o.causa === 'amigo' ? 1.25 : 0.35),
+-    satisfacao: corporal ? 0 : (0.25 + p.coragem * 0.7) * gas * cheio,
++    satisfacao: corporal || denovo ? 0 : (0.25 + p.coragem * 0.7) * gas * cheio,
+     fugir: origem ? 0 : corporal ? medo * 0.75 : medo * 0.22,
+-    ignorar: ((1 - p.pavio) * (1.05 - o.g) * 0.75 + (gas < 0.25 ? 1 : 0)) * (origem ? 0.1 : 1),
++    ignorar: ((1 - p.pavio) * (1.05 - o.g) * 0.75 + (gas < 0.25 ? 1 : 0)) * (denovo ? 0 : origem ? 0.1 : 1),
+   });
+   p.causa = o.causa;
+   p.causadoPor = o.culpado;
+diff --git a/src/sim/rodas/movimento.ts b/src/sim/rodas/movimento.ts
+index 6f1a2a7..05c90c3 100644
+--- a/src/sim/rodas/movimento.ts
++++ b/src/sim/rodas/movimento.ts
+@@ -62,7 +62,11 @@ function recuar(m: Mundo, r: Rodado, p: Pessoa): void {
+ function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
+   const s = m.planta.relevo!.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz), g = FISICA.gravidade * m.ajustes.gravidade * RODAS.puxa;
+   if (p && consciente(p) && emMarcha(p) && r.autor < 0) r.travada = false;
+-  if (r.travada && v < 0.6) { r.vx = r.vz = 0; return; }
++  if (r.travada && v < 0.6) {
++    r.vx = r.vz = 0;
++    if (m.planta.assenta && m.t - r.tSolta > 0.6) r.autor = -1; // o empurrão já passou: sem isto o freio não soltava mais
++    return;
++  }
+   r.vx -= s.x * g * DT; r.vz -= s.z * g * DT;
+   let segura: number = RODAS.atrito;
+   if (p && consciente(p)) {
+diff --git a/src/sim/vila/dentro.ts b/src/sim/vila/dentro.ts
+new file mode 100644
+index 0000000..d660bb9
+--- /dev/null
++++ b/src/sim/vila/dentro.ts
+@@ -0,0 +1,47 @@
++import type { Muro } from '../bairro/construir.ts';
++import type { Equipe, Parada } from '../bairro/tipos.ts';
++import type { Limite } from '../planta.ts';
++import { afasta, chaoDe } from '../receitas/chao.ts';
++import type { VagaDeRodado } from '../rodas/rodado.ts';
++import { dist, type Ponto } from '../util.ts';
++import { acaso, conversar, longeDas, type Ocupado, refugiar, type Refugio, vazio, xadrez } from './espalhar.ts';
++import { gas, RUA } from './fora.ts';
++import type { Lugar } from './lotes.ts';
++import { botijoesDe, mesasDe, moveisDe, noMapa, portasDe } from './lugares.ts';
++import { PEDACOS } from './regioes.ts';
++
++/** O que existe dentro de um lugar além da obra: quem trabalha, quem conversa, para onde fugir, e as cadeiras de rodas e carrinhos que são dele. */
++export interface Dentro { paradas: Parada[]; equipe: Equipe | null; refugios: Refugio[]; rodados: VagaDeRodado[] }
++
++/** Paredes fechadas nos vãos: ninguém fica parado numa porta. */
++const fechadas = (muros: readonly Muro[]): Limite[] => muros.map((m) => (m.eixo === 'x' ? { x0: m.de, x1: m.ate, z0: m.em - 0.15, z1: m.em + 0.15 } : { x0: m.em - 0.15, x1: m.em + 0.15, z0: m.de, z1: m.ate }));
++/** Folga de quem anda sobre rodas, distância até o amigo que empurra e intervalo entre carrinhos parados na porta. */
++const RODA = 0.55, AMIGO = 0.68, FILA = 0.8, NA_PORTA = 3;
++
++/** Mais perto que isto de um móvel, o corpo entra nele. */
++const ENCOSTADO = 0.13;
++const VOLTAS = [0.2, 0.35, 0.5, 0.7, 0.9].flatMap((r) => [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, r], [r, -r], [-r, -r]]);
++
++export function mobiliar(l: Lugar, regiao: number, muros: readonly Muro[]): Dentro {
++  const { obra } = l, solto = (q: Ponto) => obra.pecas.every((r) => afasta(r, q.x, q.z) > ENCOSTADO), chao = chaoDe(obra, 0.3, 0.8);
++  /** Quem trabalha não falta: se o posto encosta num móvel, dá um passo para o lado. */
++  const ajeitar = <P extends Ponto>(q: P): P => { const [dx, dz] = solto(q) ? [0, 0] : (VOLTAS.find(([x, z]) => chao.chega(q.x + x, q.z + z, 0)) ?? [0, 0]); return { ...q, x: q.x + dx, z: q.z + dz }; };
++  const desenhadas = obra.paradas.filter(solto).map((q): Parada => ({ ...noMapa(l, q), regiao })), postos = obra.postos.map((q) => noMapa(l, ajeitar(q))), equipe = obra.equipe ? { regiao, quantos: obra.equipe, postos } : null;
++  if (obra.bar) return { paradas: desenhadas, equipe, refugios: obra.bar.refugios.map((q) => ({ ...noMapa(l, q), regiao })), rodados: [] };
++  const o: Ocupado = { fixos: [...fechadas(muros), ...moveisDe(l), ...botijoesDe(l).map(gas)], mesas: mesasDe(l), vaos: portasDe(muros), chega: (q) => chao.chega(q.x - l.x, q.z - l.z, 0) };
++  const paradas = [...desenhadas, ...conversar([regiao], o, desenhadas).flatMap((c) => c.gente)], gente = [...paradas, ...postos];
++  return { paradas, equipe, refugios: refugiar(regiao, o), rodados: l.tipo === 'saude' ? guardar(l, regiao, o, gente, 'cadeira', 2) : l.tipo === 'mercado' ? [...guardar(l, regiao, o, gente, 'carrinho', 1), ...naPorta(l, o.vaos)] : [] };
++}
++/** Cadeiras de rodas do posto e carrinhos do mercado, em chão folgado e longe das portas. A primeira cadeira tem quem empurre. */
++function guardar(l: Lugar, regiao: number, o: Ocupado, gente: readonly Ponto[], tipo: VagaDeRodado['tipo'], quantos: number): VagaDeRodado[] {
++  const largo = chaoDe(l.obra, 0.52, 1.16), saida: VagaDeRodado[] = [];
++  const serve = (q: Ponto) => vazio(o, q.x, q.z, RODA, 1.6) && vazio(o, q.x, q.z - AMIGO, 0.35, 1.2) && longeDas(o.vaos, q, 1.8) && largo.chega(q.x - l.x, q.z - l.z, 0) && gente.every((p) => dist(p, q) > 0.8) && saida.every((p) => dist(p, q) > 2);
++  for (const q of xadrez(PEDACOS[regiao], regiao, 0.7, 51).sort((a, b) => acaso(a.x, a.z, 53) - acaso(b.x, b.z, 53))) { if (saida.length >= quantos) break; if (serve(q)) saida.push({ tipo, ...q, dir: 0, ...(tipo === 'cadeira' && !saida.length && { acompanhada: true }) }); }
++  return saida;
++}
++/** Carrinhos enfileirados na fachada, do lado da entrada que tiver espaço. */
++function naPorta(l: Lugar, portas: readonly Ponto[]): VagaDeRodado[] {
++  const z = l.rua === 'sul' ? l.z1 + 0.7 : l.z0 - 0.7, livre = (x: number) => vazio(RUA, x, z, 0.35, 1.3) && longeDas(portas, { x, z }, 2.2);
++  for (let x = l.x0 + 0.6; x + (NA_PORTA - 1) * FILA < l.x1 - 0.5; x += 0.4) { const fila = Array.from({ length: NA_PORTA }, (_, i) => x + i * FILA); if (fila.every(livre)) return fila.map((q) => ({ tipo: 'carrinho', x: q, z, dir: 0 })); }
++  return [];
++}
+diff --git a/src/sim/vila/espalhar.ts b/src/sim/vila/espalhar.ts
+index 211366d..80a9bb3 100644
+--- a/src/sim/vila/espalhar.ts
++++ b/src/sim/vila/espalhar.ts
+@@ -1,70 +1,70 @@
+ import { BEBER, roda, VER } from '../bairro/desenho-paradas.ts';
+-import type { Equipe, Parada } from '../bairro/tipos.ts';
+-import type { Limite, Mesa, Ret } from '../planta.ts';
++import type { Parada } from '../bairro/tipos.ts';
++import type { Limite, Mesa } from '../planta.ts';
+ import { dist, type Ponto } from '../util.ts';
+-import { type Lugar, LUGARES } from './lotes.ts';
+-import { noMapa } from './lugares.ts';
+-import { indice, type Pedaco, PEDACOS, pedacoEm } from './regioes.ts';
++import { type Pedaco, PEDACOS, pedacoEm } from './regioes.ts';
+ import { ESCADA1, ESCADA2, LIMITE, RELEVO } from './terreno.ts';
+ 
+-/** Num mapa deste tamanho, desenhar à mão cada conversa seria inviável. Aqui o chão livre vira rodinhas, paradas e refúgios, sempre os mesmos: nada é sorteado. */
++/** Num mapa deste tamanho, desenhar à mão cada conversa seria inviável. Aqui o chão livre vira rodinhas, paradas e refúgios. Nada é sorteado: o mesmo chão dá sempre os mesmos pontos. */
+ 
+ export interface Passagem { x: number; z: number; largura: number; liga: [number, number] }
+ /** O que já ocupa o chão. */
+-export interface Ocupado { fixos: readonly Limite[]; mesas: readonly Mesa[]; vaos: readonly Ponto[] }
++export interface Ocupado { fixos: readonly Limite[]; mesas: readonly Mesa[]; vaos: readonly Ponto[]; /** Ainda dá para chegar aqui? Só dentro dos lugares, onde sobra canto entre móveis. */ chega?: (p: Ponto) => boolean }
++export interface Refugio extends Ponto { regiao: number }
+ 
+-const acaso = (x: number, z: number, k: number) => { const n = Math.imul(Math.round(x * 100) * 73856093 ^ Math.round(z * 100) * 19349663 ^ k * 83492791, 2654435761); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
++export const acaso = (x: number, z: number, k: number) => { const n = Math.imul(Math.round(x * 100) * 73856093 ^ Math.round(z * 100) * 19349663 ^ k * 83492791, 2654435761); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+ const afastado = (r: Limite, x: number, z: number, f: number) => x < r.x0 - f || x > r.x1 + f || z < r.z0 - f || z > r.z1 + f;
+-export const vazio = (o: Ocupado, x: number, z: number, f: number, daMesa: number) => x > LIMITE.x0 + f && x < LIMITE.x1 - f && z > LIMITE.z0 + f && z < LIMITE.z1 - f && o.fixos.every((r) => afastado(r, x, z, f)) && o.mesas.every((m) => dist(m, { x, z }) > daMesa);
++export const vazio = (o: Ocupado, x: number, z: number, f: number, daMesa: number) => x > LIMITE.x0 + f && x < LIMITE.x1 - f && z > LIMITE.z0 + f && z < LIMITE.z1 - f && o.fixos.every((r) => afastado(r, x, z, f)) && o.mesas.every((m) => dist(m, { x, z }) > daMesa) && (!o.chega || o.chega({ x, z }));
+ const plano = (x: number, z: number, r: number) => { const y = RELEVO.altura(x, z); return [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => Math.abs(RELEVO.altura(x + dx, z + dz) - y) < 0.24); };
+ const naEscada = (x: number, z: number) => [ESCADA1, ESCADA2].some((e) => x > e.x0 - 0.6 && x < e.x1 + 0.6 && z > e.z0 - 1.2 && z < e.z1 + 1.2);
+ /** Pontos de uma região em xadrez, com um desvio pequeno e fixo. */
+-function xadrez(p: Pedaco, i: number, passo: number, k: number): Ponto[] {
++export function xadrez(p: Pedaco, i: number, passo: number, k: number): Ponto[] {
+   return p.areas.flatMap((a) => { const l: Ponto[] = []; for (let z = a.z0 + 0.6; z < a.z1 - 0.3; z += passo) for (let x = a.x0 + 0.6; x < a.x1 - 0.3; x += passo) { const q = { x: x + (acaso(x, z, k) - 0.5) * passo * 0.6, z: z + (acaso(z, x, k + 1) - 0.5) * passo * 0.6 }; if (pedacoEm(q.x, q.z) === i) l.push(q); } return l; });
+ }
++const metros = (p: Pedaco) => p.areas.reduce((s, a) => s + (a.x1 - a.x0) * (a.z1 - a.z0), 0);
+ 
+-/** Os pontos que a receita já desenhou. */
+-const daObra = (l: Lugar): { paradas: Parada[]; equipe: Equipe } => { const regiao = indice(l.nome); return { paradas: l.obra.paradas.map((q) => ({ ...noMapa(l, q), regiao })), equipe: { regiao, quantos: l.obra.equipe, postos: l.obra.postos.map((q) => noMapa(l, q)) } }; };
+-
+-/** Rodinhas de conversa onde cabe, depois gente avulsa olhando o movimento. */
+-export function criarParadas(o: Ocupado): { paradas: Parada[]; equipes: Equipe[] } {
+-  const paradas: Parada[] = [], equipes: Equipe[] = [], centros: Ponto[] = [];
+-  for (const l of LUGARES) { const d = daObra(l); paradas.push(...d.paradas); if (d.equipe.quantos) equipes.push(d.equipe); }
++/** O que se guarda de cada ponto de conversa: a rodinha inteira some junto se uma porta abrir em cima dela. */
++export interface Conversa { meio: Ponto; gente: Parada[] }
++/** Rodinhas de conversa onde cabe, depois gente avulsa olhando o movimento. ja: paradas que a receita desenhou. */
++export function conversar(regioes: readonly number[], o: Ocupado, ja: readonly Parada[] = []): Conversa[] {
++  const saida: Conversa[] = [], paradas = [...ja], centros: Ponto[] = [];
+   const longe = (x: number, z: number, daRoda: number, daParada: number, doVao: number) => centros.every((c) => dist(c, { x, z }) > daRoda) && paradas.every((q) => dist(q, { x, z }) > daParada) && o.vaos.every((v) => dist(v, { x, z }) > doVao) && !naEscada(x, z);
+-  PEDACOS.forEach((p, i) => {
+-    if (!p.papo) return;
+-    const metros = p.areas.reduce((s, a) => s + (a.x1 - a.x0) * (a.z1 - a.z0), 0), quantas = Math.round(metros / p.papo); let feitas = 0;
++  const por = (meio: Ponto, gente: Parada[]) => { saida.push({ meio, gente }); paradas.push(...gente); };
++  for (const i of regioes) {
++    const p = PEDACOS[i]; if (!p.papo) continue; const quantas = Math.round(metros(p) / p.papo); let feitas = 0;
+     for (const q of xadrez(p, i, 1.2, 3).sort((a, b) => acaso(a.x, a.z, 7) - acaso(b.x, b.z, 7))) {
+       if (feitas >= quantas) break;
+-      const n = [2, 3, 3, 4][Math.floor(acaso(q.x, q.z, 11) * 4)], r = n > 2 ? 0.92 : 0.8; if (!vazio(o, q.x, q.z, r, 1.8) || !plano(q.x, q.z, 0.7) || !longe(q.x, q.z, 2, 1.3, 1.5)) continue;
++      const n = [2, 3, 3, 4][Math.floor(acaso(q.x, q.z, 11) * 4)], r = n > 2 ? 0.92 : 0.8; if (!longe(q.x, q.z, 2, 1.3, 1.5) || !vazio(o, q.x, q.z, r, 1.8) || !plano(q.x, q.z, 0.7)) continue;
+       const gente = roda(i, q.x, q.z, n, acaso(q.x, q.z, 13) * 6); if (gente.some((g) => pedacoEm(g.x, g.z) !== i)) continue; // ninguém conversa com um pé no asfalto
+-      centros.push(q); paradas.push(...gente); feitas++;
++      centros.push(q); por(q, gente); feitas++;
+     }
+-  });
+-  PEDACOS.forEach((p, i) => { // avulsos
+-    if (!p.papo) return; let feitos = 0; const quantos = Math.round(p.areas.reduce((s, a) => s + (a.x1 - a.x0) * (a.z1 - a.z0), 0) / (p.papo * 2.2));
++  }
++  for (const i of regioes) { // avulsos
++    const p = PEDACOS[i]; if (!p.papo) continue; let feitos = 0; const quantos = Math.round(metros(p) / (p.papo * 2.2));
+     for (const q of xadrez(p, i, 1.1, 21).sort((a, b) => acaso(a.x, a.z, 23) - acaso(b.x, b.z, 23))) {
+-      if (feitos >= quantos) break; if (!vazio(o, q.x, q.z, 0.42, 1.4) || !plano(q.x, q.z, 0.4) || !longe(q.x, q.z, 1.5, 0.95, 1.1)) continue;
+-      const u = acaso(q.x, q.z, 29); paradas.push({ ...q, dir: u < 0.55 ? 0 : (u - 0.55) * 14, regiao: i, gestos: u < 0.8 ? VER : BEBER }); feitos++;
++      if (feitos >= quantos) break; if (!longe(q.x, q.z, 1.5, 0.95, 1.1) || !vazio(o, q.x, q.z, 0.42, 1.4) || !plano(q.x, q.z, 0.4)) continue;
++      const u = acaso(q.x, q.z, 29); por(q, [{ ...q, dir: u < 0.55 ? 0 : (u - 0.55) * 14, regiao: i, gestos: u < 0.8 ? VER : BEBER }]); feitos++;
+     }
+-  });
+-  return { paradas, equipes };
++  }
++  return saida;
+ }
+ 
++/** Longe assim de uma porta, ninguém para nem se esconde. */
++const DA_PORTA = 1.1;
++export const longeDas = (portas: readonly Ponto[], q: Ponto, f = DA_PORTA) => portas.every((v) => dist(v, q) > f);
++
+ /** Cantos para onde correr: em cada região, os pontos livres mais afastados entre si. */
+-export function criarRefugios(o: Ocupado): (Ponto & { regiao: number })[] {
+-  return PEDACOS.flatMap((p, i) => {
+-    if (i === 0 || p.nome.startsWith('Avenida') || p.nome.startsWith('Escad')) return [];
+-    const livres = xadrez(p, i, 1.1, 41).filter((q) => vazio(o, q.x, q.z, 0.45, 1.3) && plano(q.x, q.z, 0.3)); if (!livres.length) return [];
+-    const metros = p.areas.reduce((s, a) => s + (a.x1 - a.x0) * (a.z1 - a.z0), 0), escolhidos = [livres[0]], n = Math.min(7, Math.max(3, Math.round(metros / 28)));
+-    while (escolhidos.length < Math.min(n, livres.length)) { let melhor = livres[0], md = -1; for (const q of livres) { const d = Math.min(...escolhidos.map((e) => dist(e, q))); if (d > md) { md = d; melhor = q; } } escolhidos.push(melhor); }
+-    return escolhidos.map((q) => ({ ...q, regiao: i }));
+-  });
++export function refugiar(i: number, o: Ocupado): Refugio[] {
++  const p = PEDACOS[i]; if (i === 0 || p.nome.startsWith('Avenida') || p.nome.startsWith('Escad')) return [];
++  const livres = xadrez(p, i, 1.1, 41).filter((q) => vazio(o, q.x, q.z, 0.45, 1.3) && plano(q.x, q.z, 0.3) && longeDas(o.vaos, q)); if (!livres.length) return [];
++  const n = Math.min(livres.length, 7, Math.max(3, Math.round(metros(p) / 28))), escolhidos = [livres[0]], perto = livres.map((q) => dist(q, livres[0]));
++  while (escolhidos.length < n) { let k = 0; perto.forEach((d, j) => { if (d > perto[k]) k = j; }); const q = livres[k]; escolhidos.push(q); livres.forEach((e, j) => { perto[j] = Math.min(perto[j], dist(e, q)); }); }
++  return escolhidos.map((q) => ({ ...q, regiao: i }));
+ }
+ 
+ const PASSO = 0.5, DENTRO = 0.35, TRECHO = 4.4;
+ /** Onde duas regiões abertas se encostam sem parede nem degrau, há uma passagem a cada poucos metros. */
+-export function criarPassagens(fixos: readonly Ret[]): Passagem[] {
++export function criarPassagens(fixos: readonly Limite[]): Passagem[] {
+   const saida: Passagem[] = [], livre = (x: number, z: number) => x > LIMITE.x0 + 0.3 && x < LIMITE.x1 - 0.3 && z > LIMITE.z0 + 0.3 && z < LIMITE.z1 - 0.3 && fixos.every((r) => afastado(r, x, z, 0.3));
+   PEDACOS.forEach((p, i) => {
+     if (p.fechada) return;
+diff --git a/src/sim/vila/fora.ts b/src/sim/vila/fora.ts
+new file mode 100644
+index 0000000..fac169f
+--- /dev/null
++++ b/src/sim/vila/fora.ts
+@@ -0,0 +1,27 @@
++import type { Parada } from '../bairro/tipos.ts';
++import type { Limite, Ret } from '../planta.ts';
++import type { Ponto } from '../util.ts';
++import { type Conversa, conversar, criarPassagens, longeDas, type Ocupado, type Passagem, refugiar, type Refugio } from './espalhar.ts';
++import { LOTES } from './lotes.ts';
++import { BOTIJOES_DE_FORA, MESAS_DE_FORA, MOVEIS } from './moveis.ts';
++import { PEDACOS } from './regioes.ts';
++import { ARRIMOS } from './terreno.ts';
++
++/**
++ * A rua, a praça e os becos são os mesmos em todo bairro, então as conversas, os refúgios e as passagens de lá são calculados uma vez só, com os lotes fechados.
++ * Cada bairro só tira o que ficou na frente das suas portas ou em cima dos seus carrinhos e cadeiras de rodas.
++ */
++export const FIXOS_DE_FORA: readonly Ret[] = [...ARRIMOS, ...MOVEIS];
++export const gas = (b: Ponto): Limite => ({ x0: b.x - 0.2, x1: b.x + 0.2, z0: b.z - 0.2, z1: b.z + 0.2 });
++const FECHADO: readonly Limite[] = [...LOTES, ...FIXOS_DE_FORA];
++export const RUA: Ocupado = { fixos: [...FECHADO, ...BOTIJOES_DE_FORA.map(gas)], mesas: MESAS_DE_FORA, vaos: [] };
++
++interface Fora { conversas: Conversa[]; refugios: Refugio[]; passagens: Passagem[] }
++let pronto: Fora | null = null;
++function calcular(): Fora { const abertas = PEDACOS.flatMap((p, i) => (p.fechada ? [] : [i])); return { conversas: conversar(abertas, RUA), refugios: abertas.flatMap((i) => refugiar(i, RUA)), passagens: criarPassagens(FECHADO) }; }
++
++const DO_RODADO = 0.9;
++export function deFora(portas: readonly Ponto[], rodados: readonly Ponto[]): { paradas: Parada[]; refugios: Refugio[]; passagens: Passagem[] } {
++  const { conversas, refugios, passagens } = (pronto ??= calcular()), livre = (q: Ponto) => longeDas(portas, q) && longeDas(rodados, q, DO_RODADO);
++  return { passagens, refugios: refugios.filter(livre), paradas: conversas.filter((c) => longeDas(portas, c.meio) && c.gente.every(livre)).flatMap((c) => c.gente) };
++}
+diff --git a/src/sim/vila/lotes.ts b/src/sim/vila/lotes.ts
+index 44f2fd4..99e4d5a 100644
+--- a/src/sim/vila/lotes.ts
++++ b/src/sim/vila/lotes.ts
+@@ -1,34 +1,36 @@
+ import type { Limite } from '../planta.ts';
+-import { fazer } from '../receitas/receitas.ts';
+ import type { Lado, Obra, Tipo } from '../receitas/tipos.ts';
+ import { ALTO, N1, S1, S2 } from './terreno.ts';
+ 
+ /**
+- * A disposição da vila: que tipo de lugar fica em cada lote, para que lado abre e a semente que foi escolhida olhando as fotos.
+- * O que existe dentro de cada um é assunto das receitas; trocar uma semente aqui troca o lugar inteiro.
++ * Os lotes da vila: onde ficam, para que lado abrem e o que cada lado aguenta. Isto não muda nunca.
++ * O que ocupa cada um é sorteado por rodada, em sorteio.ts; o que existe lá dentro é assunto das receitas.
+  */
+-export interface Lote extends Limite { tipo: Tipo; semente: number; base: number; rua: Lado; saidas?: Lado[]; janelas?: Lado[]; altas?: Lado[]; atracao: number }
+-const lote = (tipo: Tipo, semente: number, x0: number, x1: number, z0: number, z1: number, base: number, rua: Lado, atracao: number, resto: Pick<Lote, 'saidas' | 'janelas' | 'altas'> = {}): Lote => ({ tipo, semente, x0, x1, z0, z1, base, rua, atracao, ...resto });
++export interface Lote extends Limite {
++  base: number; rua: Lado; saidas?: Lado[]; janelas?: Lado[]; altas?: Lado[];
++  /** Um lugar que já se sabe que cabe aqui, para o caso de o sorteio não achar nenhum. */
++  reserva: readonly [tipo: Tipo, semente: number];
++}
++const lote = (tipo: Tipo, semente: number, x0: number, x1: number, z0: number, z1: number, base: number, rua: Lado, resto: Pick<Lote, 'saidas' | 'janelas' | 'altas'> = {}): Lote => ({ reserva: [tipo, semente], x0, x1, z0, z1, base, rua, ...resto });
+ 
+-/** O bar é sempre o primeiro: é nele que mora o elenco e começa a desavença. */
++/** O primeiro é sempre o do bar: é nele que mora o elenco e começa a desavença. */
+ export const LOTES: readonly Lote[] = [
+-  lote('bar', 3, -4.6, 11.2, -5, N1, ALTO, 'sul', 9, { saidas: ['oeste', 'leste'], altas: ['norte'] }),
+-  lote('padaria', 1, -43.5, -31.5, -5, N1, ALTO, 'sul', 8, { saidas: ['norte', 'leste'], altas: ['oeste'] }),
+-  lote('mercado', 2, -43.5, -27.5, -22, -10, ALTO, 'sul', 12, { saidas: ['leste'], altas: ['norte', 'oeste'] }),
+-  lote('igreja', 1, -25, -12, -26, -10, ALTO, 'sul', 9, { saidas: ['oeste', 'leste'], altas: ['norte'] }),
+-  lote('samba', 1, -10, 9, -26.5, -12.5, ALTO, 'sul', 14, { saidas: ['oeste'], altas: ['norte'] }),
+-  lote('cinema', 4, 27.5, 43.5, -24, -10, 0, 'sul', 13, { altas: ['norte'] }),
+-  lote('barbearia', 8, -16, -7, -2.9, N1, ALTO, 'norte', 6, { saidas: ['oeste', 'leste'], janelas: ['sul'] }),
+-  lote('farmacia', 1, 29.5, 39.5, -3.9, N1, 0, 'sul', 7, { saidas: ['norte', 'leste'] }),
+-  lote('academia', 1, -43.5, -29.5, 18.4, 28.4, ALTO, 'norte', 9, { janelas: ['sul'], altas: ['oeste'] }),
+-  lote('restaurante', 1, 8.5, 23.5, 16.4, 28.4, 0, 'sul', 11, { saidas: ['norte', 'oeste', 'leste'] }),
+-  lote('saude', 5, 25.8, 43.8, S1 + 0.9, 28.4, 0, 'sul', 9, { saidas: ['norte'], janelas: ['leste'] }),
+-  lote('oficina', 1, -19.5, -5.5, S2, 50, 0, 'norte', 8, { saidas: ['leste', 'sul'] }),
+-  lote('mercado', 5, -2.5, 10.5, S2, 50.4, 0, 'norte', 10, { saidas: ['sul', 'oeste'] }),
+-  lote('restaurante', 6, 13.5, 26, S2, 50, 0, 'norte', 10, { saidas: ['leste', 'oeste'] }),
+-  lote('padaria', 3, 29, 41, S2, 48.6, 0, 'norte', 8, { saidas: ['sul', 'leste'] }),
++  lote('bar', 3, -4.6, 11.2, -5, N1, ALTO, 'sul', { saidas: ['oeste', 'leste'], altas: ['norte'] }),
++  lote('padaria', 1, -43.5, -31.5, -5, N1, ALTO, 'sul', { saidas: ['norte', 'leste'], altas: ['oeste'] }),
++  lote('mercado', 2, -43.5, -27.5, -22, -10, ALTO, 'sul', { saidas: ['leste'], altas: ['norte', 'oeste'] }),
++  lote('igreja', 1, -25, -12, -26, -10, ALTO, 'sul', { saidas: ['oeste', 'leste'], altas: ['norte'] }),
++  lote('samba', 1, -10, 9, -26.5, -12.5, ALTO, 'sul', { saidas: ['oeste'], altas: ['norte'] }),
++  lote('cinema', 4, 27.5, 43.5, -24, -10, 0, 'sul', { altas: ['norte'] }),
++  lote('barbearia', 8, -16, -7, -2.9, N1, ALTO, 'norte', { saidas: ['oeste', 'leste'], janelas: ['sul'] }),
++  lote('farmacia', 1, 29.5, 39.5, -3.9, N1, 0, 'sul', { saidas: ['norte', 'leste'] }),
++  lote('academia', 1, -43.5, -29.5, 18.4, 28.4, ALTO, 'norte', { janelas: ['sul'], altas: ['oeste'] }),
++  lote('restaurante', 1, 8.5, 23.5, 16.4, 28.4, 0, 'sul', { saidas: ['norte', 'oeste', 'leste'] }),
++  lote('saude', 5, 25.8, 43.8, S1 + 0.9, 28.4, 0, 'sul', { saidas: ['norte'], janelas: ['leste'] }),
++  lote('oficina', 1, -19.5, -5.5, S2, 50, 0, 'norte', { saidas: ['leste', 'sul'] }),
++  lote('mercado', 5, -2.5, 10.5, S2, 50.4, 0, 'norte', { saidas: ['sul', 'oeste'] }),
++  lote('restaurante', 6, 13.5, 26, S2, 50, 0, 'norte', { saidas: ['leste', 'oeste'] }),
++  lote('padaria', 3, 29, 41, S2, 48.6, 0, 'norte', { saidas: ['sul', 'leste'] }),
+ ];
+ 
+ /** Lugar pronto e posto no mapa. x e z são o meio do lote. */
+-export interface Lugar extends Lote { nome: string; x: number; z: number; obra: Obra }
+-export const LUGARES: readonly Lugar[] = LOTES.map((l) => { const obra = fazer({ tipo: l.tipo, larg: l.x1 - l.x0, prof: l.z1 - l.z0, semente: l.semente, rua: l.rua, saidas: l.saidas, janelas: l.janelas, altas: l.altas }); return { ...l, nome: obra.nome, x: (l.x0 + l.x1) / 2, z: (l.z0 + l.z1) / 2, obra }; });
++export interface Lugar extends Lote { nome: string; tipo: Tipo; atracao: number; x: number; z: number; obra: Obra }
+diff --git a/src/sim/vila/lugares.ts b/src/sim/vila/lugares.ts
+index 5756f1c..c618445 100644
+--- a/src/sim/vila/lugares.ts
++++ b/src/sim/vila/lugares.ts
+@@ -2,7 +2,7 @@ import type { Muro } from '../bairro/construir.ts';
+ import type { Mesa, Ret, Salao } from '../planta.ts';
+ import type { Lado } from '../receitas/tipos.ts';
+ import type { Ponto } from '../util.ts';
+-import { type Lugar, LUGARES } from './lotes.ts';
++import type { Lugar } from './lotes.ts';
+ 
+ /** Leva o que cada receita devolveu para as coordenadas do mapa e para os tipos que a simulação já conhece. */
+ const G = 0.15; // meia grossura de parede: ela fica toda dentro do lote
+@@ -19,6 +19,8 @@ export function murosDe(l: Lugar, ligar: Ligar, vazar: Ligar): Muro[] {
+     return { eixo: emX ? 'x' : 'z', em, de: emX ? l.x0 : l.z0 + 2 * G, ate: emX ? l.x1 : l.z1 - 2 * G, baixa: !l.altas?.includes(lado), base: l.base, portas: vaos(false, ligar), vidros: vaos(true, vazar) };
+   });
+ }
++/** Meio de cada porta. */
++export const portasDe = (muros: readonly Muro[]): Ponto[] => muros.flatMap((m) => (m.portas ?? []).map((v) => (m.eixo === 'x' ? { x: (v.de + v.ate) / 2, z: m.em } : { x: m.em, z: (v.de + v.ate) / 2 })));
+ /** Móvel de receita: a cena desenha a partir da obra, que sabe a cor e o lado, e não pelo nome. */
+ export const DE_RECEITA = 'r:';
+ export const moveisDe = (l: Lugar): Ret[] => l.obra.pecas.map((p) => ({ nome: DE_RECEITA + p.nome, x0: l.x + p.x0, x1: l.x + p.x1, z0: l.z + p.z0, z1: l.z + p.z1, h: p.h }));
+@@ -26,10 +28,10 @@ export const mesasDe = (l: Lugar): Mesa[] => levar(l, l.obra.mesas);
+ export const garrafasDe = (l: Lugar): Ponto[] => levar(l, l.obra.garrafas);
+ export const botijoesDe = (l: Lugar): Ponto[] => levar(l, l.obra.botijoes);
+ 
++/** Por onde o elenco circula do lado de fora do bar: o mirante e o beco. */
++const PASSEIO: Ponto[] = [{ x: 12.1, z: 2.8 }, { x: 14.8, z: -4.2 }, { x: 12.1, z: -1 }, { x: -5.8, z: 2.6 }, { x: -5.8, z: -1 }, { x: -5.9, z: -4 }];
+ /** O salão do elenco sai da receita do bar. */
+-export const BAR = LUGARES[0], VIZINHANCA = LUGARES.slice(1);
+-const b = BAR.obra.bar!;
+-export const SALAO: Salao = {
+-  origem: { x: BAR.x, z: BAR.z }, fixos: moveisDe(BAR), mesas: mesasDe(BAR), garrafasBalcao: garrafasDe(BAR), balcao: levar(BAR, b.balcao), dono: levar(BAR, b.dono), sinuca: levar(BAR, b.sinuca), mesaSinuca: noMapa(BAR, b.mesaSinuca), voltas: levar(BAR, b.voltas), refugios: levar(BAR, b.refugios),
+-  passeio: [{ x: 12.1, z: 2.8 }, { x: 14.8, z: -4.2 }, { x: 12.1, z: -1 }, { x: -5.8, z: 2.6 }, { x: -5.8, z: -1 }, { x: -5.9, z: -4 }],
+-};
++export function salaoDe(l: Lugar): Salao {
++  const b = l.obra.bar!;
++  return { origem: { x: l.x, z: l.z }, fixos: moveisDe(l), mesas: mesasDe(l), garrafasBalcao: garrafasDe(l), balcao: levar(l, b.balcao), dono: levar(l, b.dono), sinuca: levar(l, b.sinuca), mesaSinuca: noMapa(l, b.mesaSinuca), voltas: levar(l, b.voltas), refugios: levar(l, b.refugios), passeio: PASSEIO };
++}
+diff --git a/src/sim/vila/moveis.ts b/src/sim/vila/moveis.ts
+index 5c4c412..82aa8c9 100644
+--- a/src/sim/vila/moveis.ts
++++ b/src/sim/vila/moveis.ts
+@@ -1,7 +1,11 @@
+ import type { Mesa, Ret } from '../planta.ts';
+ import type { Ponto } from '../util.ts';
+-import { botijoesDe, garrafasDe, mesasDe, moveisDe, VIZINHANCA } from './lugares.ts';
+-import { ARRIMOS, AVENIDA } from './terreno.ts';
++import { AVENIDA } from './terreno.ts';
++
++/**
++ * O que fica ao ar livre, igual em toda rodada. Como as portas mudam de lugar, nada daqui encosta na frente de um lote:
++ * árvore, poste e mesa ficam a mais de um metro da fachada ou bem na quina. testes/bairros.test.ts confere.
++ */
+ 
+ const ret = (nome: string, x0: number, x1: number, z0: number, z1: number, h: number): Ret => ({ nome, x0, x1, z0, z1, h });
+ const barraca = (x: number, z: number): Ret => ret('barraca', x, x + 2.3, z, z + 0.9, 1), arvore = (x: number, z: number) => ret('arvore', x - 0.3, x + 0.3, z - 0.3, z + 0.3, 2), coqueiro = (x: number, z: number) => ret('coqueiro', x - 0.25, x + 0.25, z - 0.25, z + 0.25, 2);
+@@ -14,12 +18,12 @@ export const MOVEIS: Ret[] = [
+   ret('morro', 9, 27.5, -27.2, -12.5, 5), ret('morro', 17, 27.5, -12.5, -10.2, 4.5), ret('casario', -44.2, -25, -27.2, -22.3, 3), ret('casario', -25, -12, -27.2, -26, 3), ret('casario', -12, 9, -27.2, -26.5, 3), ret('casario', 27.5, 44.2, -27.2, -24, 3.4), ret('quintal', -4.6, 11.2, -8, -5.15, 1.2),
+   canteiro(-27.1, -25.4, -22.2, -21.2), ret('barreira', 43.5, 44.2, -24, -10, 2), ret('barreira', -44.2, -43.5, -22, -10, 2),
+   // rua de cima e largo da igreja
+-  arvore(-41, -9.2), poste(-31.8, -9.6), arvore(-24, -9.3), arvore(-13.4, -9.4), poste(-9.4, -12.1), arvore(10.4, -11.8), poste(3, -8.3), lixeira(-26.6, -9.6), ret('carrinho', -8.2, -6.8, -9.2, -8.5, 1.1),
+-  ret('fonte', -24.6, -22, -2.2, 0.4, 0.7), banco(-28.8, -4.2), banco(-19, -4.2), arvore(-29.8, 2.9), arvore(-17.4, 2.8), coqueiro(-20, 3.2), canteiro(-28, -25.8, 1.2, 1.9), barraca(-20, 0.2), poste(-31, -4.4), lixeira(-16.6, -4.6),
++  arvore(-41, -8.5), poste(-43.4, -9.5), arvore(-24.2, -8.5), arvore(-13, -8.5), poste(-9.4, -12.1), arvore(10.4, -11.8), poste(3, -8.3), lixeira(-26.6, -9.6), ret('carrinho', -8.2, -6.8, -9.2, -8.5, 1.1),
++  ret('fonte', -24.6, -22, -2.2, 0.4, 0.7), banco(-28.8, -4.2), banco(-19, -4.2), arvore(-29.8, 2.9), arvore(-17.8, 2.8), coqueiro(-20, 3.2), canteiro(-28, -25.8, 1.2, 1.9), barraca(-20, 0.2), poste(-30.1, -4.4), lixeira(-16.6, -4.6),
+   // mirante, ladeirinha, pátio da bica e largo do cinema
+   coqueiro(13.6, -11.9), ret('quiosque', 13.6, 16.2, -9.6, -8.9, 1.05), poste(16.6, -3.1), arvore(19.4, -9.6), arvore(24.2, -9.5),
+   ret('bica', 21.6, 23.6, -4.8, -4.2, 1.6), ret('fonte', 21.4, 23.8, -1.4, 1, 0.7), coqueiro(18, -4.2), coqueiro(27.6, 2.9), canteiro(18, 20.2, 3.1, 3.8), banco(25.6, -3.4), arvore(28.4, -1.2),
+-  ret('carrinho', 31.2, 32.6, -8.4, -7.7, 1.1), arvore(28.4, -9.2), coqueiro(42.8, -9), poste(39, -9.6), banco(36.6, -4.6), lixeira(33.6, -9.4), ret('orelhao', 42.6, 43.2, -5.2, -4.6, 1.5), canteiro(43, 43.8, -2.4, 2.6), arvore(40.4, -2.6),
++  ret('carrinho', 31.2, 32.6, -8.4, -7.7, 1.1), arvore(27.9, -8.5), coqueiro(42.9, -8.3), poste(43.7, -9.5), banco(36.6, -5.5), lixeira(33.1, -8), ret('orelhao', 42.6, 43.2, -5.2, -4.6, 1.5), canteiro(43, 43.8, -2.4, 2.6), arvore(41.2, -3.2),
+   // calçadas da avenida de cima
+   ...[-34, -14.6, 0.4, 14.6, 27.4, 40.6].map((x) => poste(x, 6.25)), ...[-39.4, 9.8, 34.4].map((x) => arvore(x, 6.05)), ...[-22.4, 19.2].map((x) => lixeira(x, 6.1)), ret('ponto', 30, 33.2, 13.7, 14.1, 0.5), ...[-40, -23.2, -9, 9.6, 26.8, 41].map((x) => poste(x, 12.65)), ...[-34, 21, 37].map((x) => arvore(x, 12.9)), ret('carrinho', -16.6, -15.2, 12.6, 13.3, 1.1), ret('orelhao', 13.8, 14.4, 12.5, 13.1, 1.5), lixeira(4.6, 12.8),
+   fusca(-20.4, 10.6), perua(8, 10.6), fusca(30, 10.6),
+@@ -28,29 +32,27 @@ export const MOVEIS: Ret[] = [
+   // feira: três fileiras de barraca com corredores largos
+   ...[-24, -20.6, -15.6, -12.2].flatMap((x, i) => [barraca(x + (i - 1.5) * 0.33, 17), barraca(x + (1 - i) * 0.33, 24.2)]), barraca(-22.4, 20.6), barraca(-17.93, 20.6), barraca(-12.5, 20.6), lixeira(-9.4, 27.4), arvore(-9, 15.6),
+   // praça do coreto
+-  ...[[-2, 18.4], [2.6, 18.4], [-2, 22], [2.6, 22]].map(([x, z]) => ret('coluna-coreto', x - 0.12, x + 0.12, z - 0.12, z + 0.12, 2.4)), arvore(-6.6, 16), arvore(6.9, 16.2), arvore(-6.8, 26.8), coqueiro(6.6, 27), canteiro(-4.6, -1.6, 26.7, 27.5), canteiro(1.8, 4.8, 26.7, 27.5), canteiro(-1.4, 2, 15.4, 16.1), banco(-5.4, 23.8), banco(5.6, 23.8), poste(-4.2, 17.2), poste(4.8, 17.2), ret('banca', 5.4, 8.2, 18.8, 20, 1.9),
++  ...[[-2, 18.4], [2.6, 18.4], [-2, 22], [2.6, 22]].map(([x, z]) => ret('coluna-coreto', x - 0.12, x + 0.12, z - 0.12, z + 0.12, 2.4)), arvore(-6.6, 16), arvore(6.9, 16.2), arvore(-6.8, 26.8), coqueiro(6.6, 27), canteiro(-4.6, -1.6, 26.7, 27.5), canteiro(1.8, 4.8, 26.7, 27.5), canteiro(-1.4, 2, 15.4, 16.1), banco(-5.4, 23.8), banco(5.6, 23.8), poste(-4.2, 17.2), poste(4.8, 17.2), ret('banca', 4.5, 7.3, 18.8, 20, 1.9),
+   // beco do restaurante
+   ret('engradados', 25, 25.7, 27.6, 28.3, 0.95),
+   // calçadas da avenida de baixo
+-  ...[-43, -18, 0.6, 20.6, 39.6].map((x) => poste(x, 6.25 + V)), ...[-30.4, 8.6, 30.6].map((x) => arvore(x, 6.05 + V)), ...[-10.6, 24.8].map((x) => lixeira(x, 6.1 + V)), ret('ponto', -12, -8.8, 13.7 + V, 14.1 + V, 0.5), ...[-26, -5, 19.6, 42.6].map((x) => poste(x, 12.65 + V)), arvore(-37, 12.9 + V), arvore(20.6, 13 + V), ret('orelhao', -24.6, -24, 12.5 + V, 13.1 + V, 1.5), lixeira(-1.4, 12.8 + V),
++  ...[-43, -18, 0.6, 20.6, 39.6].map((x) => poste(x, 6.25 + V)), ...[-30.4, 8.6, 30.6].map((x) => arvore(x, 6.05 + V)), ...[-10.6, 24.8].map((x) => lixeira(x, 6.1 + V)), ret('ponto', -33.4, -30.2, 13.7 + V, 14.1 + V, 0.5), ...[-26, -5, 19.6, 42.6].map((x) => poste(x, 12.65 + V)), arvore(-37, 12.9 + V), arvore(20.6, 13 + V), ret('orelhao', -24.6, -24, 12.5 + V, 13.1 + V, 1.5), lixeira(-1.4, 12.8 + V),
+   fusca(-34, 10.6 + V), perua(-4, 10.6 + V), fusca(15.8, 10.6 + V),
+   // campinho
+   ret('gol', -42.6, -42, 44, 48, 1.9), ret('gol', -24, -23.4, 44, 48, 1.9), ret('arquibancada', -38, -28, 51, 52.6, 0.9), poste(-43.4, 39.6), poste(-22.6, 39.6), arvore(-43, 51.8), ret('caixote', -23.8, -23, 51.6, 52.4, 0.7),
+   // becos e fundos da fileira da frente
+-  canteiro(-17.4, -13, 52.2, 53.1), arvore(-21.2, 52), ret('pneus', -7.4, -6.4, 51.8, 52.8, 1.2), ret('cacamba', 8.6, 10, 51.8, 53, 1.2), canteiro(-2, 4, 52.3, 53.1), canteiro(14, 20, 52.2, 53.1), ret('engradados', 24.6, 25.3, 52, 52.7, 0.95), arvore(27.5, 50.4), coqueiro(42.9, 41), arvore(42.6, 47.6), banco(35, 52.4), canteiro(37, 43, 52.3, 53.1), canteiro(29.4, 33, 52.3, 53.1), ret('fonte', 38.4, 40.4, 49.6, 51.6, 0.7),
++  canteiro(-17.4, -13, 52.2, 53.1), arvore(-21.2, 52), ret('pneus', -7.4, -6.4, 51.8, 52.8, 1.2), ret('cacamba', 8.6, 10, 51.8, 53, 1.2), canteiro(-2, 4, 52.3, 53.1), canteiro(14, 20, 52.2, 53.1), ret('engradados', 24.6, 25.3, 52, 52.7, 0.95), arvore(27.5, 50.4), coqueiro(42.9, 41), arvore(42.6, 47.6), banco(35, 52.4), canteiro(37, 43, 52.3, 53.1), canteiro(29.4, 33, 52.3, 53.1), ret('fonte', 38.4, 40.4, 49.85, 51.75, 0.7),
+ ];
+-export const FIXOS: Ret[] = [...ARRIMOS, ...MOVEIS, ...VIZINHANCA.flatMap(moveisDe)];
+ 
+ const mesa = (x: number, z: number, lugares: number, garrafas: number): Mesa => ({ x, z, lugares, garrafas });
+-/** Mesas de fora: padaria, bica, cinema, dominó na praça, pastel na feira, posto, e as cadeiras de quem assiste ao jogo. */
+-export const MESAS: Mesa[] = [
+-  ...VIZINHANCA.flatMap(mesasDe),
+-  mesa(-34.6, -7, 3, 1), mesa(-37.8, -7.2, 3, 1), mesa(-28.6, -1.4, 3, 1), mesa(-26.8, -3, 2, 1), mesa(-18, -1.8, 3, 1), mesa(-10, -7, 3, 2), mesa(-6.8, -6.4, 2, 2), mesa(6.4, -10.4, 3, 2), mesa(-1.4, -10.4, 3, 2),
+-  mesa(19.4, -2, 3, 1), mesa(26.4, 0.4, 3, 1), mesa(19.6, 1.2, 3, 2), mesa(30.4, -6.4, 3, 1), mesa(38, -7, 3, 1), mesa(41.6, -6.8, 3, 2), mesa(41.4, 1.6, 2, 1),
+-  mesa(-36, 16.6, 3, 1), mesa(-27.6, 18, 3, 1), mesa(-23.6, 22.6, 3, 1), mesa(-18.8, 22.6, 3, 1), mesa(-14, 22.6, 3, 1), mesa(-10.2, 19, 3, 2), mesa(-10.4, 23.2, 3, 2), mesa(-22, 19, 3, 1), mesa(-16.6, 19, 3, 1), mesa(-18.6, 26.6, 3, 1), mesa(-14, 26.8, 3, 1), mesa(-23, 26.8, 3, 1),
++/** Mesas de fora: rua de cima, bica, dominó na praça, pastel na feira, becos, e as cadeiras de quem assiste ao jogo. */
++export const MESAS_DE_FORA: Mesa[] = [
++  mesa(-34.6, -7.2, 3, 1), mesa(-37.8, -7.4, 3, 1), mesa(-28.6, -1.4, 3, 1), mesa(-26.8, -3, 2, 1), mesa(-18.3, -1.8, 3, 1), mesa(-10, -7, 3, 2), mesa(-6.8, -6.4, 2, 2), mesa(6.4, -10.4, 3, 2), mesa(-1.4, -10.4, 3, 2),
++  mesa(19.4, -2, 3, 1), mesa(26.4, 0.4, 3, 1), mesa(19.6, 1.2, 3, 2), mesa(30.4, -6.4, 3, 1), mesa(38, -7, 3, 1), mesa(41.6, -6.8, 3, 2), mesa(41.7, 1.6, 2, 1),
++  mesa(-36, 16.1, 3, 1), mesa(-27.6, 18, 3, 1), mesa(-23.6, 22.6, 3, 1), mesa(-18.8, 22.6, 3, 1), mesa(-14, 22.6, 3, 1), mesa(-10.2, 19, 3, 2), mesa(-10.4, 23.2, 3, 2), mesa(-22, 19, 3, 1), mesa(-16.6, 19, 3, 1), mesa(-18.6, 26.6, 3, 1), mesa(-14, 26.8, 3, 1), mesa(-23, 26.8, 3, 1),
+   mesa(-5.6, 19.2, 4, 1), mesa(-5.4, 21.6, 4, 1), mesa(5.6, 21.9, 4, 1), mesa(-0.8, 24.6, 4, 1), mesa(2.6, 24.4, 4, 1), mesa(-5.6, 25.4, 2, 1), mesa(5.4, 25.6, 3, 1),
+-  mesa(31.4, 50.4, 3, 2), mesa(34.6, 50.4, 3, 1), mesa(27.5, 46.4, 2, 2), mesa(-4, 45, 2, 1), mesa(12, 46, 2, 2), mesa(-33, 49.6, 2, 1), mesa(-29.6, 49.6, 2, 1), mesa(-36.6, 49.6, 2, 1),
++  mesa(31.4, 50.8, 3, 2), mesa(34.6, 50.8, 3, 1), mesa(42.3, 50.4, 2, 2), mesa(-4, 51.7, 2, 1), mesa(12, 51.6, 2, 2), mesa(-33, 49.6, 2, 1), mesa(-29.6, 49.6, 2, 1), mesa(-36.6, 49.6, 2, 1),
+ ];
+-export const GARRAFAS: Ponto[] = [...VIZINHANCA.flatMap(garrafasDe), { x: 14.2, z: -9.2 }, { x: 14.8, z: -9.2 }, { x: 15.6, z: -9.2 }, { x: -19.6, z: 0.6 }, { x: -18.4, z: 0.6 }];
+-/** Cozinhas, barracas de fritura e a gaiola de revenda do pé da ladeira. */
+-export const BOTIJOES: Ponto[] = [...VIZINHANCA.flatMap(botijoesDe), { x: -20.4, z: 18.3 }, { x: -12.6, z: 25.6 }, { x: 16.6, z: -9.2 }, { x: 28.8, z: -7.8 }, { x: 27.4, z: 5.4 }, { x: 27.95, z: 5.4 }, { x: 28.5, z: 5.4 }];
++export const GARRAFAS_DE_FORA: Ponto[] = [{ x: 14.2, z: -9.2 }, { x: 14.8, z: -9.2 }, { x: 15.6, z: -9.2 }, { x: -19.6, z: 0.6 }, { x: -18.4, z: 0.6 }];
++/** Barracas de fritura e a gaiola de revenda do pé da ladeira. */
++export const BOTIJOES_DE_FORA: Ponto[] = [{ x: -20.4, z: 18.3 }, { x: -12.6, z: 25.6 }, { x: 16.6, z: -9.2 }, { x: 28.8, z: -7.8 }, { x: 27.4, z: 5.4 }, { x: 27.95, z: 5.4 }, { x: 28.5, z: 5.4 }];
+diff --git a/src/sim/vila/regioes.ts b/src/sim/vila/regioes.ts
+index 90b9f3d..3354a8b 100644
+--- a/src/sim/vila/regioes.ts
++++ b/src/sim/vila/regioes.ts
+@@ -1,16 +1,21 @@
+ import type { Limite } from '../planta.ts';
+-import { LUGARES } from './lotes.ts';
++import { LOTES, type Lugar } from './lotes.ts';
+ import { ESCADA1, ESCADA2, LADEIRINHA, LIMITE, N1, N2, RUA2_Z, RUA_Z, S1, S2 } from './terreno.ts';
+ 
+-/** Cada pedaço da vila com nome. Vale a primeira que contém o ponto; o bar é sempre a primeira e a Avenida de Cima fica com o resto. */
++/**
++ * Cada pedaço da vila com nome. Vale a primeira que contém o ponto; o bar é sempre a primeira e a Avenida de Cima fica com o resto.
++ * Os primeiros são os lotes, na ordem deles: o nome e a atração de cada um vêm do lugar que abriu ali nesta rodada. Os nomes de fora são fixos e nunca aparecem na tela.
++ */
+ export interface Pedaco { nome: string; fechada: boolean; atracao: number; areas: Limite[]; /** Quantos metros quadrados por rodinha de conversa. 0: ninguém para aqui. */ papo: number }
+ const L = LIMITE, a = (x0: number, x1: number, z0: number, z1: number): Limite => ({ x0, x1, z0, z1 });
+ const aberto = (nome: string, atracao: number, papo: number, ...areas: Limite[]): Pedaco => ({ nome, fechada: false, atracao, papo, areas });
+ const calcada = (nome: string, z0: number, z1: number, xs: number[]): Pedaco[] => xs.slice(1).map((x1, i) => aberto(`${nome} ${i + 1}`, 5, 11, a(xs[i], x1, z0, z1)));
+ const NORTE = -10, C1 = [L.x0, -26, -8, 13, L.x1], C2 = [L.x0, -22, 0, 22, L.x1];
+ 
++/** Lote com menos metros quadrados que isto recebe mais rodinhas, para não abrir vazio. */
++const PEQUENO = 90;
+ export const PEDACOS: Pedaco[] = [
+-  ...LUGARES.map((l, i): Pedaco => ({ nome: l.nome, fechada: true, atracao: l.atracao, papo: i ? 15 : 0, areas: [a(l.x0, l.x1, i ? l.z0 : -8, l.z1)] })),
++  ...LOTES.map((l, i): Pedaco => ({ nome: `Lote ${i + 1}`, fechada: true, atracao: 0, papo: !i ? 0 : (l.x1 - l.x0) * (l.z1 - l.z0) < PEQUENO ? 9 : 15, areas: [a(l.x0, l.x1, i ? l.z0 : -8, l.z1)] })),
+   aberto('Mirante', 7, 11, a(13, LADEIRINHA.de, -12.5, ESCADA1.z0), a(11.2, 13.3, -8, N1)), aberto('Escadaria', 0, 0, a(13, ESCADA1.x1 + 0.15, ESCADA1.z0, ESCADA1.z1)), aberto('Ladeirinha', 3, 26, a(LADEIRINHA.de, LADEIRINHA.ate, NORTE - 0.3, LADEIRINHA.z1)),
+   aberto('Pátio da Bica', 9, 10, a(ESCADA1.x1 + 0.15, 29.5, LADEIRINHA.z1, N1)), aberto('Largo do Cinema', 12, 10, a(LADEIRINHA.ate, L.x1, NORTE, LADEIRINHA.z1), a(29.5, L.x1, LADEIRINHA.z1, -3.9)), aberto('Passagem da Farmácia', 4, 12, a(39.5, L.x1, -3.9, N1)),
+   aberto('Jardinzinho', 3, 12, a(-27.5, -25, -22.3, NORTE)), aberto('Vielinha', 3, 14, a(-12, -10, -27, NORTE)), aberto('Rua de Cima', 9, 11, a(L.x0, -26, NORTE, -5)), aberto('Porta da Igreja', 8, 11, a(-26, -12, NORTE, -5)),
+@@ -22,5 +27,6 @@ export const PEDACOS: Pedaco[] = [
+   aberto('Jardim da Padaria', 8, 10, a(26, 29, S2, L.z1), a(29, L.x1, 48.6, L.z1), a(41, L.x1, S2, 48.6)),
+   aberto('Avenida de Baixo', 0, 0, a(L.x0, L.x1, RUA2_Z.z0, RUA2_Z.z1)), aberto('Avenida de Cima', 0, 0, a(L.x0, L.x1, RUA_Z.z0, RUA_Z.z1)),
+ ];
+-export const indice = (nome: string): number => { const i = PEDACOS.findIndex((p) => p.nome === nome); if (i < 0) throw new Error(`Não há região ${nome}`); return i; };
++/** As regiões de um bairro pronto. */
++export const regioesDe = (lugares: readonly Lugar[]) => PEDACOS.map(({ nome, fechada, atracao, areas }, i) => ({ nome: lugares[i]?.nome ?? nome, atracao: lugares[i]?.atracao ?? atracao, fechada, areas }));
+ export const pedacoEm = (x: number, z: number): number => { const i = PEDACOS.findIndex((p) => p.areas.some((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1)); return i < 0 ? PEDACOS.length - 1 : i; };
+diff --git a/src/sim/vila/sorteio.ts b/src/sim/vila/sorteio.ts
+new file mode 100644
+index 0000000..daf2f49
+--- /dev/null
++++ b/src/sim/vila/sorteio.ts
+@@ -0,0 +1,64 @@
++import type { Limite } from '../planta.ts';
++import { LOTES as TAMANHOS, nomeDe, tentar } from '../receitas/receitas.ts';
++import { type Obra, type Tipo, TIPOS } from '../receitas/tipos.ts';
++import { Rng } from '../rng.ts';
++import { type Lote, LOTES, type Lugar } from './lotes.ts';
++import { MESAS_DE_FORA, MOVEIS } from './moveis.ts';
++
++/**
++ * O bairro de cada rodada: que lugar abre em cada lote e com que interior. Mesma semente, mesmo bairro.
++ * O sorteio é só dele. A briga tem o seu, e nenhum dos dois mexe no outro.
++ */
++
++/** Quantas pessoas cada tipo atrai e quantos podem existir no mesmo bairro. Do que é grande e chama atenção, basta um. */
++const JEITO: Record<Tipo, { atracao: number; ate: number }> = {
++  bar: { atracao: 9, ate: 1 }, padaria: { atracao: 8, ate: 2 }, mercado: { atracao: 11, ate: 2 }, farmacia: { atracao: 7, ate: 2 }, barbearia: { atracao: 6, ate: 2 }, restaurante: { atracao: 10, ate: 2 },
++  igreja: { atracao: 9, ate: 1 }, cinema: { atracao: 13, ate: 1 }, samba: { atracao: 14, ate: 1 }, academia: { atracao: 9, ate: 2 }, oficina: { atracao: 8, ate: 2 }, saude: { atracao: 9, ate: 2 },
++};
++/** Quanto um tipo que ainda não apareceu tem mais chance que um repetido. */
++const NOVIDADE = 4;
++/** Sementes de receita testadas antes de passar para outro tipo. O bar não tem outro tipo e precisa de mais. */
++const SEMENTES = 8, SEMENTES_DO_BAR = 40;
++/** Chão livre do lado de fora de cada porta. */
++const DEGRAU_DA_PORTA = 1;
++
++/** O altar e a tela ficam na parede do fundo, que só funciona inteira e virada para quem assiste. */
++const PRECISA_DE_FUNDO: ReadonlySet<Tipo> = new Set<Tipo>(['igreja', 'cinema']), OLHA_PARA_A_CAMERA: ReadonlySet<Tipo> = new Set<Tipo>(['igreja', 'cinema', 'samba']);
++export function cabe(tipo: Tipo, l: Lote): boolean {
++  const [min, max] = TAMANHOS[tipo], larg = l.x1 - l.x0, prof = l.z1 - l.z0, F = 0.001;
++  return larg > min[0] - F && larg < max[0] + F && prof > min[1] - F && prof < max[1] + F && !(PRECISA_DE_FUNDO.has(tipo) && !l.altas?.includes('norte')) && !(OLHA_PARA_A_CAMERA.has(tipo) && l.rua === 'norte');
++}
++const SERVEM: readonly (readonly Tipo[])[] = LOTES.map((l, i) => (i ? TIPOS.filter((t) => t !== 'bar' && cabe(t, l)) : ['bar']));
++
++const FORA: readonly Limite[] = [...MOVEIS, ...MESAS_DE_FORA.map((m) => ({ x0: m.x - 1, x1: m.x + 1, z0: m.z - 1, z1: m.z + 1 }))];
++/** Nenhuma porta abre para um poste, uma árvore ou uma mesa de calçada. */
++export function portasLivres(o: Obra, l: Lote): boolean {
++  const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, D = DEGRAU_DA_PORTA;
++  return o.vaos.every(({ vidro, lado, de, ate }) => {
++    if (vidro) return true;
++    const emX = lado === 'norte' || lado === 'sul', f = emX ? { x0: cx + de, x1: cx + ate, z0: lado === 'sul' ? l.z1 : l.z0 - D, z1: lado === 'sul' ? l.z1 + D : l.z0 } : { x0: lado === 'leste' ? l.x1 : l.x0 - D, x1: lado === 'leste' ? l.x1 + D : l.x0, z0: cz + de, z1: cz + ate };
++    return !FORA.some((r) => r.x0 < f.x1 && r.x1 > f.x0 && r.z0 < f.z1 && r.z1 > f.z0);
++  });
++}
++const abrir = (l: Lote, tipo: Tipo, semente: number): Lugar | null => {
++  const obra = tentar({ tipo, larg: l.x1 - l.x0, prof: l.z1 - l.z0, semente, rua: l.rua, saidas: l.saidas, janelas: l.janelas, altas: l.altas });
++  return Array.isArray(obra) || !portasLivres(obra, l) ? null : { ...l, tipo, obra, nome: obra.nome, atracao: JEITO[tipo].atracao, x: (l.x0 + l.x1) / 2, z: (l.z0 + l.z1) / 2 };
++};
++
++export function sortearLugares(semente: number): Lugar[] {
++  const r = new Rng(Math.imul(semente, 0x9e3779b1) ^ 0x51ed270b), quantos = new Map<Tipo, number>(), nomes = new Set<string>(), prontos: Lugar[] = [];
++  const tentarTipo = (l: Lote, tipo: Tipo, vezes: number): Lugar | null => {
++    for (let k = 0; k < vezes; k++) { const s = 1 + r.int(999_983); if (nomes.has(nomeDe(tipo, s))) continue; const q = abrir(l, tipo, s); if (q) return q; }
++    return null;
++  };
++  /** Um tipo de cada vez, os que faltam no bairro primeiro na maioria das vezes, até um caber. */
++  const ocupar = (l: Lote, i: number): Lugar => {
++    const pesos = {} as Record<Tipo, number>; for (const t of SERVEM[i]) { const n = quantos.get(t) ?? 0; if (n < JEITO[t].ate) pesos[t] = n ? 1 : NOVIDADE; }
++    while (Object.values(pesos).some((p) => p > 0)) { const t = r.peso(pesos), q = tentarTipo(l, t, i ? SEMENTES : SEMENTES_DO_BAR); if (q) return q; pesos[t] = 0; }
++    return abrir(l, ...l.reserva)!;
++  };
++  // Quem tem menos escolha escolhe antes. Entre os que têm a mesma, a ordem muda a cada bairro.
++  const ordem = LOTES.map((_, i) => ({ i, vez: SERVEM[i].length + r.n() * 0.9 })).sort((a, b) => a.vez - b.vez);
++  for (const { i } of ordem) { const q = ocupar(LOTES[i], i); prontos[i] = q; quantos.set(q.tipo, (quantos.get(q.tipo) ?? 0) + 1); nomes.add(q.nome); }
++  return prontos;
++}
+diff --git a/src/sim/vila/vila.ts b/src/sim/vila/vila.ts
+index 75f481a..018312c 100644
+--- a/src/sim/vila/vila.ts
++++ b/src/sim/vila/vila.ts
+@@ -1,41 +1,58 @@
+-import { construir, type Muro } from '../bairro/construir.ts';
++import { construir } from '../bairro/construir.ts';
+ import type { Planta } from '../planta.ts';
+-import { criarParadas, criarPassagens, criarRefugios, type Ocupado } from './espalhar.ts';
+-import { LUGARES } from './lotes.ts';
+-import { BAR as LUGAR_DO_BAR, botijoesDe, type Ligar, murosDe, SALAO } from './lugares.ts';
+-import { BOTIJOES as DE_FORA, FIXOS, GARRAFAS, MESAS } from './moveis.ts';
++import type { VagaDeRodado } from '../rodas/rodado.ts';
++import { mobiliar } from './dentro.ts';
++import { deFora, FIXOS_DE_FORA } from './fora.ts';
++import type { Lugar } from './lotes.ts';
++import { botijoesDe, garrafasDe, type Ligar, mesasDe, moveisDe, murosDe, portasDe, salaoDe } from './lugares.ts';
++import { BOTIJOES_DE_FORA, GARRAFAS_DE_FORA, MESAS_DE_FORA } from './moveis.ts';
+ import { FICHAS_DA_VILA } from './moradores.ts';
+-import { PEDACOS, pedacoEm } from './regioes.ts';
++import { pedacoEm, regioesDe } from './regioes.ts';
++import { sortearLugares } from './sorteio.ts';
+ import { AVENIDA, BEIRAIS, LIMITE, PISOS, RELEVO, RUA2_Z, RUA_Z } from './terreno.ts';
+ 
+ /**
+  * Vila São Jorge: o mapa para mil moradores. Duas avenidas, dois níveis de morro e quinze lugares para entrar.
+- * O terreno e os lotes são escolhidos; o interior de cada lugar sai da receita, e as conversas, os refúgios e as passagens saem do chão que sobra.
++ * O terreno, os lotes e o que fica na rua são sempre os mesmos. Os lugares e o interior de cada um saem da semente da rodada.
+  */
+ 
+ const FORA = 0.55, dosDoisLados: Ligar = (x, z, eixo) => (eixo === 'x' ? [pedacoEm(x, z - FORA), pedacoEm(x, z + FORA)] : [pedacoEm(x - FORA, z), pedacoEm(x + FORA, z)]);
+ /** Vidro que dá para uma queda não é caminho. */
+ const seNivelado: Ligar = (x, z, eixo) => { const [dx, dz] = eixo === 'x' ? [0, FORA] : [FORA, 0]; return Math.abs(RELEVO.altura(x - dx, z - dz) - RELEVO.altura(x + dx, z + dz)) < 0.36 ? dosDoisLados(x, z, eixo) : []; };
+-const BAR = 0, BOTIJOES = [...botijoesDe(LUGAR_DO_BAR), ...DE_FORA];
+-const MUROS: Muro[] = LUGARES.flatMap((l) => murosDe(l, dosDoisLados, seNivelado));
+ 
+ const via = (dz: number, vagas: number[], rodando: number[]) => ({ pista: 8.2 + dz, velocidade: 7.6, intervalo: [2, 7] as const, carros: rodando.length + 1, contorno: 9.8 + dz, dz, vagas, rodando, folga: 2 });
+ const VIAS = [via(0, [-37, -11.5, 2.5, 16.5, 38.5], [-36, -14, 4, 27]), via(AVENIDA, [-38.5, -14, 9.6, 23.6, 36], [-30, -8, 16, 38])];
+ const faixa = (x0: number, z: { z0: number; z1: number }) => ({ x0, x1: x0 + 3.2, ...z });
+ 
+-function montar(): Planta {
+-  const { x0, x1 } = LIMITE, paredes = MUROS.flatMap((m) => { const g = 0.15, vaos = [...(m.portas ?? [])].sort((a, b) => a.de - b.de), l = []; let de = m.de; for (const v of [...vaos, { de: m.ate, ate: m.ate }]) { l.push(m.eixo === 'x' ? { nome: 'parede', h: 9, x0: de, x1: v.de, z0: m.em - g, z1: m.em + g } : { nome: 'parede', h: 9, x0: m.em - g, x1: m.em + g, z0: de, z1: v.de }); de = v.ate; } return l; });
+-  const fixos = [...paredes, ...SALAO.fixos, ...FIXOS], passagens = criarPassagens(fixos), portas = MUROS.flatMap((m) => (m.portas ?? []).map((v) => (m.eixo === 'x' ? { x: (v.de + v.ate) / 2, z: m.em } : { x: m.em, z: (v.de + v.ate) / 2 })));
+-  const ocupado: Ocupado = { fixos: [...fixos, ...BOTIJOES.map((b) => ({ x0: b.x - 0.2, x1: b.x + 0.2, z0: b.z - 0.2, z1: b.z + 0.2 }))], mesas: [...SALAO.mesas, ...MESAS], vaos: portas }, { paradas, equipes } = criarParadas(ocupado);
+-  return construir({
+-    nome: 'vila', limite: LIMITE, moradores: FICHAS_DA_VILA, insiste: { envolvidos: 300, vezes: 3 }, assenta: true, boteco: SALAO, relevo: PISOS, muros: MUROS, moveis: FIXOS, mesas: MESAS, garrafas: GARRAFAS, botijoes: BOTIJOES, beirais: BEIRAIS, paradas, equipes, passagens,
+-    refugios: [...SALAO.refugios.map((p) => ({ ...p, regiao: BAR })), ...criarRefugios(ocupado)], regioes: PEDACOS.map(({ nome, fechada, atracao, areas }) => ({ nome, fechada, atracao, areas })),
++/** Cadeiras de rodas e carrinhos de quem está na rua. Os do posto e os do mercado vêm com eles. */
++const RODADOS: VagaDeRodado[] = [
++  { tipo: 'cadeira', x: -20.4, z: 5.5, dir: Math.PI / 2, acompanhada: true }, { tipo: 'cadeira', x: 27.6, z: 14, dir: Math.PI }, { tipo: 'cadeira', x: -23, z: -7.6, dir: Math.PI / 2, acompanhada: true },
++  ...[[-17.4, 20.2], [-24.6, 20], [-10.4, 23], [23, -7.6]].map(([x, z]) => ({ tipo: 'carrinho' as const, x, z, dir: Math.PI / 2 })),
++];
++/** Só a primeira meia dúzia: com dois postos ou dois mercados no bairro, o resto da rua não vira estacionamento. */
++const DE_LUGAR = 6;
++
++/** A planta de um bairro, com os lugares que a cena precisa conhecer para desenhar. */
++export interface PlantaDaVila extends Planta { lugares: readonly Lugar[] }
++
++function montar(semente: number): PlantaDaVila {
++  const lugares = sortearLugares(semente), [bar, ...vizinhanca] = lugares, salao = salaoDe(bar), muros = lugares.map((l) => murosDe(l, dosDoisLados, seNivelado)), dentro = lugares.map((l, i) => mobiliar(l, i, muros[i]));
++  const rodados = [...RODADOS, ...dentro.flatMap((d) => d.rodados).slice(0, DE_LUGAR)], fora = deFora(muros.flatMap(portasDe), rodados), { x0, x1 } = LIMITE;
++  const planta = construir({
++    nome: 'vila', limite: LIMITE, moradores: FICHAS_DA_VILA, insiste: { envolvidos: 300, vezes: 3 }, assenta: true, boteco: salao, relevo: PISOS, muros: muros.flat(), moveis: [...FIXOS_DE_FORA, ...vizinhanca.flatMap(moveisDe)],
++    mesas: [...vizinhanca.flatMap(mesasDe), ...MESAS_DE_FORA], garrafas: [...vizinhanca.flatMap(garrafasDe), ...GARRAFAS_DE_FORA], botijoes: [...lugares.flatMap(botijoesDe), ...BOTIJOES_DE_FORA], beirais: BEIRAIS,
++    paradas: [...dentro.flatMap((d) => d.paradas), ...fora.paradas], equipes: dentro.flatMap((d) => d.equipe ?? []), refugios: [...dentro.flatMap((d) => d.refugios), ...fora.refugios], passagens: fora.passagens, regioes: regioesDe(lugares),
+     rua: { x0, x1, ...RUA_Z }, ruas: [{ x0, x1, ...RUA_Z }, { x0, x1, ...RUA2_Z }], faixas: [faixa(-31.2, RUA_Z), faixa(-5.6, RUA_Z), faixa(21.8, RUA_Z), faixa(-24.4, RUA2_Z), faixa(2.6, RUA2_Z), faixa(28, RUA2_Z)], via: VIAS[0], vias: VIAS,
+-    rodados: [
+-      { tipo: 'cadeira', x: -20.4, z: 5.5, dir: Math.PI / 2, acompanhada: true }, { tipo: 'cadeira', x: 27.6, z: 14, dir: Math.PI }, { tipo: 'cadeira', x: 31.6, z: 20.2, dir: 0, acompanhada: true }, { tipo: 'cadeira', x: 39.8, z: 23.2, dir: 0 }, { tipo: 'cadeira', x: -23, z: -7.6, dir: Math.PI / 2, acompanhada: true },
+-      ...[[-39.2, -9.3], [-38.4, -9.3], [-37.6, -9.3], [-30.2, -14.6], [-33.8, -8.6], [-17.4, 20.2], [-24.6, 20], [-10.4, 23], [23, -7.6]].map(([x, z], i) => ({ tipo: 'carrinho' as const, x, z, dir: i > 4 ? Math.PI / 2 : 0 })),
+-    ],
++    rodados,
+     calcadas: [{ x0: -43, x1: -27, z0: 5, z1: 6 }, { x0: -7, x1: 43, z0: 5, z1: 5.9 }, { x0: -43, x1: 43, z0: 13.2, z1: 14.1 }, { x0: -43, x1: 43, z0: 29, z1: 30.1 }, { x0: -43, x1: 43, z0: 37.4, z1: 38.4 }, { x0: -43, x1: -14, z0: -9, z1: -6 }],
+   });
++  return { ...planta, lugares };
++}
++
++/** Guarda os últimos bairros montados: Iniciar, voltar no tempo e repetir a rodada não montam nada de novo. Quem chama nunca muda a planta. */
++const GUARDADOS = 2, prontos = new Map<number, PlantaDaVila>();
++export function vilaDe(semente: number): PlantaDaVila {
++  const s = semente >>> 0, achada = prontos.get(s), planta = achada ?? montar(s); prontos.delete(s); prontos.set(s, planta);
++  if (prontos.size > GUARDADOS) prontos.delete(prontos.keys().next().value!);
++  return planta;
+ }
+-export const VILA: Planta = montar();
+diff --git a/testes/apoio/auditoria-vila.ts b/testes/apoio/auditoria-vila.ts
+index 27e5de6..5ef359a 100644
+--- a/testes/apoio/auditoria-vila.ts
++++ b/testes/apoio/auditoria-vila.ts
+@@ -1,10 +1,11 @@
+ import type { Mundo } from '../../src/sim/mundo.ts';
+-import { VILA } from '../../src/sim/vila/vila.ts';
++import { vilaDe } from '../../src/sim/vila/vila.ts';
++import { LIMITE } from '../../src/sim/vila/terreno.ts';
+ import { DA_VILA } from '../../src/sim/perfis.ts';
+ import { Mundo as M } from '../../src/sim/mundo.ts';
+ 
+ /** Percorre a vila a pé, célula por célula, a partir da praça. Tudo que serve de destino tem de ficar no mesmo pedaço de chão. */
+-const C = 0.25, l = VILA.limite, nx = Math.ceil((l.x1 - l.x0) / C), nz = Math.ceil((l.z1 - l.z0) / C);
++const C = 0.25, l = LIMITE, nx = Math.ceil((l.x1 - l.x0) / C), nz = Math.ceil((l.z1 - l.z0) / C);
+ export function alcancavel(m: Mundo): (x: number, z: number, folga?: number) => boolean {
+   const visto = new Uint8Array(nx * nz), livre = (i: number, k: number) => i >= 0 && k >= 0 && i < nx && k < nz && m.grade.livre(l.x0 + (i + 0.5) * C, l.z0 + (k + 0.5) * C), cel = (x: number, z: number) => [Math.floor((x - l.x0) / C), Math.floor((z - l.z0) / C)];
+   const [i0, k0] = cel(0, 17.2), fila = [k0 * nx + i0]; visto[fila[0]] = 1;
+@@ -12,23 +13,23 @@ export function alcancavel(m: Mundo): (x: number, z: number, folga?: number) =>
+   return (x, z, folga = 0.5) => { const [i, k] = cel(x, z), r = Math.ceil(folga / C); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (i + a >= 0 && i + a < nx && k + b >= 0 && k + b < nz && visto[(k + b) * nx + i + a]) return true; return false; };
+ }
+ export function auditar(m: Mundo): string[] {
+-  const b = VILA.bairro!, ok = alcancavel(m), falhas: string[] = [], nome = (r: number) => b.regioes[r].nome, p2 = (q: { x: number; z: number }) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`, dentro = (x: number, z: number, f: number) => VILA.fixosPerto(x, z).find((r) => x > r.x0 - f && x < r.x1 + f && z > r.z0 - f && z < r.z1 + f);
++  const planta = m.planta, b = planta.bairro!, ok = alcancavel(m), falhas: string[] = [], nome = (r: number) => b.regioes[r].nome, p2 = (q: { x: number; z: number }) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`, dentro = (x: number, z: number, f: number) => planta.fixosPerto(x, z).find((r) => x > r.x0 - f && x < r.x1 + f && z > r.z0 - f && z < r.z1 + f);
+   for (const q of b.paradas) if (!ok(q.x, q.z)) falhas.push(`parada presa ${nome(q.regiao)} ${p2(q)}`);
+   for (const q of b.refugios) if (!ok(q.x, q.z)) falhas.push(`refúgio preso ${nome(q.regiao)} ${p2(q)}`);
+   for (const e of b.equipes) for (const q of e.postos) if (!ok(q.x, q.z)) falhas.push(`posto preso ${nome(e.regiao)} ${p2(q)}`);
+   b.regioes.forEach((r) => { for (const q of r.portas) if (!ok(q.x, q.z, 0.3)) falhas.push(`passagem fechada ${r.nome} ${p2(q)}`); });
+-  VILA.mesas.forEach((q, i) => { const f = dentro(q.x, q.z, 0.55); if (f) falhas.push(`mesa ${i} ${p2(q)} dentro de ${f.nome}`); if (VILA.mesas.some((o, j) => j > i && Math.hypot(o.x - q.x, o.z - q.z) < 2)) falhas.push(`mesa ${i} colada ${p2(q)}`); });
++  planta.mesas.forEach((q, i) => { const f = dentro(q.x, q.z, 0.55); if (f) falhas.push(`mesa ${i} ${p2(q)} dentro de ${f.nome}`); if (planta.mesas.some((o, j) => j > i && Math.hypot(o.x - q.x, o.z - q.z) < 2)) falhas.push(`mesa ${i} colada ${p2(q)}`); });
+   for (const o of m.objetos) if (o.tipo === 'cadeira') { const f = dentro(o.x, o.z, 0.2); if (f) falhas.push(`cadeira ${p2(o)} dentro de ${f.nome}`); else if (!ok(o.x, o.z, 0.8)) falhas.push(`cadeira presa ${p2(o)}`); }
+-  for (const q of VILA.botijoes) { const f = dentro(q.x, q.z, 0.1); if (f) falhas.push(`botijão ${p2(q)} dentro de ${f.nome}`); }
+-  for (const q of VILA.rodados) { const f = dentro(q.x, q.z, 0.3); if (f) falhas.push(`rodado ${p2(q)} dentro de ${f.nome}`); if (!ok(q.x, q.z, 1)) falhas.push(`rodado preso ${p2(q)}`); }
+-  for (const q of VILA.beirais) if (dentro(q.x, q.z, 0.25) || VILA.relevo!.altura(q.x, q.z) > 2.6) falhas.push(`beiral ruim ${p2(q)}`);
++  for (const q of planta.botijoes) { const f = dentro(q.x, q.z, 0.1); if (f) falhas.push(`botijão ${p2(q)} dentro de ${f.nome}`); }
++  for (const q of planta.rodados) { const f = dentro(q.x, q.z, 0.3); if (f) falhas.push(`rodado ${p2(q)} dentro de ${f.nome}`); if (!ok(q.x, q.z, 1)) falhas.push(`rodado preso ${p2(q)}`); }
++  for (const q of planta.beirais) if (dentro(q.x, q.z, 0.25) || planta.relevo!.altura(q.x, q.z) > 2.6) falhas.push(`beiral ruim ${p2(q)}`);
+   for (const p of m.pessoas) { const f = p.estado !== 'embarcado' && p.estado !== 'sentado' && dentro(p.x, p.z, 0.12); if (f) falhas.push(`${p.nome} nasceu em ${f.nome} ${p2(p)}`); else if (p.papel !== 'dono' && !ok(p.x, p.z, 0.8)) falhas.push(`${p.nome} nasceu preso ${nome(p.regiao)} ${p2(p)}`); }
+   for (let a = 0; a < b.regioes.length; a++) if (!b.regioes[a].portas.length) falhas.push(`região sem saída ${nome(a)}`);
+   return falhas;
+ }
+-export const mundoDaVila = (semente: number, habitantes = 1000) => new M(semente, { planta: VILA, habitantes, ajustes: DA_VILA });
++export const mundoDaVila = (semente: number, habitantes = 1000) => new M(semente, { planta: vilaDe(semente), habitantes, ajustes: DA_VILA });
+ if (process.argv[1]?.endsWith('auditoria-vila.ts')) {
+   const t = performance.now(), m = mundoDaVila(8), f = auditar(m), n = new Map<number, number>(); for (const p of m.pessoas) n.set(p.regiao, (n.get(p.regiao) ?? 0) + 1);
+-  console.log(`${m.pessoas.length} moradores, ${VILA.bairro!.paradas.length} paradas, montou em ${(performance.now() - t).toFixed(0)} ms, ${f.length} falhas\n${f.slice(0, 90).join('\n')}`);
+-  console.log(VILA.bairro!.regioes.map((r, i) => `${r.nome} ${n.get(i) ?? 0}`).join(' | '));
++  console.log(`${m.pessoas.length} moradores, ${m.planta.bairro!.paradas.length} paradas, montou em ${(performance.now() - t).toFixed(0)} ms, ${f.length} falhas\n${f.slice(0, 90).join('\n')}`);
++  console.log(m.planta.bairro!.regioes.map((r, i) => `${r.nome} ${n.get(i) ?? 0}`).join(' | '));
+ }
+diff --git a/testes/apoio/fiscal-vila.ts b/testes/apoio/fiscal-vila.ts
+new file mode 100644
+index 0000000..bbe6f71
+--- /dev/null
++++ b/testes/apoio/fiscal-vila.ts
+@@ -0,0 +1,36 @@
++import type { Camera } from '../../src/cena/camera.ts';
++import { CameraAutomatica } from '../../src/jogo/camera-automatica.ts';
++import { focos } from '../../src/sim/focos.ts';
++import { PEDACOS } from '../../src/sim/vila/regioes.ts';
++import { mundoDaVila } from './auditoria-vila.ts';
++import { Fiscal } from './fiscal.ts';
++
++/**
++ * Rodadas da vila até o fim com o fiscal em cada passo, uma linha por semente. O que ele achar de impossível aparece como ERRO e encerra só aquela semente.
++ * node testes/apoio/fiscal-vila.ts 1-30 [de quantas em quantas]
++ */
++const [faixa = '1-30', pulo = '1'] = process.argv.slice(2), [de, ate = de] = faixa.split('-').map(Number), LIMITE = 900, SALTO = 4;
++
++for (let s = de; s <= ate; s += Number(pulo)) {
++  const m = mundoDaVila(s), fiscal = new Fiscal(m), alvo = { x: 0, z: 0, altura: 9 }, antes = { x: 0, z: 0 };
++  let aberta = true, golpe = -1, pausa = 0, minuto = 0, carro = 0, trocas = 0, passos = 0, vistas = 0, comBriga = 0, erro = '';
++  const falsa = { ritmo: 1, suave: false, focar: (x: number, z: number, altura = 9) => { aberta = false; Object.assign(alvo, { x, z, altura }); }, enquadrar: () => { aberta = true; } };
++  const camera = new CameraAutomatica(falsa as unknown as Camera); camera.ligada = true;
++  const noQuadro = (i: number) => Math.hypot(m.pessoas[i].x - alvo.x, m.pessoas[i].z - alvo.z) < alvo.altura * 0.7;
++  try {
++    while (m.fase !== 'fim' && m.t < LIMITE) {
++      for (const e of fiscal.passo()) { camera.receber(e); if (e.tipo === 'golpe') golpe = m.t; }
++      camera.quadro(m);
++      if (m.tPrimeiroGolpe >= 0) {
++        passos++; if (Math.hypot(alvo.x - antes.x, alvo.z - antes.z) > SALTO) trocas++;
++        const f = m.tick % 30 || aberta ? [] : focos(m); if (f.length) { vistas++; if (f.some((g) => g.some(noQuadro))) comBriga++; }
++      }
++      antes.x = alvo.x; antes.z = alvo.z;
++      if (golpe >= 0 && m.fase === 'confusao') pausa = Math.max(pausa, m.t - golpe);
++      if (m.tick === 3600) minuto = m.registro.length;
++      for (const c of m.carros) if (c.estado === 'andando') carro = Math.max(carro, c.tBloqueado);
++    }
++  } catch (e) { erro = ` ERRO ${(e as Error).message}`; }
++  const lugares = (m.envolvidosEm.filter((v) => v > 0).length / PEDACOS.length) * 100, travados = new Set(fiscal.travados.map((t) => t.quem)).size;
++  console.log(`s${s} ${m.fase === 'fim' ? 'fim' : 'NÃO ACABOU'} ${m.t.toFixed(0)}s envolvidos ${m.pessoas.filter((p) => p.envolvido).length} lugares ${lugares.toFixed(0)}% primeiro minuto ${minuto} pausa ${pausa.toFixed(0)}s recomeços ${m.direcao.vezes ?? 0} carro parado ${carro.toFixed(0)}s trocas ${((trocas / passos) * 3600).toFixed(1)}/min briga no quadro ${((comBriga / vistas) * 100).toFixed(0)}% travados ${travados}${erro}`);
++}
+diff --git a/testes/apoio/rodadas-vila.ts b/testes/apoio/rodadas-vila.ts
+index fc33514..a57a05b 100644
+--- a/testes/apoio/rodadas-vila.ts
++++ b/testes/apoio/rodadas-vila.ts
+@@ -2,14 +2,15 @@ import { type Ajustes } from '../../src/sim/parametros.ts';
+ import { rodadaPadrao } from '../../src/jogo/partida.ts';
+ import { focos as acharFocos } from '../../src/sim/focos.ts';
+ import { Mundo } from '../../src/sim/mundo.ts';
+-import { VILA } from '../../src/sim/vila/vila.ts';
++import { PEDACOS } from '../../src/sim/vila/regioes.ts';
++import { vilaDe } from '../../src/sim/vila/vila.ts';
+ 
+ /** Rodadas da vila até o fim, uma linha por semente. node testes/apoio/rodadas-vila.ts 1-10 [contagio=1.4 teimosia=2 ...] [ate=600] */
+ const [faixa = '1-4', ...resto] = process.argv.slice(2), [de, ate = de] = faixa.split('-').map(Number), pares = resto.map((r) => r.split('=')), limite = Number(pares.find(([k]) => k === 'ate')?.[1] ?? 720);
+ const ajustes: Ajustes = { ...rodadaPadrao('vila', 1).ajustes }; for (const [k, v] of pares) if (k in ajustes) ajustes[k as keyof Ajustes] = Number(v);
+-const lugares = VILA.bairro!.regioes.length, soma: number[][] = [];
++const lugares = PEDACOS.length, soma: number[][] = [];
+ for (let s = de; s <= ate; s++) {
+-  const m = new Mundo(s, { planta: VILA, habitantes: 1000, ajustes }), focos: number[] = [], curva: number[] = []; let golpe = -1, parado = 0, maior = 0; const t0 = performance.now();
++  const m = new Mundo(s, { planta: vilaDe(s), habitantes: 1000, ajustes }), focos: number[] = [], curva: number[] = []; let golpe = -1, parado = 0, maior = 0; const t0 = performance.now();
+   while (m.fase !== 'fim' && m.t < limite) { m.passo(); for (const e of m.drenar()) if (e.tipo === 'golpe') golpe = m.t; if (m.tPrimeiroGolpe >= 0) { parado = m.t - golpe; if (golpe >= 0 && parado > maior && m.fase === 'confusao') maior = parado; } if (m.tick % 60 === 0) focos.push(acharFocos(m).length); if (m.tick % 3600 === 0) curva.push(m.pessoas.filter((p) => p.envolvido).length); }
+   const quente = focos.filter((f) => f > 0).sort((a, b) => a - b), env = m.pessoas.filter((p) => p.envolvido).length, vivos = m.pessoas.filter((p) => p.estado !== 'morto').length, l = [m.t, env, vivos, m.envolvidosEm.filter((v) => v > 0).length / lugares * 100, quente[quente.length >> 1] ?? 0, quente.at(-1) ?? 0, maior];
+   soma.push(l); console.log(`s${s} ${m.t.toFixed(0)}s${m.fase === 'fim' ? '' : '+'} envolvidos ${env} vivos ${vivos} lugares ${l[3].toFixed(0)}% focos ${l[4]}/${l[5]} parado ${maior.toFixed(0)}s curva ${curva.join(' ')} bombeiros ${m.brigada ? Math.round(m.brigada.tDesceu) : '-'} queimados ${m.carros.filter((c) => c.estado === 'queimado').length} (${((performance.now() - t0) / m.tick).toFixed(2)} ms/passo)`);
+diff --git a/testes/apoio/transito-vila.ts b/testes/apoio/transito-vila.ts
+index b6a8e87..5c43f30 100644
+--- a/testes/apoio/transito-vila.ts
++++ b/testes/apoio/transito-vila.ts
+@@ -2,10 +2,10 @@ import { rodadaPadrao } from '../../src/jogo/partida.ts';
+ import { viaDe, viasDe } from '../../src/sim/ambiente/faixa.ts';
+ import { Mundo } from '../../src/sim/mundo.ts';
+ import { DT } from '../../src/sim/parametros.ts';
+-import { VILA } from '../../src/sim/vila/vila.ts';
++import { vilaDe } from '../../src/sim/vila/vila.ts';
+ 
+ /** Confere o trânsito das duas avenidas da vila: quantos carros andam em cada uma, voltas, vagas e batidas. Uso: node testes/apoio/transito-vila.ts <semente> <segundos>. */
+-const [semente = 1, ate = 180] = process.argv.slice(2).map(Number), m = new Mundo(semente, { planta: VILA, habitantes: 1000, ajustes: rodadaPadrao('vila', 1).ajustes }), vias = viasDe(m);
++const [semente = 1, ate = 180] = process.argv.slice(2).map(Number), m = new Mundo(semente, { planta: vilaDe(semente), habitantes: 1000, ajustes: rodadaPadrao('vila', 1).ajustes }), vias = viasDe(m);
+ const soma = vias.map(() => ({ andando: 0, parado: 0, fora: 0, entradas: 0, bloqueio: 0 })), antes = new Map<number, string>(); let amostras = 0, foraDaRua = 0;
+ while (m.t < ate) {
+   m.passo();
+diff --git a/testes/bairros.test.ts b/testes/bairros.test.ts
+new file mode 100644
+index 0000000..c437e31
+--- /dev/null
++++ b/testes/bairros.test.ts
+@@ -0,0 +1,43 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
++import { tentar } from '../src/sim/receitas/receitas.ts';
++import { LOTES } from '../src/sim/vila/lotes.ts';
++import { cabe, portasLivres, sortearLugares } from '../src/sim/vila/sorteio.ts';
++import { vilaDe } from '../src/sim/vila/vila.ts';
++import { auditar, mundoDaVila } from './apoio/auditoria-vila.ts';
++import { Fiscal } from './apoio/fiscal.ts';
++
++/** A cada rodada a vila tem outros lugares nos mesmos lotes. Para conferir mais bairros de uma vez: BAIRROS=200 node --test testes/bairros.test.ts */
++const QUANTOS = Number(process.env.BAIRROS ?? 14), SEMENTES = Array.from({ length: QUANTOS }, (_, i) => 101 + i * 37);
++const resumo = (s: number) => sortearLugares(s).map((l) => `${l.tipo} ${l.nome} ${l.obra.pedido.semente}`).join('|');
++
++test('todo lote é ocupado por algo que cabe, com porta livre e sem nome repetido', () => {
++  for (const s of SEMENTES) {
++    const lugares = sortearLugares(s); assert.equal(lugares.length, LOTES.length); assert.equal(lugares[0].tipo, 'bar'); assert.equal(new Set(lugares.map((l) => l.nome)).size, LOTES.length, `semente ${s}`);
++    lugares.forEach((l, i) => { const { x0, x1, z0, z1, base, rua } = LOTES[i]; assert.deepEqual([l.x0, l.x1, l.z0, l.z1, l.base, l.rua], [x0, x1, z0, z1, base, rua]); assert.ok(cabe(l.tipo, l), `${l.nome} no lote ${i}`); assert.ok(portasLivres(l.obra, l), `${l.nome} no lote ${i}`); assert.ok(i === 0 || l.tipo !== 'bar'); });
++    const n = new Map<string, number>(); for (const l of lugares) n.set(l.tipo, (n.get(l.tipo) ?? 0) + 1); assert.ok(n.size >= 8 && Math.max(...n.values()) <= 2, `semente ${s}: ${[...n]}`);
++  }
++});
++test('se o sorteio falhar, o lugar de reserva de cada lote serve', () => {
++  for (const l of LOTES) { const [tipo, semente] = l.reserva, o = tentar({ tipo, semente, larg: l.x1 - l.x0, prof: l.z1 - l.z0, rua: l.rua, saidas: l.saidas, janelas: l.janelas, altas: l.altas }); assert.ok(!Array.isArray(o) && portasLivres(o, l), `${tipo} ${semente}`); }
++});
++test('mesma semente, mesmo bairro; sementes diferentes, bairros diferentes', () => {
++  assert.equal(new Set(SEMENTES.map(resumo)).size, QUANTOS); for (const s of SEMENTES.slice(0, 4)) assert.equal(resumo(s), resumo(s));
++  assert.equal(vilaDe(7), vilaDe(7), 'repetir a rodada não monta outra vez'); const a = JSON.stringify(vilaDe(7)); vilaDe(8); vilaDe(9); vilaDe(10); assert.equal(JSON.stringify(vilaDe(7)), a);
++});
++test('em qualquer bairro, mil moradores nascem soltos e tudo é alcançável', () => {
++  for (const s of SEMENTES) {
++    const m = mundoDaVila(s), b = m.planta.bairro!, n = b.regioes.map(() => 0); for (const p of m.pessoas) n[p.regiao]++;
++    assert.equal(m.pessoas.length, 1000); assert.deepEqual(auditar(m), [], `semente ${s}`); b.regioes.forEach((r, i) => assert.ok(!r.fechada || n[i] >= 3, `semente ${s}: ${r.nome} abriu com ${n[i]}`));
++    assert.deepEqual([...b.paradas, ...b.refugios].filter((q) => b.regiaoEm(q.x, q.z) !== q.regiao), []);
++    const praca = { x: 0, z: 17.2 }; for (const r of b.regioes) { const a = r.areas[0], { d } = b.caminhada(praca, { x: (a.x0 + a.x1) / 2, z: (a.z0 + a.z1) / 2 }, []); assert.ok(d < 200, `semente ${s}: ${r.nome} a ${d} m`); }
++  }
++});
++test('dois mundos com bairros diferentes andam juntos sem se misturar', () => {
++  const nova = (s: number) => criarMundo(rodadaPadrao('vila', s)), sozinho = (s: number) => { const m = nova(s); while (m.t < 25) { m.passo(); m.drenar(); } return m.assinatura(); };
++  const a = nova(21), b = nova(22); assert.notEqual(a.planta, b.planta); while (a.t < 25) { a.passo(); a.drenar(); b.passo(); b.drenar(); } assert.deepEqual([a.assinatura(), b.assinatura()], [sozinho(21), sozinho(22)]);
++});
++for (const s of [138, 323, 582]) test(`nada impossível acontece em 40 segundos no bairro ${s}`, () => {
++  const m = mundoDaVila(s), f = new Fiscal(m); while (m.t < 40) f.passo(); assert.ok(m.registro.length > 0); assert.ok(f.travados.length < 12, JSON.stringify(f.travados.slice(0, 12)));
++});
+diff --git a/testes/degrau.test.ts b/testes/degrau.test.ts
+new file mode 100644
+index 0000000..6b0638f
+--- /dev/null
++++ b/testes/degrau.test.ts
+@@ -0,0 +1,33 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { moverObjetos, subirDegraus } from '../src/sim/fisica/objetos.ts';
++import { DEGRAU } from '../src/sim/relevo.ts';
++import type { Objeto } from '../src/sim/tipos.ts';
++import { CORETO } from '../src/sim/vila/terreno.ts';
++import { mundoDaVila } from './apoio/auditoria-vila.ts';
++
++/** Um móvel empurrado por outro para cima de um degrau sobe no mesmo passo; nunca fica dentro do chão nem sobe de um salto numa parede. */
++test('móvel empurrado por outro acompanha a altura do chão', () => {
++  assert.ok(CORETO.y < DEGRAU);
++  for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) { // de cada lado do coreto, empurrado para cima dele
++    const m = mundoDaVila(1, 40), [a, b] = m.objetos.filter((o) => o.tipo === 'cadeira' && o.ocupante < 0 && o.mesa >= 0) as [Objeto, Objeto];
++    const x = dx ? (dx > 0 ? CORETO.x0 : CORETO.x1) - dx * 0.02 : 0.3, z = dz ? (dz > 0 ? CORETO.z0 : CORETO.z1) - dz * 0.02 : 20.2;
++    for (const [o, longe] of [[a, 0], [b, 0.2]] as const) Object.assign(o, { x: x - dx * longe, z: z - dz * longe, px: x - dx * longe, pz: z - dz * longe, y: m.chao(x, z), py: m.chao(x, z), vx: 0, vz: 0, estado: 'caida' });
++    let subiu = false;
++    for (let i = 0; i < 40; i++) {
++      for (const o of [a, b]) { o.px = o.x; o.py = o.y; o.pz = o.z; } m.moveisPerto.anotar(m.objetos, m.quantosMoveis); moverObjetos(m); subirDegraus(m);
++      for (const o of [a, b]) assert.ok(o.y > m.chao(o.x, o.z) - 0.05, `passo ${i}: ${o.x.toFixed(2)},${o.z.toFixed(2)} a ${(m.chao(o.x, o.z) - o.y).toFixed(2)} m abaixo do chão`);
++      subiu ||= m.chao(a.x, a.z) > 0.3;
++    }
++    assert.ok(subiu, 'o empurrão tem de passar do degrau, senão não prova nada');
++  }
++});
++
++test('cadeira empurrada por um carrinho também sobe', () => {
++  const m = mundoDaVila(1), r = m.rodados.find((o) => o.tipo === 'carrinho')!, o = m.objetos.find((q) => q.tipo === 'cadeira' && q.ocupante < 0 && q.mesa >= 0)!, x = CORETO.x0 - 0.03, z = 20.2;
++  for (const p of m.pessoas) if (Math.hypot(p.x - x, p.z - z) < 3) Object.assign(p, { x: -40, z: 33, px: -40, pz: 33, y: m.chao(-40, 33) });
++  Object.assign(o, { x, z, y: 0, px: x, pz: z, py: 0, vx: 0, vz: 0, estado: 'caida' }); Object.assign(r, { x: x - 0.45, z, y: 0, px: x - 0.45, pz: z, py: 0, vx: 2, vz: 0, travada: false });
++  let subiu = false;
++  for (let i = 0; i < 60; i++) { m.passo(); assert.ok(o.y > m.chao(o.x, o.z) - 0.05, `passo ${i}: ${(m.chao(o.x, o.z) - o.y).toFixed(2)} m abaixo do chão`); subiu ||= m.chao(o.x, o.z) > 0.3; }
++  assert.ok(subiu, 'o empurrão tem de passar do degrau, senão não prova nada');
++});
+diff --git a/testes/desenho.test.ts b/testes/desenho.test.ts
+index 506633e..3309f96 100644
+--- a/testes/desenho.test.ts
++++ b/testes/desenho.test.ts
+@@ -8,7 +8,7 @@ import { pecasDe } from '../src/cena/modelos/catalogo.ts';
+ import type { Pecas } from '../src/cena/modelos/modelo.ts';
+ import { LADEIRA } from '../src/sim/ladeira/ladeira.ts';
+ import type { Planta } from '../src/sim/planta.ts';
+-import { VILA } from '../src/sim/vila/vila.ts';
++import { vilaDe } from '../src/sim/vila/vila.ts';
+ 
+ const triangulos = (p: Pecas) => (Object.entries(p) as [keyof Pecas, T.BufferGeometry][]).filter(([n]) => n !== 'olhosFechados' && n !== 'olhosMortos').reduce((s, [n, g]) => s + (g.getAttribute('position').count / 3) * (n === 'perna' ? 2 : 1), 0);
+ 
+@@ -42,16 +42,16 @@ test('na ladeira a folha de sombra cobre o mapa inteiro e nunca se mexe', () =>
+ });
+ 
+ test('na vila a sombra de perto é tão nítida quanto na ladeira, e cobre tudo que a câmera vê', () => {
+-  const { luzes, ver, metros } = olhar(VILA);
++  const { luzes, ver, metros } = olhar(vilaDe(1));
+   for (let x = -40; x <= 40; x += 8) for (let z = -24; z <= 48; z += 8) for (const a of [6, 12, 16, 24, 34, 0]) {
+     ver(x, z, a); if (a && a <= 14) assert.equal(metros(), 27, `com ${a} m na tela`);
+     if (a) for (const y of [0, 4]) assert.ok(coberto(luzes, x, y, z), `${x}, ${z} com ${a} m`);
+   }
+-  ver(0, 0, 0); const l = VILA.limite; for (const x of [l.x0, l.x1]) for (const z of [l.z0, l.z1]) assert.ok(coberto(luzes, x, 0, z), 'os cantos do mapa também');
++  ver(0, 0, 0); const l = vilaDe(1).limite; for (const x of [l.x0, l.x1]) for (const z of [l.z0, l.z1]) assert.ok(coberto(luzes, x, 0, z), 'os cantos do mapa também');
+ });
+ 
+ test('a câmera andando devagar muda a folha poucas vezes, e sempre de pixel em pixel', () => {
+-  const { luzes, ver, metros } = olhar(VILA); ver(-30, 10, 12); const antes = luzes.versao, base = luzes.sol.target.position.clone(); let quadros = 0;
++  const { luzes, ver, metros } = olhar(vilaDe(1)); ver(-30, 10, 12); const antes = luzes.versao, base = luzes.sol.target.position.clone(); let quadros = 0;
+   for (let x = -30; x <= 30; x += 0.05) { ver(x, 10, 12); quadros++; } // 20 segundos de passeio a 3 m/s
+   assert.ok(luzes.versao - antes <= 6, `${luzes.versao - antes} vezes em ${quadros} quadros`); assert.equal(metros(), 27);
+   const { sol } = luzes, lado = new T.Vector3().setFromMatrixColumn(new T.Matrix4().lookAt(sol.position, sol.target.position, new T.Vector3(0, 1, 0)), 0), andou = sol.target.position.clone().sub(base).dot(lado) / (54 / 2048);
+diff --git a/testes/freio.test.ts b/testes/freio.test.ts
+new file mode 100644
+index 0000000..78467b0
+--- /dev/null
++++ b/testes/freio.test.ts
+@@ -0,0 +1,14 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { mundoDaVila } from './apoio/auditoria-vila.ts';
++
++/** Um empurrão fraco em quem está com o freio puxado não pode deixar a cadeira freada até o fim da rodada. */
++test('cadeira de rodas freada volta a andar depois de um empurrão fraco', () => {
++  const m = mundoDaVila(1), r = m.rodados.find((o) => o.tipo === 'cadeira' && o.ocupante >= 0 && o.empurrador < 0)!, p = m.pessoas[r.ocupante], outro = m.pessoas.find((q) => q !== p && q.grupo !== p.grupo && q.rodas.empurra < 0)!;
++  Object.assign(r, { travada: true, vx: 0, vz: 0 }); p.kx = 1; p.kz = 0; p.empurradoPor = outro.id; r.autor = outro.id; r.tSolta = m.t;
++  for (let i = 0; i < 60; i++) m.passo();
++  assert.equal(p.rodas.em, r.id);
++  const x = r.x, z = r.z; let longe = 0;
++  for (let i = 0; i < 240; i++) { Object.assign(p, { estado: 'perseguindo', alvo: outro.id, tPerseguindo: 0, folego: 100 }); m.passo(); longe = Math.max(longe, Math.hypot(r.x - x, r.z - z)); }
++  assert.ok(longe > 0.8, `andou só ${longe.toFixed(2)} m em 4 segundos`);
++});
+diff --git a/testes/passagem.test.ts b/testes/passagem.test.ts
+new file mode 100644
+index 0000000..2552836
+--- /dev/null
++++ b/testes/passagem.test.ts
+@@ -0,0 +1,36 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import type { Carro } from '../src/sim/ambiente/carro.ts';
++import { viasDe } from '../src/sim/ambiente/faixa.ts';
++import type { Mundo } from '../src/sim/mundo.ts';
++import { mundoDaVila } from './apoio/auditoria-vila.ts';
++
++/** Deixa um corpo no meio de uma avenida, entre as duas faixas, e um carro vindo. */
++function ruaComCorpo(m: Mundo, qual: number): { c: Carro; x: number } {
++  const via = viasDe(m)[qual], meio = (via.pista + via.contorno!) / 2, x = 5;
++  const p = m.pessoas[0]; Object.assign(p, { x, z: meio, px: x, pz: meio, y: m.chao(x, meio), py: m.chao(x, meio), vx: 0, vz: 0, kx: 0, kz: 0, vida: 0, estado: 'morto' });
++  const c = m.carros.find((o) => Math.abs(o.z - via.pista) < 4 && o.estado === 'fora') ?? m.carros[0], de = x - 12;
++  Object.assign(c, { estado: 'andando', x: de, px: de, z: via.pista, pz: via.pista, faixa: via.pista, dir: Math.PI / 2, pdir: Math.PI / 2, vx: 4, vz: 0, tBloqueado: 0, manobra: false, destino: -1, voltas: 3, parar: Infinity });
++  c.lugares[0] = 1; Object.assign(m.pessoas[1], { estado: 'embarcado' }); Object.assign(m.pessoas[1].carona, { em: c.id, lugar: 0, fase: 'dentro' });
++  return { c, x };
++}
++
++for (const qual of [0, 1]) test(`avenida ${qual + 1}: o carro passa rente à guia quando um corpo fecha as duas faixas`, () => {
++  const m = mundoDaVila(1, 40), { c, x } = ruaComCorpo(m, qual), z0 = m.planta.bairro!.ruas![qual].z0;
++  for (let i = 0; i < 60 * 20 && c.x < x + 6; i++) {
++    m.passo();
++    assert.notEqual(c.estado, 'desgovernado');
++    if (c.estado === 'andando') assert.ok(c.z - 0.74 > z0, 'não sobe na calçada');
++  }
++  assert.ok(c.x >= x + 6, `ficou preso em x=${c.x.toFixed(1)}, com o corpo em ${x}`);
++  assert.equal(m.pessoas[0].estado, 'morto');
++});
++
++test('corpos de lado a lado da rua: o carro empurra devagar, sem atropelar', () => {
++  const m = mundoDaVila(1, 40), { c, x } = ruaComCorpo(m, 0), via = viasDe(m)[0];
++  for (const [i, z] of [[2, via.pista - 0.8], [3, via.contorno! + 0.8]] as const) { const y = m.chao(x, z); Object.assign(m.pessoas[i], { x, z, px: x, pz: z, y, py: y, vx: 0, vz: 0, kx: 0, kz: 0, vida: 0, estado: 'morto' }); }
++  let atropelou = 0;
++  for (let i = 0; i < 60 * 40 && c.x < x + 6; i++) { m.passo(); atropelou += m.drenar().filter((e) => e.tipo === 'atropelou').length; }
++  assert.ok(c.x >= x + 6, `ficou preso em x=${c.x.toFixed(1)}, com os corpos em ${x}`);
++  assert.equal(atropelou, 0);
++});
+diff --git a/testes/resgate.test.ts b/testes/resgate.test.ts
+new file mode 100644
+index 0000000..89474d4
+--- /dev/null
++++ b/testes/resgate.test.ts
+@@ -0,0 +1,48 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { moverObjetos } from '../src/sim/fisica/objetos.ts';
++import { Mundo } from '../src/sim/mundo.ts';
++import { DT } from '../src/sim/parametros.ts';
++import { DA_VILA } from '../src/sim/perfis.ts';
++import { indexarFixos, type Planta, type Ret } from '../src/sim/planta.ts';
++import type { Objeto } from '../src/sim/tipos.ts';
++import { vilaDe } from '../src/sim/vila/vila.ts';
++
++/** Um móvel arremessado não pode quicar para sempre num vão: enquanto há algo no ar, a rodada não acaba. */
++const X = -19, Z = -7, CHAO = 3.2;
++/** O vão em que uma cadeira ficou presa: parede atrás, vaso embaixo e uma fileira de cadeiras ao lado. Aqui, montado na frente da igreja, onde o centro do mapa também fica atrás da parede. */
++const VAO: Ret[] = [
++  { nome: 'parede', x0: X - 2.6, x1: X + 0.87, z0: Z + 0.18, z1: Z + 0.48, h: CHAO + 2.75 }, { nome: 'parede', x0: X + 0.57, x1: X + 0.87, z0: Z - 1.34, z1: Z + 0.18, h: CHAO + 2.75 },
++  { nome: 'r:cadeiras', x0: X - 2.6, x1: X - 1, z0: Z - 0.37, z1: Z + 0.18, h: CHAO + 0.85, cai: { x: 1, z: 0 } }, { nome: 'r:vaso', x0: X - 0.17, x1: X + 0.33, z0: Z - 0.32, z1: Z + 0.18, h: CHAO + 0.9, cai: { x: -1, z: 0 } },
++];
++const comVao = (): Planta => { const p = vilaDe(1), fixos = [...p.fixos, ...VAO]; return { ...p, fixos, fixosPerto: indexarFixos(p.limite, fixos) }; };
++const mundo = (planta: Planta) => new Mundo(1, { planta, habitantes: 40, ajustes: DA_VILA, incidentes: false });
++const soltar = (o: Objeto, x: number, y: number, z: number, vx = 0, vz = 0) => Object.assign(o, { estado: 'voando', ativo: false, autor: -1, pretendido: -1, tVoo: 0, giro: 6, mesa: -1, ocupante: -1, x, y, z, px: x, py: y, pz: z, vx, vy: 0, vz });
++/** Segundos até todos pousarem, e o maior pulo de um passo para o outro. */
++function pousar(m: Mundo, soltos: readonly Objeto[], limite: number): { t: number; salto: number } {
++  let salto = 0, t = 0;
++  for (; t < limite && soltos.some((o) => o.estado === 'voando'); t += DT) {
++    for (const o of m.objetos) { o.px = o.x; o.py = o.y; o.pz = o.z; }
++    moverObjetos(m); m.drenar(); for (const o of soltos) if (o.tVoo > 3) salto = Math.max(salto, Math.hypot(o.x - o.px, o.y - o.py, o.z - o.pz));
++  }
++  return { t, salto };
++}
++
++test('cadeira presa entre o vaso e a parede sai pulando e pousa em chão livre', () => {
++  let presas = 0;
++  for (const [vx, vz] of [[1.3, 1.5], [-0.5, 0.2], [1.3, -0.5], [0, 0]]) for (const dx of [0, 0.1, -0.1]) {
++    const cair = (assenta: boolean) => { const m = mundo({ ...comVao(), assenta }), o = m.objetos.find((q) => q.tipo === 'cadeira' && q.ocupante < 0)!; soltar(o, X + dx, CHAO + 1, Z, vx, vz); return { m, o, ...pousar(m, [o], 40) }; };
++    if (cair(false).t >= 40) presas++; const { m, o, t, salto } = cair(true);
++    assert.ok(t < 7, `${t} s`); assert.ok(salto < 0.2, `saltou ${salto} m num passo`); assert.ok(Math.hypot(o.x - X, o.z - Z) < 2.5); assert.ok(Math.abs(o.y - m.chao(o.x, o.z)) < 0.05);
++  }
++  assert.ok(presas > 0, 'sem o resgate, o vão prende de verdade');
++});
++test('solto em cima de qualquer coisa de qualquer lote, todo móvel pousa', () => {
++  for (const s of [5, 12, 77]) {
++    const m = mundo(vilaDe(s)), moveis = m.objetos.filter((q) => q.tipo !== 'garrafa' && q.ocupante < 0), alvos = m.planta.fixos.filter((r) => r.nome !== 'casario'), n = Math.min(moveis.length, 90);
++    for (let de = 0; de < alvos.length; de += n) {
++      const soltos = alvos.slice(de, de + n).map((r, i) => soltar(moveis[i], r.x0 + (r.x1 - r.x0) * 0.3 - 0.05, r.h + 0.4, r.z1 - 0.02, i % 3 - 1, i % 2 - 0.5) as Objeto), { t } = pousar(m, soltos, 20);
++      assert.ok(t < 20 - DT, `bairro ${s}: ${soltos.filter((o) => o.estado === 'voando').map((o) => `${o.tipo} ${o.x.toFixed(1)},${o.y.toFixed(1)},${o.z.toFixed(1)}`)}`);
++    }
++  }
++});
+diff --git a/testes/trocas.test.ts b/testes/trocas.test.ts
+new file mode 100644
+index 0000000..477432c
+--- /dev/null
++++ b/testes/trocas.test.ts
+@@ -0,0 +1,29 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { trocarDeAlvo } from '../src/sim/porrada/caca.ts';
++import { proximoRancor } from '../src/sim/regras/briga.ts';
++import { vilaDe } from '../src/sim/vila/vila.ts';
++import { mundoDaVila } from './apoio/auditoria-vila.ts';
++
++test('trocar de alvo no meio da corrida não recomeça a contagem de quem persegue', () => {
++  const m = mundoDaVila(1, 200), [p, a, b] = m.pessoas.filter((q) => q.sentadoEm < 0 && q.rodas.em < 0);
++  for (const [i, q] of [p, a, b].entries()) Object.assign(q, { x: 10 + i, z: 20, px: 10 + i, pz: 20, y: m.chao(10 + i, 20), grupo: 9000 + i, estado: 'parado' });
++  Object.assign(p, { estado: 'perseguindo', alvo: a.id, tPerseguindo: 8, disposicao: 1 }); p.rancor.set(b.id, 1);
++  assert.ok(trocarDeAlvo(m, p, a)); assert.equal(p.alvo, b.id); assert.equal(p.tPerseguindo, 8);
++  for (let i = 0; i < 20 && p.estado !== 'perseguindo'; i++) proximoRancor(m, p);
++  assert.equal(p.tPerseguindo, 8);
++  Object.assign(p, { estado: 'parado' }); assert.ok(trocarDeAlvo(m, p, a)); assert.equal(p.tPerseguindo, 0, 'quem começa agora tem o tempo inteiro');
++});
++
++test('nenhum móvel fixo deixa um corpo preso contra uma vidraça', () => {
++  const F = 0.3, GROSSO = 0.1; // a mesma distância que construir.ts olha de cada lado do móvel
++  for (let s = 1; s <= 100; s++) {
++    const { fixos, vidros, nome } = vilaDe(s);
++    for (const r of fixos) {
++      if (!r.tapado || !r.nome.startsWith('r:')) continue;
++      assert.ok(r.tapado.some((t) => !t), `${nome} ${s}: ${r.nome} sem saída`);
++      const x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2, lados = [[r.x0 - F, z], [r.x1 + F, z], [x, r.z0 - F], [x, r.z1 + F]];
++      for (const [i, [px, pz]] of lados.entries()) if (!r.tapado[i]) for (const v of vidros) assert.ok(px < v.x0 - GROSSO || px > v.x1 + GROSSO || pz < v.z0 - GROSSO || pz > v.z1 + GROSSO, `${nome} ${s}: ${r.nome} em ${x.toFixed(1)}, ${z.toFixed(1)} joga contra o vidro`);
++    }
++  }
++});
+diff --git a/testes/vila.test.ts b/testes/vila.test.ts
+index 8109a00..a362e44 100644
+--- a/testes/vila.test.ts
++++ b/testes/vila.test.ts
+@@ -6,11 +6,12 @@ import { escreverEndereco, lerEndereco } from '../src/jogo/endereco.ts';
+ import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
+ import { fotografar, revelar } from '../src/sim/foto.ts';
+ import type { Mundo } from '../src/sim/mundo.ts';
+-import { VILA } from '../src/sim/vila/vila.ts';
++import { vilaDe } from '../src/sim/vila/vila.ts';
+ import { auditar, mundoDaVila } from './apoio/auditoria-vila.ts';
+ import { Fiscal } from './apoio/fiscal.ts';
+ 
+-const b = VILA.bairro!;
++/** O bairro da rodada 1. O que muda de uma rodada para outra está em bairros.test.ts. */
++const b = vilaDe(1).bairro!;
+ 
+ test('tudo na vila é alcançável a pé e ninguém nasce preso', () => { for (const s of [1, 2, 3]) assert.deepEqual(auditar(mundoDaVila(s)), [], `semente ${s}`); });
+ test('mil moradores, mil nomes', () => {

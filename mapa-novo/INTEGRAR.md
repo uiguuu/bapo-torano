@@ -4,13 +4,20 @@ Mapa `vila`, 1000 moradores, abre em `#mapa=vila&rodada=1`. Tudo aqui é compara
 
 ## O que já foi e o que falta
 `boteco/` já tem a Vila (commit `95ad6de`), com o **bairro fixo**, trazida por `integrar-v10.diff`. Esse diff já cumpriu seu papel: não aplique de novo.
-**Falta levar só o que mudou aqui depois disso:** o bairro sorteado e os consertos. Da raiz do repositório:
+**Falta levar só o que mudou aqui depois disso:** o bairro sorteado e os consertos. Está pronto em `juntar-v11.diff`, feito sobre `boteco/` no commit `e76e712`. Da raiz do repositório:
 
 ```
-git diff --relative=mapa-novo 594b98a HEAD -- mapa-novo/src mapa-novo/testes | git apply --directory=boteco
+git apply --directory=boteco mapa-novo/juntar-v11.diff
 ```
 
-Ensaiado em 24/12/2026 numa cópia de `boteco/`: aplica sem conflito, o `tsc` passa, e também os testes de ouro, da vila, das receitas, dos bairros e dos consertos. Não ensaiei a suíte inteira de `boteco/`, o empacotamento nem os testes de navegador. Se `boteco/src/sim` ou a câmera mudarem antes, ensaie de novo.
+Ensaiado em 24/12/2026 numa cópia: aplica sem conflito e o `tsc` passa; passam também ouro da versão 6, vila, bairros, consertos, desenho e arquitetura; empacota e abre no Chromium sem erro. Trocar do bairro 1 para o 3 dá a mesma imagem que abrir direto no 3. Não ensaiei a suíte inteira nem os testes de navegador de `boteco/`.
+
+Se `boteco/` mudar antes e o diff não entrar, use `git apply --3way`. Três arquivos de cena foram refeitos à mão, porque a V11 agora monta a Vila em pedaços:
+- `src/cena/cenario.ts`: `trocar`, opcional, em `Cenario`. `Montagem` e `deUmaVez` ficam.
+- `src/cena/palco.ts`: uma linha no começo de `montar`, que usa `trocar` quando o mapa é o mesmo.
+- `src/cena/vila/vila.ts`: `montarLugares`, em pedaços, separa o que muda por rodada; `montarVila` a chama com `yield*`.
+
+`testes/desenho.test.ts` usava `VILA`, que não existe mais: agora é `vilaDe(1)`.
 
 Depois: `tsc`, `npm test`, `npm run build` e o teste de navegador da Vila. O resultado das rodadas da Vila muda; o dos outros mapas, não.
 
@@ -22,7 +29,7 @@ Depois: `tsc`, `npm test`, `npm run build` e o teste de navegador da Vila. O res
 **Só da Vila, mudaram**
 - `src/sim/vila/`: `espalhar`, `lotes`, `lugares`, `moveis`, `regioes`, `vila`.
 - `src/sim/receitas/`: `conferir`, `receitas`. `src/cena/vila/vila.ts`.
-- `testes/vila.test.ts`; `testes/apoio/`: `auditoria-vila`, `rodadas-vila`, `transito-vila`.
+- `testes/vila.test.ts`, `testes/desenho.test.ts`; `testes/apoio/`: `auditoria-vila`, `rodadas-vila`, `transito-vila`.
 
 **Usados por todos os mapas** (o que muda comportamento só vale na Vila)
 
@@ -55,7 +62,7 @@ O resto deste arquivo descreve a Vila inteira, já contando o que está em `bote
 | `testes/` | `vila.test.ts`, `bairros.test.ts`, `resgate.test.ts`, `degrau.test.ts`, `passagem.test.ts`, `freio.test.ts`, `trocas.test.ts`, `receitas.test.ts`, `foto-vila.mjs`, `mostruario.mjs`, `navegador/mostruario.{html,ts}` |
 | `testes/apoio/` | `auditoria-vila`, `medir-vila`, `rodadas-vila`, `fiscal-vila`, `camera-vila`, `transito-vila`, `receitas-prova`, `pedido` |
 
-Ficam só aqui, não leve: `PROGRESSO.md`, `INTEGRAR.md`, `ver-o-mapa.html`, `Mapa-novo.html`, `integrar-v10.diff` e a mudança de `empacotar.mjs` (grava dentro desta pasta).
+Ficam só aqui, não leve: `PROGRESSO.md`, `INTEGRAR.md`, `ver-o-mapa.html`, `Mapa-novo.html`, `integrar-v10.diff`, `juntar-v11.diff` e a mudança de `empacotar.mjs` (grava dentro desta pasta).
 
 ## Trechos alterados em arquivos que já existiam
 
