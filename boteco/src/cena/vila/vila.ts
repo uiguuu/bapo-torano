@@ -15,7 +15,7 @@ import { CarrosNaRua } from '../quarteirao/carro.ts';
 import { Copas, TAPAM } from '../quarteirao/copas.ts';
 import { letreiro } from '../quarteirao/letreiros.ts';
 import { pintarMoveis } from '../quarteirao/objetos.ts';
-import { Vidros } from '../quarteirao/paredes.ts';
+import { type DeVidro, deVidro, Vidros } from '../quarteirao/paredes.ts';
 import { erguer } from '../receitas/predio.ts';
 import { DA_VILA } from './objetos.ts';
 import { criarTerreno } from './terreno.ts';
@@ -35,8 +35,8 @@ function porao(m: Molde): void {
 }
 
 /** O que muda de uma rodada para outra: os lugares, as vidraças e os botijões. */
-function* montarLugares(planta: PlantaDaVila): Montagem {
-  const grupo = new T.Group(), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(); grupo.add(vidros.grupo, botijoes.grupo);
+function* montarLugares(planta: PlantaDaVila, vidro: DeVidro): Montagem {
+  const grupo = new T.Group(), vidros = new Vidros(planta.vidros, vidro), botijoes = new Botijoes(); grupo.add(vidros.grupo, botijoes.grupo);
   for (const l of planta.lugares) { grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) })); yield; }
   return { grupo, atualizar: (mundo) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); } };
 }
@@ -44,14 +44,14 @@ function* montarLugares(planta: PlantaDaVila): Montagem {
 export function* montarVila(planta: Planta): Montagem {
   const grupo = new T.Group(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), m = new Molde(), fora = planta.fixos.filter((r) => r.nome !== 'parede' && !r.nome.startsWith(DE_RECEITA));
   for (const r of ARRIMOS) arrimo(m, r); for (const r of fora) if (r.nome === 'casario') casario(m, r); porao(m); yield;
-  let lugares: Cenario = yield* montarLugares(planta as PlantaDaVila);
+  const vidro = deVidro(), ficam = new Set(Object.values(vidro)); let lugares: Cenario = yield* montarLugares(planta as PlantaDaVila, vidro);
   const terreno = criarTerreno(planta); yield;
   const moveis = malha(pintarMoveis(fora.map(vestido), new Set(['arrimo', 'guarda-corpo', 'casario', ...TAPAM]), planta.relevo, { ...DA_LADEIRA, ...DA_VILA })); yield;
   const nome = letreiro({ texto: 'VILA SÃO JORGE', x: -36.6, y: 1.65, z: 28.7, w: 9.5, h: 1.7, fundo: '#e8dcc6', tinta: '#1f6f8a', borda: '#e8dcc6', sombra: '#e9b44c' });
   grupo.add(terreno, malha(m.geometria()), moveis, nome, lugares.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo);
   return {
     grupo,
-    trocar: (nova, soltar) => { soltar(lugares.grupo); lugares = deUmaVez(montarLugares(nova as PlantaDaVila)); grupo.add(lugares.grupo); },
+    trocar: (nova, soltar) => { soltar(lugares.grupo, ficam); lugares = deUmaVez(montarLugares(nova as PlantaDaVila, vidro)); grupo.add(lugares.grupo); },
     atualizar: (mundo, selecionado, k) => { lugares.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); },
   };
 }

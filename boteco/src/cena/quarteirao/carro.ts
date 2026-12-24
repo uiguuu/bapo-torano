@@ -43,6 +43,7 @@ class CarroNaRua {
     const m3 = malha(g, this.mat); marcarDono(m3, 1900 + i); this.corpo.add(m3); this.grupo.add(this.corpo); this.grupo.visible = false;
   }
   atualizar(m: Mundo, c: Carro | undefined, k: number): void {
+    if (m.t < this.t) { this.t = 0; this.estourou = -99; this.cede = this.velCede = this.lado = 0; this.antes = 'fora'; } // rodada nova ou volta no tempo: nada do que passou sobra
     this.grupo.visible = !!c && c.estado !== 'fora';
     if (!c || c.estado === 'fora') return;
     const bruto = c.ptomb + (c.tomb - c.ptomb) * k, tomb = pesar(bruto); situar(m, c, k, this.grupo.position, this.grupo.rotation);

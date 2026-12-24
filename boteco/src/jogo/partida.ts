@@ -43,6 +43,8 @@ export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, se
 export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajustes = AJUSTES_PADRAO) =>
   new Mundo(semente, { planta: patio(Math.ceil(habitantes / 26)), habitantes, ajustes });
 
+/** Deixa o bairro da rodada pronto antes de criar o mundo. Na abertura são dois trabalhos demorados, e a página responde entre eles. */
+export const plantar = (r: Rodada): void => { BAIRROS[r.mapa]?.(r.semente); };
 /** O começo de uma rodada. Mesmo pedido, mesmo mundo. */
 export function criarMundo(r: Rodada, incidentes = true): Mundo {
   const planta = BAIRROS[r.mapa]?.(r.semente);

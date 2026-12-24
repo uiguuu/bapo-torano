@@ -22,7 +22,7 @@ import { CameraAutomatica } from './camera-automatica.ts';
 import { guardarVisual, lerVisual } from './preferencias.ts';
 import type { Entrada } from './entrada.ts';
 import { caber, escreverEndereco, lerEndereco, type Pedido, pedidoCompleto } from './endereco.ts';
-import { LOTACAO, Partida, type Rodada } from './partida.ts';
+import { LOTACAO, Partida, plantar, type Rodada } from './partida.ts';
 import { Folego } from './folego.ts';
 import { Cadencia, type LimiteFps } from './quadros.ts';
 import { Som } from './som.ts';
@@ -124,7 +124,7 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
     clicar: (x, y) => { if (partida.valendo) ficha.selecionar(palco.quemEsta(partida.mundo, x, y), partida.mundo); },
     seguir: () => { cameraAuto(false); seguindo = ficha.id; }, soltar: () => { cameraAuto(false); seguindo = -1; }, aproximou: () => { if (automatica.ligada) cameraAuto(false); },
   });
-  partida.comecar(partida.rodada, false); await folga();
+  plantar(partida.rodada); await folga(); partida.comecar(partida.rodada, false); await folga();
   await palco.adiantar(partida.mundo.planta, folga); await folga();
   arrumar(false); if (partida.rodada.mapa === 'ladeira') camera.focar(MESAS.x, MESAS.z, MESAS.altura); await folga(); // o bar em primeiro plano atrás da placa
   await palco.aquecer(folga);
@@ -161,5 +161,5 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   const irAoEndereco = () => { if (pedidoCompleto(location.hash)) abrir(lerEndereco(location.hash)); };
   addEventListener('hashchange', irAoEndereco);
   if (location.hash !== endereco && pedidoCompleto(location.hash)) irAoEndereco(); // mudou enquanto o bairro era montado
-  else entrada.liberar(() => { if (inicial.t) abrir(inicial); else { entrar(); mudar(encher(partida.rodada.moradores)); } tela.focus(); });
+  else entrada.liberar(() => { if (inicial.t) abrir({ ...inicial, rodada: partida.rodada }); else { entrar(); mudar(encher(partida.rodada.moradores)); } tela.focus(); });
 }

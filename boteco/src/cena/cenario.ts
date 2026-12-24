@@ -6,11 +6,13 @@ import { MAT, Molde, malha, tela } from './malha.ts';
 const X0 = -8, X1 = 8, Z0 = -5, ALT = 2.75;
 const COR = { base: '#5a3a2a', azulejo: '#1f8f8a', faixa: '#e9b44c', parede: '#f6d9a0', madeira: '#8c4f2b', madeiraClara: '#c98248', granito: '#efe6d6' };
 
+/** Tira um grupo da cena e devolve a memória dele, menos a dos materiais que o próximo ainda vai usar. */
+export type Soltar = (g: T.Group, menos: ReadonlySet<T.Material>) => void;
 /** Parte da cena que não se mexe, com o pouco que muda conforme a rodada. */
 export interface Cenario {
   grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void;
-  /** Passa para outra planta do mesmo mapa refazendo só o que mudou. soltar tira um grupo da cena e devolve a memória dele. Quem não tem isto é refeito inteiro. */
-  trocar?: (planta: Planta, soltar: (g: T.Group) => void) => void;
+  /** Passa para outra planta do mesmo mapa refazendo só o que mudou. Quem não tem isto é refeito inteiro. */
+  trocar?: (planta: Planta, soltar: Soltar) => void;
 }
 /** Um cenário grande montado em pedaços. Na abertura há uma folga entre um e outro, para a tela inicial continuar respondendo. */
 export type Montagem = Generator<undefined, Cenario>;

@@ -6,7 +6,8 @@ export class Cronica {
   /** Passo mais adiante já simulado. */
   topo = 0;
   private limite: number;
-  constructor(limite = 30000) { this.limite = limite; }
+  /** Uma rodada comprida com mil pessoas passa de 32 mil acontecimentos. Cortar antes do fim apagaria as últimas marcas do chão ao voltar no tempo. */
+  constructor(limite = 100000) { this.limite = limite; }
 
   limpar(): void { this.eventos = []; this.topo = 0; }
   anotar(tick: number, novos: readonly Evento[]): void {

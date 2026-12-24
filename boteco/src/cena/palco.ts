@@ -73,7 +73,7 @@ export class Palco {
 
   /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou, e só o que mudou se o mapa é o mesmo. */
   montar(m: Mundo): void {
-    if (this.planta !== m.planta && this.planta?.nome === m.planta.nome && this.cenario?.trocar) { this.cenario.trocar(m.planta, (g) => this.tirar(g)); this.planta = m.planta; }
+    if (this.planta !== m.planta && this.planta?.nome === m.planta.nome && this.cenario?.trocar) { this.cenario.trocar(m.planta, (g, menos) => this.tirar(g, menos)); this.planta = m.planta; }
     if (this.planta !== m.planta) this.mudar(m.planta, erguer(m.planta));
     if (this.moveis) { this.cena.remove(this.moveis.grupo); this.moveis.descartar(); }
     this.moveis = new Moveis(m.objetos); this.cena.add(this.moveis.grupo);
@@ -95,7 +95,8 @@ export class Palco {
     await this.pixel.compilar(this.render, this.cena, this.camera.cam); await folga();
     // As lâmpadas do cenário ficam sempre acesas: com uma luz a menos, a placa prepararia sombreadores que o jogo nunca usa.
     const comLuz = new Set<T.Object3D>(); this.cena.traverse((o) => { if (o instanceof T.Light) { comLuz.add(o); o.traverseAncestors((p) => comLuz.add(p)); } });
-    const abrir = (o: T.Object3D): T.Object3D[] => (o === this.cenario!.grupo || comLuz.has(o) ? o.children.flatMap(abrir) : [o]), partes = abrir(this.cena).filter((o) => o.visible);
+    // Um grupo que só junta outros grupos, como o dos lugares da vila, também vai pedaço por pedaço.
+    const soJunta = (o: T.Object3D) => o.children.length > 1 && o.children.every((f) => f instanceof T.Group), abrir = (o: T.Object3D): T.Object3D[] => (o === this.cenario!.grupo || comLuz.has(o) || soJunta(o) ? o.children.flatMap(abrir) : [o]), partes = abrir(this.cena).filter((o) => o.visible);
     for (const p of partes) p.visible = false;
     for (const p of partes) { p.visible = true; this.pixel.ensaiar(this.render, this.cena, this.camera.cam); p.visible = false; await folga(); }
     for (const p of partes) p.visible = true;
@@ -169,12 +170,12 @@ export class Palco {
     return melhor;
   }
 
-  private tirar(g: T.Group): void {
+  private tirar(g: T.Group, menos: ReadonlySet<T.Material> = new Set()): void {
     g.removeFromParent();
     g.traverse((o) => {
       if (!(o instanceof T.Mesh)) return;
       o.geometry.dispose();
-      for (const mat of [o.material].flat() as (T.Material & { map?: T.Texture | null })[]) if (mat !== MAT) { mat.map?.dispose(); mat.dispose(); }
+      for (const mat of [o.material].flat() as (T.Material & { map?: T.Texture | null })[]) if (mat !== MAT && !menos.has(mat)) { mat.map?.dispose(); mat.dispose(); }
     });
   }
   descartar(): void {
