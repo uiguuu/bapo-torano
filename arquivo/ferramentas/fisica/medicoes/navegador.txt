@@ -1,0 +1,22 @@
+AMD Ryzen 5 5600G with Radeon Graphics; ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11); Edge sem janela, 1600×900
+Outros programas usavam 3% da CPU antes de começar. Abrir o arquivo até a primeira cena: 1250 ms, já com o navegador. Memória do JavaScript: 38 MB.
+
+CPU normal
+escadaria             74,7 fps  tempo real 100%  passo 0,4 / 0,5 / 0,6 ms  desenho 0,4 / 0,6 / 0,8 ms  corpos 6  chamadas 13
+pilhas                74,9 fps  tempo real 100%  passo 1,0 / 1,6 / 2,6 ms  desenho 0,5 / 0,7 / 1,8 ms  corpos 54  chamadas 15
+prateleiras           74,8 fps  tempo real 100%  passo 2,6 / 3,2 / 5,5 ms  desenho 0,5 / 0,7 / 0,9 ms  corpos 136  chamadas 23
+vidraca               74,7 fps  tempo real 100%  passo 0,9 / 1,6 / 4,8 ms  desenho 0,6 / 0,8 / 1,5 ms  corpos 55  chamadas 33
+parede                74,6 fps  tempo real 100%  passo 1,3 / 1,9 / 3,5 ms  desenho 0,7 / 1,2 / 2,3 ms  corpos 51  chamadas 24
+batida                74,9 fps  tempo real 100%  passo 0,9 / 1,2 / 1,5 ms  desenho 0,5 / 0,7 / 1,8 ms  corpos 72  chamadas 40
+incendio              75,5 fps  tempo real 102%  passo 1,7 / 2,4 / 3,4 ms  desenho 0,9 / 1,3 / 8,0 ms  corpos 108  chamadas 32
+parede (pixel art)    74,4 fps  tempo real 100%  passo 1,2 / 1,6 / 2,5 ms  desenho 0,9 / 1,2 / 26,6 ms  corpos 53  chamadas 0
+
+CPU freada 4 vezes
+escadaria             74,8 fps  tempo real 100%  passo 1,3 / 1,9 / 2,3 ms  desenho 1,5 / 2,2 / 2,7 ms  corpos 6  chamadas 13
+pilhas                74,7 fps  tempo real 100%  passo 3,0 / 5,3 / 7,1 ms  desenho 1,6 / 2,2 / 3,0 ms  corpos 54  chamadas 15
+prateleiras           74,2 fps  tempo real 100%  passo 10,1 / 12,9 / 18,4 ms  desenho 1,6 / 2,4 / 3,6 ms  corpos 136  chamadas 22
+vidraca               74,7 fps  tempo real 100%  passo 3,5 / 5,9 / 14,9 ms  desenho 2,7 / 3,7 / 5,1 ms  corpos 55  chamadas 33
+parede                74,6 fps  tempo real 100%  passo 4,8 / 6,2 / 8,5 ms  desenho 2,1 / 2,9 / 3,7 ms  corpos 52  chamadas 24
+batida                74,7 fps  tempo real 100%  passo 4,5 / 5,9 / 7,3 ms  desenho 2,8 / 4,1 / 5,3 ms  corpos 72  chamadas 41
+incendio              61,4 fps  tempo real 101%  passo 8,3 / 17,2 / 52,9 ms  desenho 3,0 / 5,7 / 22,9 ms  corpos 107  chamadas 32
+parede (pixel art)    74,6 fps  tempo real 100%  passo 5,5 / 7,9 / 11,7 ms  desenho 3,9 / 5,3 / 7,4 ms  corpos 53  chamadas 0

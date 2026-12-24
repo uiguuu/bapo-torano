@@ -1,0 +1,566 @@
+{
+  "data": "2026-12-22T06:37:26.440Z",
+  "navegador": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "placa": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "gpuDisponivel": true,
+  "passoDoRelogioMs": 0.09999999403953552,
+  "plano": {
+    "semente": 8,
+    "cargas": [
+      26,
+      50,
+      100,
+      250,
+      500,
+      1000
+    ],
+    "aquecimento": 1800,
+    "lotes": 60,
+    "passosPorLote": 20,
+    "lotesDesenho": 30,
+    "quadrosPorLote": 5,
+    "aquecimentoDesenho": 20,
+    "sinteticos": [
+      1000,
+      2500
+    ],
+    "largura": 1920,
+    "altura": 1080
+  },
+  "linhas": [
+    {
+      "cenario": "boteco",
+      "simulados": 26,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 0.06499999910593032,
+          "p95": 0.1,
+          "min": 0.025,
+          "max": 0.21500000059604646,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.2,
+        "assinatura": "3000:c7256412"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 0.5600000023841858,
+          "p95": 0.7399999976158143,
+          "min": 0.4800000011920929,
+          "max": 0.7600000023841857,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 4.0876,
+          "p95": 4.186708,
+          "min": 3.901136,
+          "max": 4.193272,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 4.5,
+          "p95": 4.6199999988079075,
+          "min": 4.3,
+          "max": 4.780000001192093,
+          "amostras": 30
+        },
+        "chamadas": 45,
+        "triangulos": 408932
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 0.5399999976158142,
+          "p95": 0.6800000011920929,
+          "min": 0.44000000357627866,
+          "max": 0.6800000011920929,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 4.204592,
+          "p95": 4.370864,
+          "min": 3.7878160000000003,
+          "max": 4.398062,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 4.659999996423721,
+          "p95": 4.919999998807907,
+          "min": 4.1199999988079075,
+          "max": 5.019999998807907,
+          "amostras": 30
+        },
+        "chamadas": 45,
+        "triangulos": 407878
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 34,
+      "texturas": 10
+    },
+    {
+      "cenario": "patio",
+      "simulados": 26,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 0.04500000029802322,
+          "p95": 0.075,
+          "min": 0.019999998807907104,
+          "max": 0.1,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.2,
+        "assinatura": "3000:c7256412"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 0.33999999761581423,
+          "p95": 0.4800000011920929,
+          "min": 0.3,
+          "max": 0.6199999988079071,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 2.7764800000000003,
+          "p95": 2.978268,
+          "min": 2.713664,
+          "max": 2.994504,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 3.119999998807907,
+          "p95": 3.3200000047683718,
+          "min": 3.040000003576279,
+          "max": 3.339999997615814,
+          "amostras": 30
+        },
+        "chamadas": 34,
+        "triangulos": 380004
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 0.3800000011920929,
+          "p95": 0.5,
+          "min": 0.3199999988079071,
+          "max": 0.5199999988079071,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 2.806448,
+          "p95": 2.9969639999999997,
+          "min": 2.7218,
+          "max": 3.03036,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 3.2,
+          "p95": 3.3600000023841856,
+          "min": 3.0399999976158143,
+          "max": 3.380000001192093,
+          "amostras": 30
+        },
+        "chamadas": 34,
+        "triangulos": 378950
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 26,
+      "texturas": 11
+    },
+    {
+      "cenario": "patio",
+      "simulados": 50,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 0.13500000089406966,
+          "p95": 0.275,
+          "min": 0.07000000029802322,
+          "max": 0.325,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 7.133333333333334,
+        "assinatura": "3000:86d7ff36"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 0.4399999976158142,
+          "p95": 0.6,
+          "min": 0.33999999761581423,
+          "max": 0.6399999976158142,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 3.44116,
+          "p95": 3.646552,
+          "min": 3.350376,
+          "max": 3.662752,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 3.8,
+          "p95": 4.019999998807907,
+          "min": 3.7,
+          "max": 4.020000004768372,
+          "amostras": 30
+        },
+        "chamadas": 35,
+        "triangulos": 740952
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 0.6399999976158142,
+          "p95": 1.0200000047683715,
+          "min": 0.4799999952316284,
+          "max": 1.1599999964237213,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 3.490242,
+          "p95": 3.583264,
+          "min": 3.3368160000000002,
+          "max": 3.6312640000000003,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 3.959999996423721,
+          "p95": 4.260000002384186,
+          "min": 3.719999998807907,
+          "max": 4.280000001192093,
+          "amostras": 30
+        },
+        "chamadas": 34,
+        "triangulos": 733696
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 28,
+      "texturas": 12
+    },
+    {
+      "cenario": "patio",
+      "simulados": 100,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 0.20499999970197677,
+          "p95": 0.29000000059604647,
+          "min": 0.13499999940395355,
+          "max": 0.3650000005960464,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 11.583333333333334,
+        "assinatura": "3000:bd293d12"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 0.7600000023841857,
+          "p95": 1.0200000047683715,
+          "min": 0.5800000011920929,
+          "max": 1.0400000035762786,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 5.535792,
+          "p95": 5.833772,
+          "min": 5.322352,
+          "max": 6.02257,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 6.1,
+          "p95": 6.5,
+          "min": 5.8,
+          "max": 6.559999996423722,
+          "amostras": 30
+        },
+        "chamadas": 37,
+        "triangulos": 1476534
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 0.9,
+          "p95": 1.080000001192093,
+          "min": 0.7800000011920929,
+          "max": 1.1399999976158142,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 5.4618899999999995,
+          "p95": 5.606364,
+          "min": 5.332739999999999,
+          "max": 5.616276,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 6.080000001192093,
+          "p95": 6.3,
+          "min": 5.9,
+          "max": 6.3,
+          "amostras": 30
+        },
+        "chamadas": 34,
+        "triangulos": 1473602
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 30,
+      "texturas": 13
+    },
+    {
+      "cenario": "patio",
+      "simulados": 250,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 0.4450000002980232,
+          "p95": 0.5450000002980232,
+          "min": 0.3600000008940697,
+          "max": 0.7099999994039535,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 22.366666666666667,
+        "assinatura": "3000:e9385640"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 1.2400000035762786,
+          "p95": 1.5200000047683715,
+          "min": 1.119999998807907,
+          "max": 1.5799999952316284,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 9.635112,
+          "p95": 9.803076,
+          "min": 9.493824,
+          "max": 9.857412,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 10.5,
+          "p95": 10.7,
+          "min": 10.339999997615815,
+          "max": 10.719999998807907,
+          "amostras": 30
+        },
+        "chamadas": 37,
+        "triangulos": 3705818
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 2.019999998807907,
+          "p95": 2.780000001192093,
+          "min": 1.6599999964237213,
+          "max": 2.8,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 9.546416,
+          "p95": 9.78894,
+          "min": 9.42008,
+          "max": 9.874344,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 10.7,
+          "p95": 11.220000004768371,
+          "min": 10.459999996423722,
+          "max": 11.280000001192093,
+          "amostras": 30
+        },
+        "chamadas": 35,
+        "triangulos": 3685448
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 32,
+      "texturas": 14
+    },
+    {
+      "cenario": "patio",
+      "simulados": 500,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 1.0349999994039536,
+          "p95": 1.15,
+          "min": 0.9200000002980232,
+          "max": 1.1900000005960465,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 34.38333333333333,
+        "assinatura": "3000:fc8e4566"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 2.5399999976158143,
+          "p95": 3.560000002384186,
+          "min": 2.280000001192093,
+          "max": 3.9199999988079073,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 16.722468,
+          "p95": 16.912855999999998,
+          "min": 16.534508,
+          "max": 16.929607999999998,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 18.18000000119209,
+          "p95": 18.6,
+          "min": 17.860000002384187,
+          "max": 18.740000003576277,
+          "amostras": 30
+        },
+        "chamadas": 35,
+        "triangulos": 7414514
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 4.059999996423722,
+          "p95": 4.639999997615814,
+          "min": 3.739999997615814,
+          "max": 4.719999998807907,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 16.676326,
+          "p95": 16.911906,
+          "min": 16.453146,
+          "max": 16.933692,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 18.68000000119209,
+          "p95": 19.3,
+          "min": 18.360000002384187,
+          "max": 19.37999999523163,
+          "amostras": 30
+        },
+        "chamadas": 35,
+        "triangulos": 7392976
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 34,
+      "texturas": 15
+    },
+    {
+      "cenario": "patio",
+      "simulados": 1000,
+      "simulacao": {
+        "msPorPasso": {
+          "mediana": 3.004999999701977,
+          "p95": 3.3549999997019766,
+          "min": 2.620000000298023,
+          "max": 3.6400000005960464,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 92.43333333333334,
+        "assinatura": "3000:867e8f2a"
+      },
+      "desenho": {
+        "cpu": {
+          "mediana": 5.659999996423721,
+          "p95": 6.660000002384185,
+          "min": 5.319999998807907,
+          "max": 7.180000001192093,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 29.325026,
+          "p95": 29.498901999999998,
+          "min": 29.183857999999997,
+          "max": 29.682336,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 31.980000001192092,
+          "p95": 32.939999997615814,
+          "min": 31.7,
+          "max": 33.13999999761582,
+          "amostras": 30
+        },
+        "chamadas": 37,
+        "triangulos": 14692466
+      },
+      "combinado": {
+        "cpu": {
+          "mediana": 9.319999998807907,
+          "p95": 10.139999997615813,
+          "min": 8.539999997615814,
+          "max": 10.639999997615813,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 29.337616000000004,
+          "p95": 30.244646,
+          "min": 29.084744,
+          "max": 30.722186,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 33.47999999523163,
+          "p95": 35.439999997615814,
+          "min": 32.880000001192094,
+          "max": 35.539999997615816,
+          "amostras": 30
+        },
+        "chamadas": 35,
+        "triangulos": 14631174
+      },
+      "memoriaMB": 24.7955322265625,
+      "geometrias": 36,
+      "texturas": 16
+    }
+  ],
+  "sinteticos": [
+    {
+      "bonecos": 1000,
+      "desenho": {
+        "cpu": {
+          "mediana": 5.260000002384186,
+          "p95": 5.8800000011920925,
+          "min": 5.019999998807907,
+          "max": 6.820000004768372,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 29.53794,
+          "p95": 29.714530000000003,
+          "min": 29.221785999999998,
+          "max": 29.780994,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 32.060000002384186,
+          "p95": 33.16000000238419,
+          "min": 31.739999997615815,
+          "max": 33.3,
+          "amostras": 30
+        },
+        "chamadas": 31,
+        "triangulos": 14701346
+      }
+    },
+    {
+      "bonecos": 2500,
+      "desenho": {
+        "cpu": {
+          "mediana": 13.6,
+          "p95": 14.1,
+          "min": 13.380000001192093,
+          "max": 17.080000001192094,
+          "amostras": 30
+        },
+        "gpu": {
+          "mediana": 67.29094599999999,
+          "p95": 67.627928,
+          "min": 67.082176,
+          "max": 67.71621,
+          "amostras": 30
+        },
+        "completo": {
+          "mediana": 73.1800000011921,
+          "p95": 75.66000000238418,
+          "min": 72.63999999761582,
+          "max": 75.7,
+          "amostras": 30
+        },
+        "chamadas": 31,
+        "triangulos": 36694386
+      }
+    }
+  ]
+}

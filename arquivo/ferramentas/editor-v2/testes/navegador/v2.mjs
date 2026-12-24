@@ -1,0 +1,39 @@
+// O que a V2 acrescenta, no Editor-v2.html final e no Edge. Uso: node testes/navegador/v2.mjs [partes]
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { abrirEditor, arrastar, arrastar3D, clicar, clicar3D, FOTOS, mapa, no3D, RAIZ, rodarPartes } from './abrir.mjs';
+
+const { b, pagina, erros, rede } = await abrirEditor(), ok = (t) => console.log('ok  ', t), espera = (p, ms = 250) => p.waitForTimeout(ms);
+const vazio = async (p, w = 40, d = 28) => { await p.click('#novo'); await p.locator('dialog').getByLabel('Largura').fill(String(w)); await p.locator('dialog').getByLabel('Profundidade').fill(String(d)); await p.click('#criar-vazio'); await espera(p); };
+const ferramenta = (p, f) => p.click(`[data-ferramenta=${f}]`), selecao = (p) => p.evaluate(() => [...window.editorDeMapas.loja.selecao]);
+
+const partes = {
+  async tresD() {
+    const p = await pagina(1600, 900); await vazio(p); await ferramenta(p, 'rua'); await arrastar3D(p, -20, 2, 20, 8); await ferramenta(p, 'edificio'); await arrastar3D(p, -10, -9.1, -1.9, -1); let m = await mapa(p);
+    assert.deepEqual(m.itens.map((i) => [i.tipo, i.x, i.z, i.largura, i.profundidade]), [['rua', 0, 5, 40, 6], ['edificio', -6, -5, 8, 8]]); ok('3D: arrastar desenha rua e edifício na mesma grade da planta');
+    await ferramenta(p, 'entrada'); await clicar3D(p, -6.1, -1, { alto: 0.4 }); m = await mapa(p); assert.deepEqual(m.itens[1].portas, [{ lado: 'frente', posicao: 0, largura: 1.6 }]); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); ok('3D: a entrada entra na parede clicada');
+    await p.click('[data-movel=balcao]'); const [x, y] = await no3D(p, 6.1, -4.9); await p.mouse.move(x, y); await espera(p, 120); assert.deepEqual(await p.evaluate(() => { const f = window.editorDeMapas.mao.fantasma; return [f.item.x, f.item.z, f.serve]; }), [6, -5, true]); await p.screenshot({ path: `${FOTOS}m1-fantasma-3d.png` });
+    await p.keyboard.press('r'); await p.mouse.click(x, y); await p.keyboard.press('Escape'); m = await mapa(p); assert.deepEqual([m.itens[2].x, m.itens[2].z, m.itens[2].giro], [6, -5, 3]); ok('3D: o móvel aparece na mão antes de clicar, encaixa e entra girado');
+    // Pega o balcão pelo tampo: o plano do arraste é a altura do toque.
+    await arrastar3D(p, 6, -5, 9.1, -7.9, 1.0); m = await mapa(p); assert.deepEqual([m.itens[2].x, m.itens[2].z], [9, -8]); assert.deepEqual(await selecao(p), [m.itens[2].id]); const depois = JSON.stringify(m); await p.keyboard.press('Control+z'); assert.equal((await mapa(p)).itens[2].x, 6); await p.keyboard.press('Control+y'); assert.equal(JSON.stringify(await mapa(p)), depois); ok('3D: arrastar move com encaixe e vale um passo de desfazer');
+    await clicar(p, 9, -8); await arrastar(p, 9, -8, 7, -8); assert.equal((await mapa(p)).itens[2].x, 7); await arrastar3D(p, 7, -8, 9, -8, 1.0); assert.equal((await mapa(p)).itens[2].x, 9); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); assert.equal(JSON.stringify(await mapa(p)), depois); ok('planta e 3D dividem o mesmo histórico');
+    const [cx, cy] = await no3D(p, 9, -8, 1), [dx, dy] = await no3D(p, 3, -8, 1); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(dx, dy, { steps: 5 }); await p.keyboard.press('Escape'); await p.mouse.up(); assert.equal(JSON.stringify(await mapa(p)), depois); ok('Esc no meio do arraste devolve a peça');
+    await clicar3D(p, -4, -3); assert.deepEqual(await selecao(p), [m.itens[1].id]); await espera(p, 100); await p.screenshot({ path: `${FOTOS}m1-alcas-3d.png` }); await arrastar3D(p, -2, -5, 0, -5); m = await mapa(p); assert.deepEqual([m.itens[1].largura, m.itens[1].x], [10, -5]); ok('3D: a alça muda o tamanho');
+    const [ex, ey] = await no3D(p, 9, -8, 1); await p.keyboard.down('Shift'); await p.mouse.click(ex, ey); await p.keyboard.up('Shift'); assert.equal((await selecao(p)).length, 2); ok('3D: Shift soma à escolha'); await p.keyboard.press('Escape');
+    const cam = () => p.evaluate(() => { const c = window.editorDeMapas.palco.camera; return [c.alvo.x, c.giro]; }), c0 = await cam(), antes = JSON.stringify(await mapa(p)); await arrastar3D(p, 12, 11, 8, 11); const c1 = await cam(); assert.ok(c1[0] !== c0[0] && c1[1] === c0[1]); assert.equal(JSON.stringify(await mapa(p)), antes); ok('3D: arrastar no vazio desliza a câmera sem mexer no mapa');
+    await p.keyboard.down('Control'); await arrastar3D(p, 7, -10, 11, -6); await p.keyboard.up('Control'); assert.deepEqual(await selecao(p), [m.itens[2].id]); ok('3D: Ctrl com arraste cerca as peças'); await p.close();
+  },
+  async teclado3D() {
+    const p = await pagina(); await vazio(p, 20, 20); await p.click('#barra-planta [data-ver=maquete]'); await p.click('[data-movel=mesa]'); await p.locator('#maquete').focus(); await p.keyboard.press('ArrowRight'); const a = await p.evaluate(() => window.editorDeMapas.mao.mira); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); let m = await mapa(p); assert.equal(m.itens.length, 1); assert.equal(m.itens[0].x, a.x + 1.5); await p.keyboard.press('Escape');
+    await clicar3D(p, m.itens[0].x, m.itens[0].z, { alto: 0.7 }); assert.equal((await selecao(p)).length, 1); await p.keyboard.press('ArrowUp'); assert.equal((await mapa(p)).itens[0].z, m.itens[0].z - 0.5); await p.click('[aria-label="Girar a maquete para a direita"]'); for (let i = 0; i < 3; i++) await p.click('[aria-label="Girar a maquete para a direita"]'); await p.locator('#maquete').focus(); const z = (await mapa(p)).itens[0]; await p.keyboard.press('ArrowUp'); const w = (await mapa(p)).itens[0]; assert.ok(w.x !== z.x && w.z === z.z); ok('3D: dá para pôr e mover com o teclado, e as setas acompanham o giro da câmera'); await p.close();
+  },
+  async pixel() {
+    const p = await pagina(1600, 900); await p.click('#barra-planta [data-ver=maquete]'); await espera(p, 300); await p.selectOption('#desenho', 'medio'); await espera(p, 400); await clicar3D(p, -12, -5); await espera(p, 200); await p.screenshot({ path: `${FOTOS}m1-pixel-medio.png` });
+    const blocos = (sel) => p.evaluate(async (s) => { const { palco } = window.editorDeMapas; palco.pedir(); await new Promise((f) => { const a = palco.aoDesenhar; palco.aoDesenhar = () => { a(); palco.aoDesenhar = a; f(); }; }); const t = document.querySelector(s), c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d'); x.drawImage(t, t.width / 2 - 200, t.height / 2 - 150, 400, 300, 0, 0, 400, 300); const d = x.getImageData(0, 0, 400, 300).data; let n = 0; for (let i = 0; i < d.length - 4; i += 4) if ((i / 4) % 400 < 399 && (d[i] !== d[i + 4] || d[i + 1] !== d[i + 5])) n++; return n; }, sel);
+    const com = await blocos('#maquete'); await p.selectOption('#desenho', 'liso'); await espera(p, 300); const sem = await blocos('#maquete'); assert.ok(com < sem * 0.6, `${com} trocas de cor com pixel, ${sem} sem`); ok(`pixel art: ${com} trocas de cor por linha contra ${sem} no liso`);
+    assert.equal(await p.evaluate(() => document.getElementById('sobre-maquete').width), await p.evaluate(() => document.getElementById('sobre-maquete').clientWidth)); await p.selectOption('#desenho', 'grosso'); await p.reload(); await p.waitForFunction(() => window.editorDeMapas); assert.equal(await p.inputValue('#desenho'), 'grosso'); ok('a escolha do desenho fica lembrada e a camada de medidas tem a resolução da tela'); await p.close();
+  },
+};
+const falhas = await rodarPartes(partes, process.argv.slice(2)); let resto = 0;
+try { assert.deepEqual([...new Set(rede)], []); assert.deepEqual([...new Set(erros)], []); ok('nenhum pedido à rede e nenhum erro no console'); } catch (e) { resto = 1; console.log('FALHA', e.message); }
+await b.close(); if (falhas + resto) process.exitCode = 1; void readFileSync; void RAIZ;

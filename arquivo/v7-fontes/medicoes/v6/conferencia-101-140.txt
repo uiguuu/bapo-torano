@@ -1,0 +1,64 @@
+                                                                v5          v6
+rodadas com briga                                             100%        100%
+envolvidos, média %                                             41          66
+envolvidos, mediana %                                           43          73
+envolvidos que estrearam fora do bar, média %                   25          47
+contatos fora do bar %                                          54          73
+regiões com estreia                                            6.9         9.9
+regiões com 3+ estreias                                        5.1         8.1
+primeira estreia fora do bar, s (mediana de quem saiu)          12          11
+briga dura, s (média)                                           77         110
+contatos por rodada                                            130         384
+contatos por minuto de briga                                  96.7       219.2
+intervalo médio, s                                            0.67        0.31
+intervalo p90, s                                              1.49        0.69
+maior intervalo, s (mediana)                                   4.7         4.1
+tempo da briga em buracos de 3 s+ %                             12           6
+focos, média                                                  2.25        3.26
+focos, máximo                                                  6.0         9.0
+brigões ao mesmo tempo                                         5.9         6.3
+brigões parados esperando %                                      3           4
+s com 2+ em volta de um caído                                  5.2         1.2
+maior pilha em 1,2 m                                           5.2         5.5
+pilha média                                                   2.66        2.59
+duelos                                                        42.9       103.5
+duelos de um golpe só %                                         30          33
+duelos com os dois batendo %                                    43          46
+duelos com mais de um tipo de golpe %                           53          63
+contatos por duelo                                            2.94        3.76
+golpe mais repetido %                                           53          37
+golpes no vazio                                               29.0        22.8
+vazios seguidos da mesma pessoa                                5.0         1.0
+perseguições sem encostar %                                     29          25
+mortes                                                        28.2        27.0
+mortes de tiro                                                 0.3         0.6
+tiros                                                          2.3         3.8
+baleados                                                       1.8         2.9
+desmaios                                                       0.0         9.3
+capotagens, total                                                7           4
+explosões, total                                                 5           6
+atropelamentos, total                                           48          30
+incêndios, total                                                 7           6
+caíram no carro, total                                           4           5
+despencaram, total                                              19          16
+rolaram, total                                                  55          93
+jogados, total                                                 455         396
+rodada, s (média)                                               97         134
+gente presa                                                      0           4
+erros                                                            1           0
+ms por passo                                                  1.55        1.41
+
+v5
+  tempo dos brigões: bate-boca 43%, corre 25%, golpe 19%, prepara 3%, objeto 3%, espera-levantar 3%, agarrao 2%, colado 1%, espera-vez 1%
+  a briga de cada um acaba: alvo apagou 39%, apagou 19%, deixou pra lá 14%, desistiu 10%, fugiu 9%, outro 5%, separaram 3%, trocou de alvo 1%, cansou 0%
+  golpes: soco 52%, empurrão 19%, agarrou 10%, jogou 9%, cadeira 6%, tiro-acertou 1%, rodas-atropelou 1%, garrafa 1%, bloqueou 1%
+  mortes por: golpe 65%, arremessado 12%, cadeira 10%, empurrao 4%, parede 3%, garrafa 2%, tropeco 1%, rodas 1%, atropelado 1%, tiro 1%, escorregao 1%, vidro 1%, escada 1%, explosao 0%, mesa 0%
+  chega em: bar 98%, padaria 40%, oficina 3%, mercadinho 33%, largo 75%, mirante 70%, escada 30%, pátio 35%, feira 55%, praça 50%, calç.cima 75%, calç.baixo 65%, rua 63%
+  ERRO 111: Anísio Bandeira carrega quem não está carregado (ladeira, semente 111, t=75.02)
+
+v6
+  tempo dos brigões: corre 43%, golpe 22%, bate-boca 15%, prepara 8%, objeto 5%, espera-vez 3%, colado 1%, agarrao 1%, espera-levantar 1%
+  a briga de cada um acaba: alvo apagou 18%, outro 18%, fugiu 14%, deixou pra lá 12%, deu-se por satisfeito 10%, trocou de alvo 10%, desistiu 7%, apagou 7%, cansou 3%, separaram 2%
+  golpes: soco 37%, chute 14%, gancho 13%, empurrão 12%, voadora 7%, cadeira 4%, agarrou 3%, contra 3%, jogou 3%, cadeirada 2%, rodas-atropelou 1%, garrafa 1%, tiro-acertou 1%, bloqueou 1%, pisao 0%
+  mortes por: golpe 42%, cadeira 27%, arremessado 9%, garrafa 4%, tropeco 3%, rodas 3%, parede 3%, escorregao 3%, tiro 2%, empurrao 2%, vidro 1%, atropelado 1%, escada 1%, mesa 0%, explosao 0%
+  chega em: bar 98%, padaria 70%, oficina 25%, mercadinho 63%, largo 93%, mirante 95%, escada 53%, pátio 50%, feira 88%, praça 88%, calç.cima 90%, calç.baixo 90%, rua 90%

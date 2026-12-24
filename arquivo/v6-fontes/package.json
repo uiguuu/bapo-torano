@@ -1,0 +1,42 @@
+{
+  "name": "bapo-torano-boteco",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node empacotar.mjs",
+    "test": "node --test --test-concurrency=4 testes/*.test.ts",
+    "rodadas": "node testes/rodadas.ts",
+    "letalidade": "node testes/letalidade.ts",
+    "navegador": "node testes/navegador.mjs && node testes/navegador-bairro.mjs && node testes/navegador-ladeira.mjs && node testes/navegador-v6.mjs",
+    "medir": "node testes/medir.mjs",
+    "comparar": "node testes/comparar.mjs",
+    "modelo": "node testes/modelo.mjs",
+    "estabilidade": "node testes/estabilidade.mjs",
+    "auditar": "node testes/auditar-ladeira.ts",
+    "relatorio": "node testes/relatorio.ts",
+    "capturas": "node testes/capturas.mjs",
+    "escolher": "node testes/escolher.ts",
+    "roteiro": "node testes/roteiro.ts",
+    "provocadas": "node testes/apoio/provocada.ts",
+    "endereco": "node testes/apoio/endereco.ts",
+    "preservado": "node testes/preservado.ts",
+    "pares": "node testes/comparar-briga.ts 40 101 v5= v6=briga:1,espalha:1",
+    "desempenho": "node testes/desempenho-briga.mjs",
+    "economia": "node testes/economia.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

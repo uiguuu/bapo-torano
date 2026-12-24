@@ -1,0 +1,18 @@
+Passo da simulação antes (v9) e depois (v10), alternando, computador livre, Node v24.14.1. Mesma semente, rodada idêntica.
+v9 s3 patio 1000: passo med 4.97 p95 6.47 p99 7.70 pior 23.6 ms | tempo 60s fase confusao | brigando media 110 pico 221 | vivos 669 | criar 120ms
+v10 s3 patio 1000: passo med 2.37 p95 3.42 p99 4.29 pior 17.5 ms | tempo 60s fase confusao | brigando media 110 pico 221 | vivos 669 | criar 120ms
+copia s3 patio 1000: passo med 2.50 p95 3.52 p99 4.38 pior 18.3 ms | tempo 60s fase confusao | brigando media 108 pico 221 | vivos 644 | criar 119ms
+v9 s8 patio 1000: passo med 4.68 p95 6.13 p99 6.92 pior 50.7 ms | tempo 60s fase confusao | brigando media 108 pico 223 | vivos 656 | criar 120ms
+v10 s8 patio 1000: passo med 2.35 p95 3.37 p99 4.27 pior 48.2 ms | tempo 60s fase confusao | brigando media 108 pico 223 | vivos 656 | criar 119ms
+copia s8 patio 1000: passo med 2.50 p95 3.54 p99 4.34 pior 24.9 ms | tempo 60s fase confusao | brigando media 114 pico 239 | vivos 634 | criar 119ms
+v9 s17 patio 1000: passo med 4.58 p95 6.26 p99 7.13 pior 19.5 ms | tempo 60s fase confusao | brigando media 105 pico 230 | vivos 633 | criar 119ms
+v10 s17 patio 1000: passo med 2.23 p95 3.24 p99 4.05 pior 17.1 ms | tempo 60s fase confusao | brigando media 105 pico 230 | vivos 633 | criar 118ms
+copia s17 patio 1000: passo med 2.59 p95 3.61 p99 4.37 pior 21.1 ms | tempo 60s fase confusao | brigando media 114 pico 236 | vivos 631 | criar 122ms
+v10 s3 ladeira 120: passo med 0.25 p95 0.88 p99 2.70 pior 7.9 ms | tempo 150s fase confusao | brigando media 5 pico 14 | vivos 88 | criar 34ms
+v9 s3 ladeira 120: passo med 0.36 p95 0.98 p99 2.83 pior 8.0 ms | tempo 150s fase confusao | brigando media 5 pico 14 | vivos 88 | criar 34ms
+v10 s8 ladeira 122: passo med 0.28 p95 0.96 p99 2.13 pior 9.4 ms | tempo 127s fase fim | brigando media 5 pico 17 | vivos 102 | criar 35ms
+v9 s8 ladeira 122: passo med 0.39 p95 1.13 p99 2.64 pior 10.2 ms | tempo 127s fase fim | brigando media 5 pico 17 | vivos 102 | criar 34ms
+v10 s17 ladeira 120: passo med 0.28 p95 1.03 p99 3.80 pior 8.8 ms | tempo 133s fase fim | brigando media 6 pico 20 | vivos 95 | criar 35ms
+v9 s17 ladeira 120: passo med 0.38 p95 1.11 p99 3.88 pior 9.8 ms | tempo 133s fase fim | brigando media 6 pico 20 | vivos 95 | criar 42ms
+v10 s24 ladeira 120: passo med 0.28 p95 0.93 p99 2.16 pior 8.1 ms | tempo 92s fase fim | brigando media 6 pico 18 | vivos 92 | criar 34ms
+v9 s24 ladeira 120: passo med 0.36 p95 0.98 p99 2.22 pior 8.1 ms | tempo 92s fase fim | brigando media 6 pico 18 | vivos 92 | criar 35ms

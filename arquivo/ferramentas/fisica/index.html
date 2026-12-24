@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório do Bapo</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Cena do laboratório. Arraste o fundo para girar."></canvas>
+<section id="cenas" class="placa" aria-label="Cenas"><h1>Laboratório do Bapo</h1><nav></nav><p id="resumo"></p></section>
+<section id="ajustes" class="placa" aria-label="Ajustes da cena"><div class="alca"><h2>Ajustes</h2><button id="padrao" class="fio">Voltar ao padrão</button></div><form></form>
+  <details id="avancado"><summary>Simulação e aparência</summary><form></form></details></section>
+<section id="diag" class="placa" hidden aria-label="Desempenho"><h2>Desempenho</h2><canvas id="grafico" width="560" height="120" aria-hidden="true"></canvas><p class="leg">Tempo de cada passo. A linha é o teto para 60 por segundo, 16,7 ms.</p><dl></dl></section>
+<p id="aviso" role="status" hidden></p>
+<div id="barra" class="placa">
+  <div class="grupo" id="mao" role="group" aria-label="Ferramenta do mouse"></div>
+  <div class="grupo" id="tempo">
+    <button id="disparar" class="forte"></button>
+    <button id="pausar">Pausar</button><button id="passo" title="Avança um passo (.)">Passo</button>
+    <span class="grupo" id="ritmo" role="group" aria-label="Velocidade"></span>
+    <button id="reiniciar" title="Volta ao começo (R)">Reiniciar</button><button id="repetir" title="Volta ao começo e refaz tudo igual (T)">Repetir</button>
+  </div>
+  <div class="grupo" id="olhar"><button id="girar-e" title="Girar a câmera (Q)" aria-label="Girar a câmera para a esquerda">⟲</button><button id="girar-d" title="Girar a câmera (E)" aria-label="Girar a câmera para a direita">⟳</button><button id="centrar" title="Câmera no lugar (C)">Centrar</button><button id="seguir" aria-pressed="false" title="Câmera acompanha a ação (F)">Seguir</button><button id="ver-diag" aria-pressed="false" title="Desempenho (D)">Desempenho</button></div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bapo Torano · O boteco</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314513f'/%3E%3Crect x='9' y='8' width='11' height='17' rx='2' fill='%23f7b733'/%3E%3Crect x='8' y='6' width='13' height='6' rx='3' fill='%23fff3d0'/%3E%3Cpath d='M20 13h4v8h-4' fill='none' stroke='%23fff3d0' stroke-width='2.4'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Maquete de um boteco com 26 moradores"></canvas>
+
+<section id="abertura" aria-labelledby="titulo">
+  <h1 id="titulo">Bapo Torano</h1>
+  <p>Está tudo tranquilo no boteco. Por enquanto.</p>
+  <button id="iniciar" class="forte">Iniciar rodada</button>
+</section>
+
+<div id="narracao" aria-live="polite"></div>
+
+<aside id="diag" hidden aria-label="Diagnóstico">
+  <dl id="numeros"></dl>
+  <h2>Desempenho</h2>
+  <dl id="custos"></dl>
+  <p class="nota">O monitor limita os quadros exibidos. O custo é o tempo gasto em cada um.</p>
+  <label class="opcao" title="V"><input type="checkbox" id="ver-ajudas"> Ajudas visuais na cena</label>
+  <label class="opcao" title="L"><input type="checkbox" id="ver-narracao"> Narração</label>
+  <h2>Quem entrou e por quê</h2>
+  <ol id="registro"></ol>
+</aside>
+
+<aside id="painel" hidden aria-labelledby="painel-t">
+  <h2>Aparência</h2>
+  <div id="painel-visual"></div>
+  <h2 id="painel-t">Ajustes da rodada</h2>
+  <p id="painel-estado"></p>
+  <div id="painel-ajustes"></div>
+  <h2>Teste de carga</h2>
+  <label class="linha">Moradores
+    <select id="carga">
+      <option value="">26, no boteco</option><option value="50">50, no pátio</option><option value="100">100, no pátio</option>
+      <option value="250">250, no pátio</option><option value="500">500, no pátio</option><option value="1000">1.000, no pátio</option>
+    </select>
+  </label>
+  <button id="medir">Medir desempenho</button>
+</aside>
+
+<aside id="ficha" hidden aria-label="Morador selecionado"></aside>
+<section id="resumo" hidden aria-labelledby="resumo-t"></section>
+<section id="medidas" hidden aria-labelledby="medidas-t"></section>
+<div id="aviso-pausa" hidden>Pausado</div>
+
+<nav id="barra" hidden aria-label="Controles">
+  <button id="pausar" class="forte" title="Espaço">Pausar</button>
+  <button id="nova" title="N">Outra rodada</button>
+  <button id="repetir" title="R">Repetir esta</button>
+  <label class="semente" title="Digite um número e aperte Enter para assistir a uma rodada específica">Rodada <input id="semente" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  <div class="grupo" role="group" aria-label="Velocidade">
+    <button data-vel="0.5">½×</button><button data-vel="1">1×</button><button data-vel="2">2×</button>
+  </div>
+  <button id="enquadrar" title="F">Ver tudo</button>
+  <button id="placar" title="P" hidden>Resultado</button>
+  <button id="som" title="M" aria-pressed="true">Som</button>
+  <button id="diagnostico" title="D" aria-pressed="false">Diagnóstico</button>
+  <button id="ajustes" title="A" aria-pressed="false">Ajustes</button>
+</nav>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

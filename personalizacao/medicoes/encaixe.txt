@@ -1,0 +1,129 @@
+furos [
+  [ 'chapeu.festa', 0.209 ],
+  [ 'chapeu.viseira', 0.041 ],
+  [ 'chapeu.faixa', 0.064 ],
+  [ 'chapeu.flor', 0.081 ],
+  [ 'cabelo.liso', 0.017 ],
+  [ 'cabelo.coroinha', 0.012 ]
+]
+cabelo fora {
+  'cabelo.curto + chapeu.bone-virado': 0.01,
+  'cabelo.curto + chapeu.festa': 0.055,
+  'cabelo.curto + chapeu.flor': 0.016,
+  'cabelo.topete + chapeu.bone-virado': 0.006,
+  'cabelo.topete + chapeu.festa': 0.055,
+  'cabelo.topete + chapeu.flor': 0.01,
+  'cabelo.black + chapeu.bone-virado': 0.008,
+  'cabelo.black + chapeu.lenco': 0.007,
+  'cabelo.black + chapeu.festa': 0.053,
+  'cabelo.black + chapeu.viseira': 0.008,
+  'cabelo.black + chapeu.flor': 0.05,
+  'cabelo.moicano + chapeu.bone-virado': 0.009,
+  'cabelo.moicano + chapeu.festa': 0.055,
+  'cabelo.moicano + chapeu.flor': 0.01,
+  'cabelo.cuia + chapeu.bone': 0.005,
+  'cabelo.cuia + chapeu.bone-virado': 0.011,
+  'cabelo.cuia + chapeu.couro': 0.005,
+  'cabelo.cuia + chapeu.lenco': 0.01,
+  'cabelo.cuia + chapeu.festa': 0.053,
+  'cabelo.cuia + chapeu.flor': 0.01,
+  'cabelo.liso + chapeu.bone-virado': 0.01,
+  'cabelo.liso + chapeu.festa': 0.055,
+  'cabelo.liso + chapeu.flor': 0.016,
+  'cabelo.chiquinhas + chapeu.bone-virado': 0.01,
+  'cabelo.chiquinhas + chapeu.festa': 0.055,
+  'cabelo.chiquinhas + chapeu.flor': 0.015,
+  'cabelo.coque + chapeu.bone-virado': 0.01,
+  'cabelo.coque + chapeu.festa': 0.055,
+  'cabelo.coque + chapeu.flor': 0.015,
+  'cabelo.cachos + chapeu.bone-virado': 0.009,
+  'cabelo.cachos + chapeu.lenco': 0.005,
+  'cabelo.cachos + chapeu.festa': 0.054,
+  'cabelo.cachos + chapeu.flor': 0.016,
+  'cabelo.dreads + chapeu.bone-virado': 0.01,
+  'cabelo.dreads + chapeu.lenco': 0.009,
+  'cabelo.dreads + chapeu.festa': 0.055,
+  'cabelo.dreads + chapeu.flor': 0.015,
+  'cabelo.rabo + chapeu.bone-virado': 0.01,
+  'cabelo.rabo + chapeu.festa': 0.055,
+  'cabelo.rabo + chapeu.viseira': 0.011,
+  'cabelo.rabo + chapeu.flor': 0.062,
+  'cabelo.coroinha + chapeu.bone-virado': 0.011,
+  'cabelo.coroinha + chapeu.couro': 0.005,
+  'cabelo.coroinha + chapeu.lenco': 0.04,
+  'cabelo.espetado + chapeu.bone-virado': 0.01,
+  'cabelo.espetado + chapeu.festa': 0.055,
+  'cabelo.espetado + chapeu.flor': 0.013
+}
+olhos {
+  'chapeu.quepe': 0.9,
+  'oculos.redondo': 0.96,
+  'oculos.quadrado': 0.85,
+  'oculos.gatinho': 0.85,
+  'oculos.escuro': 0,
+  'oculos.piloto': 0,
+  'oculos.coracao': 0.12,
+  'oculos.estrela': 0.08,
+  'oculos.natacao': 0,
+  'oculos.tapa-olho': 0.5
+}
+chapeu.pescador × bracos           erguendo 10%
+cabelo.curto × bracos              vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.topete × bracos             vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.black × bracos              vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.moicano × bracos            vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.cuia × bracos               vibrando 90%, erguendo 10%, fugindo 40%, rolando 20%
+cabelo.liso × bracos               parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+cabelo.chiquinhas × bracos         vibrando 100%, erguendo 10%, fugindo 100%, rolando 50%
+cabelo.coque × bracos              vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.cachos × bracos             vibrando 100%, erguendo 10%, fugindo 100%, rolando 60%
+cabelo.dreads × bracos             vibrando 100%, chutando 30%, erguendo 20%, fugindo 100%, apanhando 50%, caindo 60%, rolando 80%, desmaiado 100%
+cabelo.rabo × bracos               vibrando 100%, erguendo 10%, fugindo 100%, rolando 20%
+cabelo.coroinha × bracos           vibrando 100%, erguendo 10%, fugindo 100%, rolando 30%
+cabelo.espetado × bracos           vibrando 100%, erguendo 10%, fugindo 100%, rolando 30%
+oculos.redondo × bracos            rolando 10%
+oculos.quadrado × bracos           rolando 10%
+oculos.gatinho × bracos            erguendo 10%, rolando 10%
+oculos.escuro × bracos             rolando 10%
+oculos.piloto × bracos             rolando 10%
+oculos.coracao × bracos            erguendo 10%, rolando 10%
+oculos.estrela × bracos            erguendo 10%, rolando 10%
+oculos.natacao × bracos            vibrando 80%, erguendo 10%, fugindo 30%, rolando 10%
+oculos.tapa-olho × bracos          vibrando 100%, erguendo 10%, fugindo 40%, rolando 20%
+oculos.monoculo × bracos           erguendo 10%, rolando 20%
+bigode.bigodao × bracos            erguendo 10%
+bigode.ferradura × bracos          sentado 10%, socando 10%, chutando 20%, erguendo 20%
+bigode.cavanhaque × bracos         sentado 10%
+bigode.barba × bracos              sentado 50%, socando 60%, chutando 50%, erguendo 40%, rolando 90%
+bigode.barbona × bracos            sentado 50%, socando 60%, chutando 50%, erguendo 40%, rolando 90%
+bigode.costeletas × bracos         socando 10%, chutando 10%, erguendo 30%, rolando 80%
+extra.gravata × bracos             parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.borboleta × bracos           parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.cachecol × bracos            parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.medalha × bracos             correndo 100%, conversando 30%, sentado 50%, vibrando 100%, socando 70%, chutando 80%, erguendo 80%, fugindo 100%, apanhando 60%, caindo 60%, rolando 100%, desmaiado 100%
+extra.apito × bracos               correndo 100%, sentado 50%, vibrando 100%, socando 70%, chutando 60%, erguendo 80%, fugindo 100%, apanhando 20%, caindo 60%, rolando 70%
+extra.estetoscopio × bracos        correndo 100%, conversando 30%, sentado 50%, vibrando 100%, socando 70%, chutando 80%, erguendo 80%, fugindo 100%, apanhando 50%, caindo 60%, rolando 100%, desmaiado 100%
+extra.mochila × bracos             sentado 50%, socando 40%
+extra.bolsa × bracos               parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.violao × bracos              parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 90%, fugindo 100%, apanhando 100%, caindo 100%, rolando 90%, desmaiado 100%
+extra.boia × bracos                parado 100%, andando 100%, correndo 40%, conversando 100%, sentado 100%, socando 60%, erguendo 30%, apanhando 30%, caindo 30%
+extra.gravata × cabeca             parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.borboleta × cabeca           parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.cachecol × cabeca            conversando 50%, rolando 100%, desmaiado 50%
+extra.medalha × cabeca             parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.apito × cabeca               parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.estetoscopio × cabeca        parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 100%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.mochila × cabeca             parado 100%, andando 100%, correndo 100%, conversando 100%, sentado 90%, vibrando 100%, socando 100%, chutando 100%, erguendo 100%, fugindo 100%, apanhando 100%, caindo 100%, rolando 100%, desmaiado 100%
+extra.bolsa × cabeca               rolando 10%
+extra.cachecol × pernas            sentado 100%
+extra.estetoscopio × pernas        sentado 100%
+extra.mochila × pernas             sentado 100%, socando 20%, chutando 40%, erguendo 30%, rolando 10%
+extra.bolsa × pernas               sentado 100%
+extra.violao × pernas              sentado 100%, erguendo 10%
+extra.boia × pernas                sentado 100%, socando 10%, chutando 20%, erguendo 10%, rolando 50%
+extra.asas × pernas                erguendo 10%
+roupa.jaleco × pernas              correndo 40%, sentado 100%, socando 50%, chutando 60%, erguendo 40%, fugindo 50%, rolando 50%
+roupa.dolma × pernas               correndo 50%, sentado 100%, socando 60%, chutando 70%, erguendo 60%, fugindo 50%, rolando 40%
+roupa.avental × pernas             andando 50%, correndo 80%, sentado 100%, socando 80%, chutando 80%, erguendo 100%, fugindo 80%, apanhando 60%, caindo 50%, rolando 70%, desmaiado 60%
+roupa.vestido × pernas             sentado 100%, socando 10%, chutando 20%, erguendo 10%, apanhando 10%, rolando 50%
+calca.saia × pernas                correndo 30%, sentado 100%, socando 30%, chutando 30%, erguendo 20%, fugindo 40%, apanhando 30%, rolando 70%

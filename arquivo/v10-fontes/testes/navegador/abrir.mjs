@@ -1,0 +1,29 @@
+import { chromium } from 'playwright-core';
+
+/** Como os testes abrem o Edge: perfil temporário, com placa de vídeo. As configurações do navegador do usuário não mudam. */
+export const NAVEGADOR = { channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] };
+
+/** Abre o Ladeira-v10.html final (ou o que estiver em HTML=, contado da raiz: arquivo/versoes-antigas/Ladeira-v7.html) como arquivo local e anota erros do console e acessos à rede. */
+export async function abrirBoteco() {
+  const b = await chromium.launch(NAVEGADOR), erros = [], rede = [], url = new URL(`../../../${process.env.HTML ?? 'Ladeira-v10.html'}`, import.meta.url).href;
+  async function pagina(largura, altura, endereco = '') {
+    const p = await b.newPage({ viewport: { width: largura, height: altura } });
+    p.on('console', (m) => ['error', 'warning'].includes(m.type()) && erros.push(m.text()));
+    p.on('pageerror', (e) => erros.push(e.message));
+    p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) rede.push(r.url()); });
+    await p.goto(url + endereco); await p.waitForFunction(() => window.boteco);
+    return p;
+  }
+  return { b, pagina, erros, rede };
+}
+
+/** Espera a rodada chegar ao instante pedido. */
+export const chegou = (p) => p.waitForFunction(() => window.boteco && !window.boteco.partida.procurando, null, { timeout: 90000 });
+/** Troca o desenho por código: original, fino, medio ou grosso. Os HTML até a versão 8 têm um campo para isso, e a tela deles precisa saber. */
+export const vestir = (p, estilo) => p.evaluate((e) => { const s = document.getElementById('estilo'); if (s) { s.value = e; s.dispatchEvent(new Event('change')); } else window.boteco.palco.grossura = e === 'original' ? null : e; }, estilo);
+/** Liga ou desliga a câmera automática. Ligada, ela desfaz qualquer enquadramento posto por código. */
+export const cameraSozinha = (p, sim) => p.evaluate((sim) => { const c = document.getElementById('camera-auto'); if ((c.getAttribute('aria-pressed') === 'true') !== sim) c.click(); }, sim);
+/** Clica num botão da barra como quem assiste: mexe o mouse primeiro, porque parada ela some. Com o computador cheio ela pode sumir antes do clique; aí mexe de novo. */
+export const naBarra = async (p, qual) => { for (let i = 0; ; i++) { await p.mouse.move(300, 300); await p.mouse.move(320, 310); await p.waitForTimeout(80); try { return await p.click(qual, { timeout: 3000 }); } catch (e) { if (i === 5) throw e; } } };
+/** Tira a barra e os avisos da frente, para fotografar só a cena. */
+export const soCena = (p) => p.addStyleTag({ content: 'nav, aside, #aviso-pausa, #recado, #rever { display: none !important }' });

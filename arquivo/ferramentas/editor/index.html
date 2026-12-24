@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bapo Torano · Editor de mapas</title>
+<meta name="description" content="Monte um pedaço de bairro em planta e veja a maquete em 3D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314513f'/%3E%3Cpath d='M5 16L16 7l11 9' fill='none' stroke='%23d8432f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M8 16v10h16V16' fill='%23fff3d0'/%3E%3Crect x='13' y='18' width='6' height='8' fill='%23ffd45e'/%3E%3C/svg%3E">
+</head>
+<body>
+<header id="topo">
+  <h1>Bapo Torano <span>Editor de mapas</span></h1>
+  <label class="so-leitor" for="nome-do-mapa">Nome do mapa</label>
+  <input id="nome-do-mapa" type="text" maxlength="60" autocomplete="off" placeholder="Mapa sem nome">
+  <div id="historico" role="group" aria-label="Histórico"></div>
+  <div id="arquivo" role="group" aria-label="Arquivo"></div>
+</header>
+<aside id="paleta" aria-label="Ferramentas e peças"></aside>
+<main id="mesa" data-vista="ambas">
+  <section id="lado-planta" aria-label="Planta">
+    <div class="barra" id="barra-planta"></div>
+    <div class="moldura"><canvas id="planta" tabindex="0" role="application" aria-label="Planta do mapa" aria-describedby="planta-dica"></canvas></div>
+    <p id="planta-dica" class="so-leitor">Setas movem a mira ou a peça escolhida. Enter usa a ferramenta. Esc larga. A aba Lista mostra todas as peças em texto.</p>
+  </section>
+  <div id="divisa" role="separator" aria-orientation="vertical" aria-label="Largura da planta" tabindex="0" aria-valuemin="20" aria-valuemax="80" aria-valuenow="55"></div>
+  <section id="lado-maquete" aria-label="Prévia em 3D">
+    <div class="barra" id="barra-maquete"></div>
+    <div class="moldura"><canvas id="maquete" aria-label="Maquete em 3D do mapa"></canvas><p id="sem-3d" hidden></p></div>
+  </section>
+</main>
+<aside id="ficha" aria-label="Detalhes">
+  <div role="tablist" aria-label="Detalhes" id="abas"></div>
+  <div role="tabpanel" id="painel-peca" aria-labelledby="aba-peca"></div>
+  <div role="tabpanel" id="painel-avisos" aria-labelledby="aba-avisos" hidden></div>
+  <div role="tabpanel" id="painel-trajetos" aria-labelledby="aba-trajetos" hidden></div>
+  <div role="tabpanel" id="painel-lista" aria-labelledby="aba-lista" hidden></div>
+</aside>
+<footer id="rodape"><span id="dica"></span><span id="onde"></span><span id="salvo" role="status"></span></footer>
+<div id="recados" role="status" aria-live="polite"></div>
+<div id="fala" class="so-leitor" aria-live="polite"></div>
+<div id="soltar" hidden>Solte aqui o mapa ou a biblioteca de módulos</div>
+<script type="module" src="/src/app/principal.ts"></script>
+</body>
+</html>

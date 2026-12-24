@@ -1,0 +1,15 @@
+import { type Ajustes, AJUSTES_PADRAO } from './parametros.ts';
+
+/** Conjuntos prontos de ajustes, para comparar a mesma semente. São só ponto de partida: qualquer controle pode mudar depois. */
+export interface Perfil { id: 'v3' | 'rapido' | 'carregado' | 'medio' | 'intenso'; nome: string; efeito: string; ajustes: Readonly<Partial<Ajustes>> }
+
+export const PERFIS: readonly Perfil[] = [
+  { id: 'rapido', nome: 'Golpe rápido', efeito: 'O golpe sai quase na hora. O resto é igual à versão 3', ajustes: { preparo: 0.25, perigos: 1, transito: 1 } },
+  { id: 'medio', nome: 'Caos médio', efeito: 'Golpe rápido, e a briga puxa mais gente', ajustes: { preparo: 0.25, contagio: 1.6, teimosia: 1.6, fragilidade: 1.3, letalidade: 1.2, perigos: 1, transito: 1 } },
+  { id: 'intenso', nome: 'Caos intenso', efeito: 'Golpe rápido, a briga toma o quarteirão e elimina perto da metade', ajustes: { preparo: 0.25, contagio: 2.6, teimosia: 3, fragilidade: 2, letalidade: 2, perigos: 1, transito: 1 } },
+  { id: 'carregado', nome: 'Golpe carregado', efeito: 'Igual ao golpe rápido, mas com a espera da versão 3 antes de acertar', ajustes: { perigos: 1, transito: 1 } },
+  { id: 'v3', nome: 'Regras da versão 3', efeito: 'Tudo em 1×, sem botijões nem trânsito', ajustes: {} },
+];
+export const doPerfil = (id: Perfil['id']): Ajustes => ({ ...AJUSTES_PADRAO, ...PERFIS.find((p) => p.id === id)!.ajustes });
+/** Qual perfil corresponde a estes ajustes, ou null se alguém mexeu num controle. O tiroteio é uma opção à parte. */
+export const perfilDe = (a: Ajustes): Perfil | null => PERFIS.find((p) => { const b = doPerfil(p.id); return (Object.keys(b) as (keyof Ajustes)[]).every((k) => k === 'tiroteio' || a[k] === b[k]); }) ?? null;

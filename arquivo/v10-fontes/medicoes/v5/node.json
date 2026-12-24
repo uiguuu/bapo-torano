@@ -1,0 +1,604 @@
+{
+  "maquina": {
+    "processador": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "memoriaGB": 28,
+    "sistema": "Windows 11 Pro (10.0.26300)",
+    "node": "v24.14.1"
+  },
+  "linhas": [
+    {
+      "nome": "26 no boteco",
+      "cenario": "boteco",
+      "simulados": 26,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.10453999999999723,
+          "p95": 0.14881500000000186,
+          "min": 0.050004999999998745,
+          "max": 0.2901849999999996,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.566666666666667,
+        "assinatura": "3000:e581f67f"
+      },
+      "memoriaMB": 1.2375764846801758
+    },
+    {
+      "nome": "120 na ladeira, inteiro no quadro",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.39572500000000443,
+          "p95": 0.7350350000000162,
+          "min": 0.26830499999998664,
+          "max": 0.777234999999996,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0.5166666666666667,
+        "assinatura": "3000:b4b6a116"
+      },
+      "memoriaMB": 2.0612192153930664
+    },
+    {
+      "nome": "120 na ladeira, de perto",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.33371000000001916,
+          "p95": 0.5347700000000032,
+          "min": 0.2855000000000018,
+          "max": 0.5713349999999991,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0.5166666666666667,
+        "assinatura": "3000:b4b6a116"
+      },
+      "memoriaMB": 0.3079681396484375
+    },
+    {
+      "nome": "120 no quarteirão, inteiro no quadro",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.8129699999999958,
+          "p95": 1.2056799999999839,
+          "min": 0.4841999999999643,
+          "max": 1.4645250000000032,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 3.1,
+        "assinatura": "3000:bb1c7a40"
+      },
+      "memoriaMB": 0.07545280456542969
+    },
+    {
+      "nome": "120 no quarteirão, de perto",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.6828749999999673,
+          "p95": 0.9779599999999846,
+          "min": 0.4055050000000392,
+          "max": 1.2301600000000235,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 3.1,
+        "assinatura": "3000:bb1c7a40"
+      },
+      "memoriaMB": 0.2473297119140625
+    },
+    {
+      "nome": "26 no pátio",
+      "cenario": "patio",
+      "simulados": 26,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.054795000000012806,
+          "p95": 0.10007000000000517,
+          "min": 0.037840000000005605,
+          "max": 0.10602499999999963,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.566666666666667,
+        "assinatura": "3000:e581f67f"
+      },
+      "memoriaMB": -0.7395162582397461
+    },
+    {
+      "nome": "50 no pátio",
+      "cenario": "patio",
+      "simulados": 50,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.13698000000003957,
+          "p95": 0.2644449999999779,
+          "min": 0.0893500000000131,
+          "max": 0.29645999999997913,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 5.283333333333333,
+        "assinatura": "3000:2d617b62"
+      },
+      "memoriaMB": 0.26361083984375
+    },
+    {
+      "nome": "100 no pátio",
+      "cenario": "patio",
+      "simulados": 100,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.2873549999999341,
+          "p95": 0.5177599999999984,
+          "min": 0.21378500000000714,
+          "max": 0.5458099999999831,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 10.6,
+        "assinatura": "3000:9993fa01"
+      },
+      "memoriaMB": 0.5498809814453125
+    },
+    {
+      "nome": "250 no pátio",
+      "cenario": "patio",
+      "simulados": 250,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.720759999999973,
+          "p95": 0.9179149999999936,
+          "min": 0.5766450000000077,
+          "max": 1.006984999999986,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 21.716666666666665,
+        "assinatura": "3000:a9517ac9"
+      },
+      "memoriaMB": 1.4091567993164062
+    },
+    {
+      "nome": "500 no pátio",
+      "cenario": "patio",
+      "simulados": 500,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 1.7027749999999287,
+          "p95": 1.9941799999999603,
+          "min": 1.4704249999999774,
+          "max": 2.0708200000000034,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 34.583333333333336,
+        "assinatura": "3000:1c01143f"
+      },
+      "memoriaMB": 2.3776206970214844
+    },
+    {
+      "nome": "1000 no pátio",
+      "cenario": "patio",
+      "simulados": 1000,
+      "semente": 8,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 4.3587649999999485,
+          "p95": 4.958545000000049,
+          "min": 3.8205800000001546,
+          "max": 5.259239999999954,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 82.61666666666666,
+        "assinatura": "3000:d81867b5"
+      },
+      "memoriaMB": 4.2269744873046875
+    },
+    {
+      "nome": "26 no boteco",
+      "cenario": "boteco",
+      "simulados": 26,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.06680000000000064,
+          "p95": 0.12563000000000102,
+          "min": 0.03679500000000076,
+          "max": 0.12801499999999918,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0.31666666666666665,
+        "assinatura": "3000:e6a84a21"
+      },
+      "memoriaMB": 1.1630525588989258
+    },
+    {
+      "nome": "120 na ladeira, inteiro no quadro",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.36001499999999853,
+          "p95": 0.7250099999999975,
+          "min": 0.263575000000003,
+          "max": 0.902634999999998,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0,
+        "assinatura": "3000:ecad99cb"
+      },
+      "memoriaMB": 2.03518009185791
+    },
+    {
+      "nome": "120 na ladeira, de perto",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.33116999999999736,
+          "p95": 0.5445000000000164,
+          "min": 0.26564999999998234,
+          "max": 0.7708650000000035,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0,
+        "assinatura": "3000:ecad99cb"
+      },
+      "memoriaMB": 0.30352783203125
+    },
+    {
+      "nome": "120 no quarteirão, inteiro no quadro",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.7686599999999999,
+          "p95": 1.1846100000000206,
+          "min": 0.4821650000000318,
+          "max": 1.2172500000000128,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 3.216666666666667,
+        "assinatura": "3000:d2710ad"
+      },
+      "memoriaMB": 0.18288230895996094
+    },
+    {
+      "nome": "120 no quarteirão, de perto",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.6542100000000118,
+          "p95": 1.0836249999999836,
+          "min": 0.37759499999997387,
+          "max": 1.2258449999999812,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 3.216666666666667,
+        "assinatura": "3000:d2710ad"
+      },
+      "memoriaMB": 0.26651763916015625
+    },
+    {
+      "nome": "26 no pátio",
+      "cenario": "patio",
+      "simulados": 26,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.051679999999987555,
+          "p95": 0.07831499999997504,
+          "min": 0.036089999999967405,
+          "max": 0.11111000000000786,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 0.31666666666666665,
+        "assinatura": "3000:e6a84a21"
+      },
+      "memoriaMB": -0.7058935165405273
+    },
+    {
+      "nome": "50 no pátio",
+      "cenario": "patio",
+      "simulados": 50,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.10842000000002372,
+          "p95": 0.23935999999998786,
+          "min": 0.07568500000002132,
+          "max": 0.3196400000000267,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.316666666666667,
+        "assinatura": "3000:3a6220c3"
+      },
+      "memoriaMB": 0.11032867431640625
+    },
+    {
+      "nome": "100 no pátio",
+      "cenario": "patio",
+      "simulados": 100,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.2508049999999912,
+          "p95": 0.3549850000000333,
+          "min": 0.18662500000000365,
+          "max": 0.6294450000000325,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 7.45,
+        "assinatura": "3000:6b4cd047"
+      },
+      "memoriaMB": 0.27956390380859375
+    },
+    {
+      "nome": "250 no pátio",
+      "cenario": "patio",
+      "simulados": 250,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.7438850000000456,
+          "p95": 1.0949750000000678,
+          "min": 0.5669449999999415,
+          "max": 1.1372699999999896,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 12.8,
+        "assinatura": "3000:25712ec2"
+      },
+      "memoriaMB": 1.7379608154296875
+    },
+    {
+      "nome": "500 no pátio",
+      "cenario": "patio",
+      "simulados": 500,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 1.7789450000000215,
+          "p95": 2.0230099999999767,
+          "min": 1.5860000000000583,
+          "max": 2.0742200000000595,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 43.71666666666667,
+        "assinatura": "3000:c9d528d8"
+      },
+      "memoriaMB": 2.2692718505859375
+    },
+    {
+      "nome": "1000 no pátio",
+      "cenario": "patio",
+      "simulados": 1000,
+      "semente": 3,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 4.151584999999978,
+          "p95": 4.586430000000109,
+          "min": 3.4270500000000537,
+          "max": 4.883040000000074,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 79.73333333333333,
+        "assinatura": "3000:f72eb1ed"
+      },
+      "memoriaMB": 4.430942535400391
+    },
+    {
+      "nome": "26 no boteco",
+      "cenario": "boteco",
+      "simulados": 26,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.08762500000000273,
+          "p95": 0.19017499999999926,
+          "min": 0.04849500000000262,
+          "max": 0.2462600000000009,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.1666666666666665,
+        "assinatura": "3000:e879c49c"
+      },
+      "memoriaMB": 1.1932878494262695
+    },
+    {
+      "nome": "120 na ladeira, inteiro no quadro",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.4051249999999982,
+          "p95": 0.7352449999999976,
+          "min": 0.2923200000000065,
+          "max": 0.9978349999999978,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 1.5833333333333333,
+        "assinatura": "3000:29428df5"
+      },
+      "memoriaMB": 2.1231470108032227
+    },
+    {
+      "nome": "120 na ladeira, de perto",
+      "cenario": "ladeira",
+      "simulados": 120,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.37936500000000706,
+          "p95": 0.6883900000000039,
+          "min": 0.2755550000000085,
+          "max": 0.7094099999999799,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 1.5833333333333333,
+        "assinatura": "3000:29428df5"
+      },
+      "memoriaMB": 0.4788055419921875
+    },
+    {
+      "nome": "120 no quarteirão, inteiro no quadro",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.6460199999999986,
+          "p95": 1.0447349999999915,
+          "min": 0.37277500000000147,
+          "max": 1.4067949999999656,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.0833333333333335,
+        "assinatura": "3000:8e35d873"
+      },
+      "memoriaMB": 0.25441551208496094
+    },
+    {
+      "nome": "120 no quarteirão, de perto",
+      "cenario": "quarteirao",
+      "simulados": 120,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.5994750000000295,
+          "p95": 1.0572099999999864,
+          "min": 0.3796049999999923,
+          "max": 1.3508350000000064,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.0833333333333335,
+        "assinatura": "3000:8e35d873"
+      },
+      "memoriaMB": 0.20598602294921875
+    },
+    {
+      "nome": "26 no pátio",
+      "cenario": "patio",
+      "simulados": 26,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.04691499999998996,
+          "p95": 0.09669499999999971,
+          "min": 0.03825500000002648,
+          "max": 0.10865000000003419,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 2.1666666666666665,
+        "assinatura": "3000:e879c49c"
+      },
+      "memoriaMB": -0.8860769271850586
+    },
+    {
+      "nome": "50 no pátio",
+      "cenario": "patio",
+      "simulados": 50,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.15660499999999047,
+          "p95": 0.30802499999999783,
+          "min": 0.10270999999997912,
+          "max": 0.45706500000001143,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 4.95,
+        "assinatura": "3000:b522c178"
+      },
+      "memoriaMB": 0.14311981201171875
+    },
+    {
+      "nome": "100 no pátio",
+      "cenario": "patio",
+      "simulados": 100,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.29820999999992637,
+          "p95": 0.5126749999999447,
+          "min": 0.21746499999999286,
+          "max": 0.5562300000000505,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 12.216666666666667,
+        "assinatura": "3000:fd5de1cc"
+      },
+      "memoriaMB": 0.601318359375
+    },
+    {
+      "nome": "250 no pátio",
+      "cenario": "patio",
+      "simulados": 250,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 0.7229200000000674,
+          "p95": 0.925144999999975,
+          "min": 0.6408000000000357,
+          "max": 1.058324999999968,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 22.3,
+        "assinatura": "3000:bdc1c2a0"
+      },
+      "memoriaMB": 1.454345703125
+    },
+    {
+      "nome": "500 no pátio",
+      "cenario": "patio",
+      "simulados": 500,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 1.6061850000000049,
+          "p95": 1.799264999999923,
+          "min": 1.365769999999975,
+          "max": 1.9101550000000316,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 35.15,
+        "assinatura": "3000:1dbd70de"
+      },
+      "memoriaMB": 1.9330215454101562
+    },
+    {
+      "nome": "1000 no pátio",
+      "cenario": "patio",
+      "simulados": 1000,
+      "semente": 21,
+      "medida": {
+        "msPorPasso": {
+          "mediana": 4.14088499999998,
+          "p95": 4.629320000000007,
+          "min": 3.4625300000001515,
+          "max": 4.751115000000027,
+          "amostras": 60
+        },
+        "brigandoEmMedia": 77.23333333333333,
+        "assinatura": "3000:80cb4b4"
+      },
+      "memoriaMB": 4.22735595703125
+    }
+  ]
+}

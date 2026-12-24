@@ -1,0 +1,9 @@
+Quadros no auge da briga, 1920x1080, monitor de 75 Hz, v9 e v10 alternadas, sozinhas no computador.
+arquivo/versoes-antigas/Ladeira-v9.html briga v6 com motoristas medio {"quadros":729,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.5,"acimaDe25ms":0,"de":66,"ate":76}
+arquivo/versoes-antigas/Ladeira-v9.html briga v6 com motoristas original {"quadros":724,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.5,"acimaDe25ms":0,"de":76,"ate":86}
+Ladeira-v10.html briga v6 com motoristas medio {"quadros":730,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.8,"acimaDe25ms":0,"de":66,"ate":76}
+Ladeira-v10.html briga v6 com motoristas original {"quadros":724,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.7,"acimaDe25ms":0,"de":76,"ate":86}
+arquivo/versoes-antigas/Ladeira-v9.html briga v6 com motoristas medio {"quadros":730,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.7,"acimaDe25ms":0,"de":66,"ate":76}
+arquivo/versoes-antigas/Ladeira-v9.html briga v6 com motoristas original {"quadros":724,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.5,"acimaDe25ms":0,"de":76,"ate":86}
+Ladeira-v10.html briga v6 com motoristas medio {"quadros":730,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.7,"acimaDe25ms":0,"de":66,"ate":76}
+Ladeira-v10.html briga v6 com motoristas original {"quadros":724,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.6,"acimaDe25ms":0,"de":76,"ate":86}

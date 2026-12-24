@@ -1,0 +1,63 @@
+{
+ "janela": {
+  "perfil": "intenso",
+  "sementes": 120,
+  "rodadasComPeloMenosUm": {
+   "jogados": 109,
+   "noCarro": 33,
+   "quedasAltas": 39,
+   "rolaram": 20,
+   "capotagens": 13,
+   "explosoes": 9,
+   "rodadas": 8,
+   "chamas": 11,
+   "molhados": 0
+  },
+  "cadeiaCompleta": 9
+ },
+ "escada": {
+  "perfil": "intenso",
+  "sementes": 24,
+  "rodadasComPeloMenosUm": {
+   "jogados": 23,
+   "noCarro": 0,
+   "quedasAltas": 20,
+   "rolaram": 19,
+   "capotagens": 0,
+   "explosoes": 0,
+   "rodadas": 1,
+   "chamas": 0,
+   "molhados": 0
+  }
+ },
+ "cadeira": {
+  "perfil": "rapido",
+  "sementes": 24,
+  "rodadasComPeloMenosUm": {
+   "jogados": 4,
+   "noCarro": 0,
+   "quedasAltas": 0,
+   "rolaram": 0,
+   "capotagens": 0,
+   "explosoes": 0,
+   "rodadas": 24,
+   "chamas": 0,
+   "molhados": 0
+  }
+ },
+ "incendio": {
+  "perfil": "medio",
+  "sementes": 16,
+  "rodadasComPeloMenosUm": {
+   "jogados": 16,
+   "noCarro": 3,
+   "quedasAltas": 11,
+   "rolaram": 6,
+   "capotagens": 1,
+   "explosoes": 16,
+   "rodadas": 11,
+   "chamas": 13,
+   "molhados": 6
+  }
+ }
+}
