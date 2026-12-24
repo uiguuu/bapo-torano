@@ -62,7 +62,11 @@ function recuar(m: Mundo, r: Rodado, p: Pessoa): void {
 function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
   const s = m.planta.relevo!.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz), g = FISICA.gravidade * m.ajustes.gravidade * RODAS.puxa;
   if (p && consciente(p) && emMarcha(p) && r.autor < 0) r.travada = false;
-  if (r.travada && v < 0.6) { r.vx = r.vz = 0; return; }
+  if (r.travada && v < 0.6) {
+    r.vx = r.vz = 0;
+    if (m.planta.assenta && m.t - r.tSolta > 0.6) r.autor = -1; // o empurrão já passou: sem isto o freio não soltava mais
+    return;
+  }
   r.vx -= s.x * g * DT; r.vz -= s.z * g * DT;
   let segura: number = RODAS.atrito;
   if (p && consciente(p)) {
