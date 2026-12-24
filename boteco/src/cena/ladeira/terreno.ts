@@ -12,7 +12,7 @@ const TERRA = '#9a6a45', FAIXA = '#7a5138', ASFALTO = '#4b4a53', GUIA = '#d8d1c3
 type Altura = (x: number, z: number) => number;
 
 /** Bloco com o topo encostado no terreno. Os quatro cantos bastam: cada piso é plano ou inclinado para um lado só. */
-function bloco(a: Limite, altura: Altura, baixo = FUNDO, folga = 0): T.BufferGeometry {
+export function bloco(a: Limite, altura: Altura, baixo = FUNDO, folga = 0): T.BufferGeometry {
   const g = new T.BoxGeometry(a.x1 - a.x0, 1, a.z1 - a.z0), p = g.getAttribute('position'), cx = (a.x0 + a.x1) / 2, cz = (a.z0 + a.z1) / 2, e = 0.004;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, p.getY(i) > 0 ? altura(Math.min(a.x1 - e, Math.max(a.x0 + e, x)), Math.min(a.z1 - e, Math.max(a.z0 + e, z))) + folga : baixo, z); }
   g.computeVertexNormals(); return g;
@@ -23,7 +23,7 @@ function lances(a: Limite): Limite[] {
   return c.slice(1).map((x1, i) => ({ ...a, x0: c[i], x1 }));
 }
 
-function piso(a: Limite, altura: Altura, tex: T.Texture): T.Mesh {
+export function piso(a: Limite, altura: Altura, tex: T.Texture): T.Mesh {
   const g = new T.PlaneGeometry(a.x1 - a.x0, a.z1 - a.z0).rotateX(-Math.PI / 2), p = g.getAttribute('position'), cx = (a.x0 + a.x1) / 2, cz = (a.z0 + a.z1) / 2, e = 0.004;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, altura(Math.min(a.x1 - e, Math.max(a.x0 + e, x)), Math.min(a.z1 - e, Math.max(a.z0 + e, z))), z); }
   g.computeVertexNormals();

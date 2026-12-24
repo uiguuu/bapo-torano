@@ -34,7 +34,7 @@ export interface Salao {
 }
 export interface Mesa extends Ponto { lugares: number; /** Sem valor, 2 ou 3. */ garrafas?: number }
 export interface Planta {
-  nome: 'boteco' | 'patio' | 'quarteirao' | 'ladeira'; limite: Limite; saloes: Salao[]; fixos: Ret[]; fixosPerto: (x: number, z: number) => readonly Ret[];
+  nome: 'boteco' | 'patio' | 'quarteirao' | 'ladeira' | 'vila'; limite: Limite; saloes: Salao[]; fixos: Ret[]; fixosPerto: (x: number, z: number) => readonly Ret[];
   /** Salões onde nasce uma desavença. No quarteirão é um só para a rodada inteira. */
   origens: readonly number[];
   /** Todas as mesas e garrafas soltas do mapa. As dos salões vêm primeiro. */
@@ -52,6 +52,12 @@ export interface Planta {
   relevo: Relevo | null;
   /** Como o trânsito anda aqui. null usa o do quarteirão. */
   via: Via | null;
+  /** Todas as avenidas, quando há mais de uma. A primeira é a mesma de via. */
+  vias?: readonly Via[];
+  /** Móvel empurrado por outro móvel numa rampa também procura o chão. A ladeira não faz isso, e mudar lá trocaria as rodadas já gravadas. */
+  assenta?: boolean;
+  /** Se a briga acabar com menos gente envolvida que isto, nasce outra desavença, até tantas vezes. Sem valor, uma desavença é a rodada. */
+  insiste?: { envolvidos: number; vezes: number };
   /** Pontos logo depois de uma janela ou de um guarda-corpo, por onde dá vontade de jogar alguém. */
   beirais: readonly Ponto[];
   /** Cadeiras de rodas e carrinhos que o mapa tem. */

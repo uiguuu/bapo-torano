@@ -1,3 +1,4 @@
+import { Celulas } from './celulas.ts';
 import type { Limite } from './planta.ts';
 import type { Ponto } from './util.ts';
 
@@ -24,8 +25,9 @@ export const ALCANCE_VERTICAL = 1.1;
 const PLANO: Ponto = { x: 0, z: 0 };
 
 /** Vale o primeiro piso da lista que contém o ponto. O último serve para tudo que sobrar. */
-export function criarRelevo(pisos: readonly Piso[]): Relevo {
-  const em = (x: number, z: number) => { for (const p of pisos) if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1) return p; return pisos[pisos.length - 1]; };
+export function criarRelevo(pisos: readonly Piso[], limite: Limite = { x0: -30, x1: 30, z0: -30, z1: 30 }): Relevo {
+  const perto = new Celulas(pisos, limite, 1);
+  const em = (x: number, z: number) => { for (const p of perto.em(x, z)) if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1) return p; return pisos[pisos.length - 1]; };
   const subidas = new Map(pisos.map((p) => { const s = p.ate === undefined ? 0 : (p.ate - p.y) / (p.eixo === 'x' ? p.x1 - p.x0 : p.z1 - p.z0); return [p, p.eixo === 'x' ? { x: s, z: 0 } : { x: 0, z: s }]; }));
   return {
     pisos,
@@ -34,7 +36,7 @@ export function criarRelevo(pisos: readonly Piso[]): Relevo {
       const f = p.eixo === 'x' ? (x - p.x0) / (p.x1 - p.x0) : (z - p.z0) / (p.z1 - p.z0);
       return p.y + (p.ate - p.y) * (f < 0 ? 0 : f > 1 ? 1 : f);
     },
-    inclinacao: (x, z) => (em(x, z).ate === undefined ? PLANO : subidas.get(em(x, z))!),
+    inclinacao: (x, z) => { const p = em(x, z); return p.ate === undefined ? PLANO : subidas.get(p)!; },
   };
 }
 

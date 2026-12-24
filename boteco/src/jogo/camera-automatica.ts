@@ -12,12 +12,17 @@ const LUGAR_NOVO = 5, URGENTE = 5;
 const PERMANENCIA = 4.5, PERMANENCIA_URGENTE = 1.8, VANTAGEM = 1.5;
 /** Meia-vida do interesse, em segundos, e até onde dois pontos são a mesma cena. */
 const ESFRIA = 2.2, CENA = 5;
+/** No meio da multidão, uma queda só interrompe a cena se for perto dela, e a distância para de contar a partir de tantos metros. */
+const PERTINHO = 14, MAIS_LONGE = 40;
 /** Rapidez da câmera no dia a dia, e atrás de quem despenca: uma queda dura menos de um segundo. */
 const CALMA = 2.4, ATRAS = 7;
 /** Quanto o miolo da briga pode andar sem puxar a câmera, em metros. Cada golpe desloca o miolo; o quadro só vai atrás quando a briga muda mesmo de lugar. */
 const SOLTA = 1.3;
 /** A aproximação só muda se a diferença for grande e a última mudança já tiver assentado. */
 const MUDA_ALTURA = 1.6, ASSENTA = 3;
+
+/** Com muita gente há dezenas de brigas ao mesmo tempo: fica mais tempo em cada uma, prefere a vizinha à do outro lado do mapa e escolhe quatro vezes por segundo em vez de a cada quadro. */
+const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 7.5, urgente: 4, urgencia: 9, porMetro: 0.09, escolhe: 15 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0 } as const;
 
 interface Quente { x: number; y: number; z: number; calor: number }
 export interface Plano { x: number; y: number; z: number; altura: number; valor: number }
@@ -32,6 +37,8 @@ export class CameraAutomatica {
   private t = 0;
   private _ligada = false;
   private queda = new Queda();
+  private modo: typeof NA_MULTIDAO | typeof QUIETO = QUIETO;
+  private escolheu = -1;
   constructor(camera: Camera) { this.camera = camera; }
 
   get ligada(): boolean { return this._ligada; }
@@ -49,7 +56,9 @@ export class CameraAutomatica {
   receber(e: Evento): void {
     let calor = CALOR[e.tipo] ?? 0;
     if (e.tipo === 'entrou' && !this.vistos.has(e.regiao)) { calor = this.vistos.size ? LUGAR_NOVO : 1; this.vistos.add(e.regiao); }
-    if (calor) this.quentes.push({ x: e.x, y: Math.max(0, e.y - 1), z: e.z, calor });
+    if (!calor) return;
+    const junto = this.modo === QUIETO ? null : this.quentes.find((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.2); if (junto) junto.calor += calor;
+    else this.quentes.push({ x: e.x, y: Math.max(0, e.y - 1), z: e.z, calor });
   }
 
   quadro(m: Mundo): void {
@@ -58,13 +67,16 @@ export class CameraAutomatica {
     this.quentes = this.quentes.filter((q) => q.calor > 0.15);
     if (!this._ligada) return;
     if (this.fim) { this.camera.focarDeLado(this.fim.x, this.fim.z, 13, 0.76, 0.45, this.fim.y); return; }
+    this.modo = m.pessoas.length > MULTIDAO ? NA_MULTIDAO : QUIETO; const { permanencia, urgente, urgencia, escolhe } = this.modo;
     if (this.cair(m)) return;
+    const tick = this.escolheu; if (escolhe && this.atual && m.tick >= tick && m.tick - tick < escolhe) { const c = this.atual!; this.camera.focar(c.x, c.z, c.altura, c.y); return; }
     const melhor = this.escolher(m), { atual } = this, faz = m.t - this.desde;
-    if (!melhor) { if (atual && faz > PERMANENCIA) { this.atual = null; this.desde = m.t; } if (!this.atual) this.camera.enquadrar(); return; }
+    this.escolheu = m.tick;
+    if (!melhor) { if (atual && faz > permanencia) { this.atual = null; this.desde = m.t; } if (!this.atual) this.camera.enquadrar(); return; }
     // A cena de agora continua valendo enquanto houver algo perto dela; ela anda junto com a briga.
     const mesma = atual && Math.hypot(melhor.x - atual.x, melhor.z - atual.z) < CENA, aqui = atual ? this.valor(m, atual) : 0;
     if (!atual || mesma) { if (!atual) this.desde = m.t; this.atual = atual ? this.acompanhar(m, atual, melhor) : melhor; if (!atual) this.mexeu = m.t; }
-    else if (faz > PERMANENCIA ? melhor.valor > aqui * VANTAGEM : faz > PERMANENCIA_URGENTE && melhor.valor - aqui > URGENTE) { this.atual = melhor; this.desde = this.mexeu = m.t; }
+    else if (faz > permanencia ? melhor.valor > aqui * VANTAGEM : faz > urgente && melhor.valor - aqui > urgencia) { this.atual = melhor; this.desde = this.mexeu = m.t; }
     const c = this.atual!; this.camera.focar(c.x, c.z, c.altura, c.y);
   }
 
@@ -77,7 +89,7 @@ export class CameraAutomatica {
 
   /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. */
   private cair(m: Mundo): boolean {
-    const p = this.queda.olhar(m); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
+    const longe = this.modo.porMetro > 0 ? this.atual : null, p = this.queda.olhar(m, longe && m.t - this.desde < this.modo.permanencia ? (q) => Math.hypot(q.x - longe.x, q.z - longe.z) < PERTINHO : undefined); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
     this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - PERMANENCIA_URGENTE; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
   }
 
@@ -93,8 +105,8 @@ export class CameraAutomatica {
   private lido = -1; private guardados: { x: number; y: number; z: number; n: number }[] = [];
 
   private escolher(m: Mundo): Plano | null {
-    let melhor: Plano | null = null;
-    for (const c of [...this.quentes, ...this.grupos(m)]) { const valor = this.valor(m, c); if (valor > 1 && (!melhor || valor > melhor.valor)) melhor = { x: c.x, y: c.y, z: c.z, altura: m.briga ? 7 : 9, valor }; }
+    let melhor: Plano | null = null; const a = this.atual, pesa = this.modo.porMetro;
+    for (const c of [...this.quentes, ...this.grupos(m)]) { const valor = this.valor(m, c) - (pesa && a ? Math.min(MAIS_LONGE, Math.hypot(c.x - a.x, c.z - a.z)) * pesa : 0); if (valor > 1 && (!melhor || valor > melhor.valor)) melhor = { x: c.x, y: c.y, z: c.z, altura: m.briga ? 7 : 9, valor }; }
     if (!melhor) return null;
     // Enquadra o miolo do que está acontecendo, com espaço em volta.
     let x = 0, y = 0, z = 0, peso = 0, longe = 0; const perto = [...this.quentes, ...this.grupos(m).map((g) => ({ ...g, calor: g.n * 0.5 }))].filter((q) => Math.hypot(q.x - melhor!.x, q.z - melhor!.z) < CENA);

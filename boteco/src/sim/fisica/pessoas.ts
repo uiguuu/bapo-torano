@@ -34,7 +34,7 @@ export function moverPessoas(m: Mundo): void {
 
 /** Muita gente se empurrando pode espremer alguém contra a parede. Ninguém passa para o outro lado. */
 function conterNaParede(m: Mundo, p: Pessoa): void {
-  if (m.passa(p.px, p.pz, p.x, p.z)) return;
+  if ((p.x === p.px && p.z === p.pz && p.kx === 0 && p.kz === 0) || m.passa(p.px, p.pz, p.x, p.z)) return;
   p.x = p.px; p.z = p.pz; p.kx = p.kz = 0;
 }
 

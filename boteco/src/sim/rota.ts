@@ -1,4 +1,5 @@
 import type { Bairro } from './bairro/tipos.ts';
+import { Busca } from './busca.ts';
 import { BAIRRO, LADEIRA } from './parametros.ts';
 import type { Botijao } from './ambiente/botijoes.ts';
 import type { Limite, Planta } from './planta.ts';
@@ -7,15 +8,15 @@ import { hyp } from './util.ts';
 
 const C = 0.25; // lado da célula
 const FOLGA = 0.24;
-const VIZ: [number, number, number][] = [
-  [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414],
-];
+const GRANDE = 60000; // a partir de tantas células, a busca é a de mapa grande
+const VIZ: [number, number, number][] = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 
 function pesarChao(b: Bairro, lim: Limite, nx: number, n: number): Float32Array {
   const dentro = (a: Limite, x: number, z: number) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1;
+  const ruas = b.ruas ?? [b.rua];
   return Float32Array.from({ length: n }, (_, i) => {
     const x = lim.x0 + ((i % nx) + 0.5) * C, z = lim.z0 + (Math.floor(i / nx) + 0.5) * C;
-    return dentro(b.rua, x, z) && !b.faixas.some((f) => dentro(f, x, z)) ? BAIRRO.pesoDaRua : 1;
+    return ruas.some((r) => dentro(r, x, z)) && !b.faixas.some((f) => dentro(f, x, z)) ? BAIRRO.pesoDaRua : 1;
   });
 }
 
@@ -25,6 +26,8 @@ export class Grade {
   private nx: number;
   private nz: number;
   private fixo: Uint8Array;
+  /** O custo de um mapa sem nada solto, de onde cada atualização parte. */
+  private vago: Float32Array;
   /** Peso do chão para quem não tem pressa: asfalto fora da faixa custa mais. null se o chão é todo igual. */
   private chao: Float32Array | null = null;
   /** Onde roda não passa. */
@@ -35,6 +38,7 @@ export class Grade {
   private marca: Int32Array;
   private fechado: Int32Array;
   private vez = 0;
+  private longa: Busca | null = null;
   private fila: number[] = [];
   private pri: number[] = [];
 
@@ -43,11 +47,14 @@ export class Grade {
     const nx = (this.nx = Math.ceil((lim.x1 - lim.x0) / C)), nz = (this.nz = Math.ceil((lim.z1 - lim.z0) / C)), N = nx * nz;
     this.fixo = new Uint8Array(N); this.custo = new Float32Array(N); this.g = new Float32Array(N);
     this.de = new Int32Array(N); this.marca = new Int32Array(N); this.fechado = new Int32Array(N);
-    for (const r of planta.fixos) for (let i = 0; i < N; i++) {
-      const x = lim.x0 + ((i % nx) + 0.5) * C, z = lim.z0 + (Math.floor(i / nx) + 0.5) * C;
-      if (x > r.x0 - FOLGA && x < r.x1 + FOLGA && z > r.z0 - FOLGA && z < r.z1 + FOLGA) this.fixo[i] = 1;
-    }
+    for (const r of planta.fixos) for (let k = Math.max(0, Math.floor((r.z0 - FOLGA - lim.z0) / C) - 1); k <= Math.min(nz - 1, Math.floor((r.z1 + FOLGA - lim.z0) / C) + 1); k++)
+      for (let i = Math.max(0, Math.floor((r.x0 - FOLGA - lim.x0) / C) - 1); i <= Math.min(nx - 1, Math.floor((r.x1 + FOLGA - lim.x0) / C) + 1); i++) {
+        const x = lim.x0 + (i + 0.5) * C, z = lim.z0 + (k + 0.5) * C;
+        if (x > r.x0 - FOLGA && x < r.x1 + FOLGA && z > r.z0 - FOLGA && z < r.z1 + FOLGA) this.fixo[k * nx + i] = 1;
+      }
+    this.vago = Float32Array.from(this.fixo, (f) => (f ? 0 : 1));
     if (planta.bairro) this.chao = pesarChao(planta.bairro, lim, nx, N);
+    if (planta.bairro && N > GRANDE) this.longa = new Busca(nx, nz);
     const { relevo } = planta;
     if (relevo) this.degrau = Uint8Array.from({ length: N }, (_, i) => { const s = relevo.inclinacao(lim.x0 + ((i % nx) + 0.5) * C, lim.z0 + (Math.floor(i / nx) + 0.5) * C); return hyp(s.x, s.z) >= LADEIRA.ingreme ? 1 : 0; });
   }
@@ -61,7 +68,7 @@ export class Grade {
 
   atualizar(objetos: Objeto[], vidros: readonly Limite[] = [], botijoes: readonly Botijao[] = [], outros: readonly Limite[] = []): void {
     const { lim, nx, nz } = this;
-    for (let i = 0; i < this.custo.length; i++) this.custo[i] = this.fixo[i] ? 0 : 1;
+    this.custo.set(this.vago);
     for (const v of vidros) this.fechar(v);
     for (const v of outros) this.fechar(v);
     for (const b of botijoes) if (b.estado !== 'explodiu') this.fechar({ x0: b.x - 0.15, x1: b.x + 0.15, z0: b.z - 0.15, z1: b.z + 0.15 });
@@ -162,10 +169,11 @@ export class Grade {
 
   /** A* com suavização. Devolve pontos [x, z, x, z...] sem incluir a origem. */
   caminho(x0: number, z0: number, x1: number, z1: number, pressa = true, rodas = false): number[] {
-    const { lim, nx, nz } = this, chao = pressa ? null : this.chao;
+    const { nx, nz } = this, chao = pressa ? null : this.chao;
     const a = this.livrePerto(this.celula(x0, z0)), b = this.livrePerto(this.celula(x1, z1));
     if (a < 0 || b < 0) return [];
     if (a === b) return [];
+    if (this.longa) return this.alisar(this.longa.procurar(this.custo, chao, rodas ? this.degrau : null, a, b), pressa, rodas);
     this.vez++; this.fila.length = 0; this.pri.length = 0;
     const bi = b % nx, bk = Math.floor(b / nx);
     this.g[a] = 0; this.de[a] = -1; this.marca[a] = this.vez; this.poe(a, 0);
@@ -192,7 +200,11 @@ export class Grade {
     if (!achou) return [];
     const cel: number[] = [];
     for (let c = b; c >= 0; c = this.de[c]) cel.push(c);
-    cel.reverse();
+    return this.alisar(cel.reverse(), pressa, rodas);
+  }
+  /** Troca a escadinha de células por retas. */
+  private alisar(cel: number[], pressa: boolean, rodas: boolean): number[] {
+    const { lim, nx } = this;
     const px = (c: number) => lim.x0 + ((c % nx) + 0.5) * C, pz = (c: number) => lim.z0 + (Math.floor(c / nx) + 0.5) * C;
     const saida: number[] = [];
     let i = 0;

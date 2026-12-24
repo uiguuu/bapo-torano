@@ -28,7 +28,7 @@ export const FOGO = {
   doBotijao: 0.75,
 } as const;
 /** Móveis presos no chão que queimam. */
-const DE_MADEIRA = new Set(['barraca', 'banca', 'estante-pao', 'gondola', 'quiosque', 'bancada', 'ponto', 'caixa']);
+const DE_MADEIRA = new Set(['barraca', 'banca', 'estante-pao', 'gondola', 'quiosque', 'bancada', 'ponto', 'caixa', ...['altar', 'banco-igreja', 'bancada-espelho', 'bancada-oficina', 'balcao-bar', 'balcao-cafe', 'bomboniere', 'carro-alegorico', 'confessionario', 'estante-pao', 'fantasias', 'gondola', 'mesa-bolo', 'mesa-costura', 'mesa-quermesse', 'orgao', 'poltronas', 'retabulo', 'sinuca', 'sofa'].map((n) => `r:${n}`)]);
 
 export function acender(m: Mundo, x: number, z: number, autor: number, geracao = 0): boolean {
   if (!m.planta.relevo || m.chamas.length >= FOGO.limite || m.contagem.chamas >= FOGO.porRodada || m.chamas.some((c) => hyp(c.x - x, c.z - z) < 0.8)) return false;

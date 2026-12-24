@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { NAVEGADOR } from './navegador/abrir.mjs';
+import { NAVEGADOR, recadoDoProcessador } from './navegador/abrir.mjs';
 import { ladeira } from './navegador/endereco.mjs';
 const pasta = fileURLToPath(new URL('../resultados/v11/iguais/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const [antes, depois, so] = process.argv.slice(2), quais = so?.split('=')[1]?.split(',');
@@ -15,7 +15,7 @@ const CENAS = {
 };
 const b = await chromium.launch(NAVEGADOR), erros = [];
 async function fotografar(html, [endereco, x, z, metros, passos]) {
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && erros.push(m.text())); p.on('pageerror', (e) => erros.push(e.message));
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !recadoDoProcessador(m.text()) && erros.push(m.text())); p.on('pageerror', (e) => erros.push(e.message));
   await p.addInitScript(() => {
     let s = 1, t = 1000; const fila = []; window.semear = () => { s = 12345; }; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     window.requestAnimationFrame = (f) => fila.push(f); window.quadro = () => { window.semear(); t += 1000 / 60; for (const f of fila.splice(0)) f(t); };

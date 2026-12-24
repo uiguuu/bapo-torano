@@ -22,14 +22,14 @@ export class Queda {
   private quem = -1; private desde = 0; private pousou = -1;
   limpar(): void { this.quem = -1; }
   /** Quem a câmera deve acompanhar agora, ou null. Um de cada vez: outro só entra quando a consequência deste terminou. */
-  olhar(m: Mundo): Pessoa | null {
+  olhar(m: Mundo, serve: (p: Pessoa) => boolean = () => true): Pessoa | null {
     if (this.quem >= 0) {
       const p = m.pessoas[this.quem], voando = p?.estado === 'voando';
       if (!p || m.t < this.desde || m.t - this.desde > NO_MAXIMO) this.quem = -1;
       else if (voando) { this.pousou = -1; return p; }
       else { if (this.pousou < 0 || p.rola > 0) this.pousou = m.t; if (m.t - this.pousou < RESPIRO) return p; this.quem = -1; }
     }
-    const p = m.pessoas.find((q) => vaiCair(m, q)); if (!p) return null;
+    const p = m.pessoas.find((q) => q.estado === 'voando' && serve(q) && vaiCair(m, q)); if (!p) return null;
     this.quem = p.id; this.desde = m.t; this.pousou = -1; return p;
   }
 }

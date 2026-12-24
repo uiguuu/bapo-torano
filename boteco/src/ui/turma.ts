@@ -1,5 +1,4 @@
 import type { Turma } from '../jogo/turma.ts';
-import { MAXIMO } from '../sim/bairro/povoar.ts';
 import { $, el, plural } from './dom.ts';
 
 /** ESPREMIDA: a partir de quantas letras a lista usa a letra miúda, para o nome não sair da lousa. */
@@ -10,14 +9,17 @@ export class PainelTurma {
   private certeza = false;
   /** Guarda o que está escrito na lista. Ela também vale assim que a pessoa sai do campo, e nunca recomeça a rodada. */
   usar: () => void;
-  constructor(turma: Turma) {
+  /** Refaz o recado de quantos nomes cabem. O jogo chama quando troca de mapa. */
+  avisar: () => void;
+  /** cabem: quantos nomes entram numa rodada do mapa de agora. */
+  constructor(turma: Turma, cabem: () => number) {
     this.turma = turma;
     const lista = $<HTMLTextAreaElement>('nomes'); lista.value = turma.nomes.join('\n');
     const aviso = (n: number) => {
-      $('nomes-aviso').textContent = n > MAXIMO ? `${n.toLocaleString('pt-BR')} nomes, ${MAXIMO} por rodada.` : n ? `${plural(n, 'nome', 'nomes')}.` : 'Sem lista, os nomes são inventados.';
+      $('nomes-aviso').textContent = n > cabem() ? `${n.toLocaleString('pt-BR')} nomes, ${cabem()} por rodada.` : n ? `${plural(n, 'nome', 'nomes')}.` : 'Sem lista, os nomes são inventados.';
       let maior = 0; for (const l of lista.value.split('\n')) maior = Math.max(maior, [...l].length); lista.classList.toggle('miuda', maior > ESPREMIDA);
     };
-    aviso(turma.nomes.length);
+    this.avisar = () => aviso(turma.contar(lista.value)); this.avisar();
     this.usar = () => { const n = turma.usar(lista.value), limpa = turma.nomes.join('\n'); if (lista.value !== limpa) lista.value = limpa; aviso(n); };
     lista.onchange = this.usar; let vai = 0; lista.oninput = () => { cancelAnimationFrame(vai); vai = requestAnimationFrame(() => aviso(turma.contar(lista.value))); };
     // Lista grande colada do jeito do navegador trava a página por uns segundos; assim entra na hora. No campo vazio ela já fica arrumada, um nome por linha.

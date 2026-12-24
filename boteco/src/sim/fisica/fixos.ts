@@ -21,7 +21,7 @@ export function colidirFixos(planta: Planta, p: Redondo, altura = 0): Batida | n
   if (p.z < l.z0 + p.raio) { p.z = l.z0 + p.raio; bate(0, 1); }
   if (p.z > l.z1 - p.raio) { p.z = l.z1 - p.raio; bate(0, -1); }
   for (const r of planta.fixosPerto(p.x, p.z)) {
-    if (altura > r.h) continue;
+    if (altura > r.h || p.x - r.x1 >= p.raio || r.x0 - p.x >= p.raio || p.z - r.z1 >= p.raio || r.z0 - p.z >= p.raio) continue;
     const qx = lim(p.x, r.x0, r.x1), qz = lim(p.z, r.z0, r.z1);
     let dx = p.x - qx, dz = p.z - qz;
     const d2 = dx * dx + dz * dz;

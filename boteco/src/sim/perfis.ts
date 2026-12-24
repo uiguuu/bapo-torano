@@ -19,5 +19,7 @@ export const comAvulsos = (a: Ajustes, de: Ajustes): Ajustes => { const r = { ..
 export const LADEIRA_V6: Readonly<Ajustes> = { ...doPerfil('intenso'), tiroteio: 1, briga: 1, espalha: 1 }, LADEIRA_V5: Readonly<Ajustes> = { ...doPerfil('intenso'), tiroteio: 1 };
 /** Como a ladeira abre: a briga da versão 6, com moradores ao volante. */
 export const LADEIRA_V7: Readonly<Ajustes> = { ...LADEIRA_V6, motoristas: 1 };
+/** Como a vila abre. Com mil pessoas o contágio da ladeira tomaria o mapa em um minuto: aqui a briga anda de um lugar para o outro. */
+export const DA_VILA: Readonly<Ajustes> = { ...LADEIRA_V7, contagio: 1.25 };
 /** Qual perfil corresponde a estes ajustes, ou null se alguém mexeu num controle. */
 export const perfilDe = (a: Ajustes): Perfil | null => PERFIS.find((p) => { const b = doPerfil(p.id); return (Object.keys(b) as (keyof Ajustes)[]).every((k) => AVULSOS.has(k) || a[k] === b[k]); }) ?? null;

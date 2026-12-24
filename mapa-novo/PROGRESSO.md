@@ -3,6 +3,8 @@
 Escrito em 24/12/2026, às 6h22, para quem não viu nada deste trabalho. Os caminhos são a partir de `mapa-novo/`.
 O mapa se chama **Vila São Jorge**, id `vila`. Como juntar ao jogo: `INTEGRAR.md`.
 
+**O bairro muda a cada rodada.** Os números marcados com "bairro fixo" são de antes disso; os outros já são do bairro sorteado.
+
 ## O pedido, em resumo
 Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único sem internet). Um bairro brasileiro em miniatura, em pixel art, onde Bapinhos rosa brigam sozinhos enquanto o chat de uma live assiste.
 
@@ -27,16 +29,16 @@ Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único 
 - **1000 moradores, 1000 nomes**, todos em ponto livre e alcançável (sementes 1, 2 e 3).
 - **Trânsito e bombeiros nas duas avenidas**, com teste para cada uma.
 - **Receitas:** 30 pedidos de cada uma passam no teste. O restaurante passou em 300 de 300; as outras, em 100 de 100.
-- **Voltar no tempo** dá o mesmo estado, no Node (semente 3).
-- **Fiscal passo a passo** por 60 segundos nas rodadas 2 e 5: nada impossível.
+- **Voltar no tempo** dá o mesmo estado, no Node: sementes 1, 3, 4 a 10, 14 e 16.
+- **Fiscal na rodada inteira**, 10 sementes: 7 sem nada de errado (1, 4, 7, 8, 9, 14 e 16). A 5 não acaba; a 6 e a 10 têm uma cadeira abaixo do chão, e o fiscal parou ali (aos 310 e 125 s). Veja os problemas. Ninguém preso no que foi conferido.
 - **Trânsito da Ladeira e do quarteirão:** `volante.test.ts` e `transito.test.ts` passaram depois da mudança das avenidas.
 - **Testes de ouro das versões 3, 4, 5 e 6:** todos passam com o código final. Os outros mapas não mudaram.
 - **Arquitetura:** passa.
 - **Ensaio na V10:** com `integrar-v10.diff`, as fontes da V10 passam no `tsc`. Um ensaio de minutos antes, igual fora a guia da feira, o lote mínimo do restaurante e os testes, também empacotou; vi a abertura e o começo da rodada no Edge.
 
 ## Pronto e não conferido
-- **Câmera automática:** medida em só 2 sementes, 150 segundos cada, com contágio 1. Não foi vista em vídeo nem com o contágio atual.
-- **Ritmo da rodada:** só 6 das 30 sementes. Todas dentro do alvo.
+- **Câmera automática:** medida em 6 sementes com o contágio atual. Acha as brigas, mas troca demais de lugar (veja os problemas). Não foi vista em vídeo.
+- **Ritmo da rodada:** 19 sementes no bairro fixo. 18 dentro do alvo de duração, envolvidos e lugares; a 5 não acaba.
 - **V10 com a vila no meio da briga e no fim:** nunca vi essas telas. O teste que pulava para 95 s passou do limite de 60 s, com o PC ocupado.
 - **Fita, crônica, placar e resultado com 1000 pessoas:** nunca olhados.
 - **Nomes do chat na vila:** o código é o mesmo dos outros mapas; não testei com lista grande.
@@ -44,9 +46,9 @@ Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único 
 ## O que falta, em ordem
 1. Aplicar `integrar-v10.diff` nas fontes da V10 (ver `INTEGRAR.md`), rodar `tsc` e os testes de ouro.
 2. Rodar a suíte inteira. Dos testes que já existiam, só rodei os citados acima nesta versão do código.
-3. Testar mais sementes no fiscal e na volta no tempo; hoje são só três.
-4. Terminar as 30 sementes: `node testes/apoio/rodadas-vila.ts 4-15` e `19-30`. Cada semente leva de 1 a 2 minutos num PC livre.
-5. Medir a câmera em mais sementes, com 1,25: `node testes/apoio/camera-vila.ts <semente> 150`.
+3. Consertar a cadeira que quica para sempre e a que fica abaixo do chão (veja os problemas).
+4. Com o bairro mudando a cada rodada, medir 30 sementes de novo até o fim, com o fiscal.
+5. Acalmar a câmera (veja os problemas) e medir de novo: `node testes/apoio/camera-vila.ts <semente> 150`.
 6. Comparar a assinatura da mesma rodada no Node e no navegador. A nuvem consegue, se tiver um navegador.
 7. Olhar as telas da V10 com 1000: meio da briga, fim, placar, nomes do chat.
 8. **Só no PC do Igor:** quadros por segundo com 1000, antes da briga e no auge.
@@ -58,8 +60,11 @@ A nuvem não tem placa de vídeo. Lá não valem: quadros por segundo, tempo de 
 Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`), câmera (menos o tempo) e receitas. As fotos podem precisar de ajuste em `testes/navegador/abrir.mjs:4`, que pede o Edge com `d3d11`.
 
 ## Problemas conhecidos
+- **Consertado: a rodada podia não acabar** (semente 5 do bairro fixo). Uma cadeira arremessada quica para sempre em cima dos móveis da barbearia, e `src/sim/regras/incidentes.ts:139` espera tudo pousar. O resgate em `src/sim/fisica/objetos.ts:150` empurra a cadeira contra a parede. Sem isso a rodada acabaria perto de 270 s. Conserto: `src/sim/fisica/resgate.ts`.
+- **Cadeira abaixo do chão por um instante** (sementes 6 e 10). Na 10, `separarMoveis` (`src/sim/fisica/objetos.ts:89`) empurra a cadeira para cima do coreto depois que a altura dela já foi acertada; volta ao normal em 2 passos. Conserto sugerido, sem teste: logo depois da linha 90, acertar de novo a altura dos dois móveis quando o degrau for menor que `DEGRAU`, só com `planta.assenta`. Na 6 o caso é parecido (borda da feira), mas não vi de perto.
+- **A câmera troca de lugar 9 a 12 vezes por minuto.** Quase todas as trocas vêm de duas exceções à espera de 7,5 s: gente caindo de um nível para outro (`src/jogo/camera-automatica.ts:84`, `PERTINHO` na linha 16) e briga urgente (linha 71, números na linha 25). Nas sementes 1 a 3, com `permanencia` 10, `urgente` 6, `urgencia` 14, `PERTINHO` 8 e `this.desde = m.t` na linha 85, caiu para 4 a 5,4 por minuto, com briga no quadro em 85% a 94% do tempo (antes, 89% a 99%).
 - `src/sim/regras/incidentes.ts:122`: uma briga pode morrer cedo. Com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes. O número está em `insiste`, em `src/sim/vila/vila.ts`.
-- **Começo lento em algumas sementes:** o primeiro minuto às vezes tem só 60 a 90 envolvidos, e há trechos de 5 a 14 segundos sem golpe.
+- **Começo lento em algumas sementes:** a metade tem menos de 75 envolvidos no primeiro minuto. O pior caso é a 14: 2 envolvidos em 1 minuto e 32 s sem golpe, porque a primeira briga morreu e a segunda demorou a nascer. Nas outras que acabam, a maior pausa vai de 5 a 16 s.
 - `testes/vila.test.ts:18`: baixei de 5 para 3 o mínimo de gente ao abrir cada lugar. A barbearia é a menor e abre com 4 a 12 pessoas.
 - **Pular para um instante distante é demorado:** a rodada é refeita passo a passo, e com 1000 isso pesa.
 - `src/sim/fogo/chama.ts:23`: o limite de fogo é o dos outros mapas (9 focos por vez, 16 por rodada), e só vem uma viatura por rodada. Num mapa deste tamanho pode ser pouco.
@@ -78,19 +83,46 @@ Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`),
 - **O elenco fixo do bar, de 26, mantém os nomes atuais.** Os outros 974 têm nome e sobrenome comuns.
 
 ## Números medidos
-**Rodadas até o fim**, contágio 1,25, no bairro fixo de antes (`medicoes/vila/`):
+**Rodadas até o fim**, bairro fixo, contágio 1,25 (`medicoes/vila/`):
 
 | Semente | Duração | Envolvidos | Vivos | Lugares | Focos (mediana/máx.) | Maior pausa |
 |---|---|---|---|---|---|---|
 | 1 | 314 s | 823 | 731 | 100% | 7/46 | 12 s |
 | 2 | 403 s | 875 | 633 | 95% | 6/45 | 5 s |
 | 3 | 282 s | 828 | 708 | 91% | 11/40 | 10 s |
+| 4 | 371 s | 870 | 682 | 96% | 8/36 | 13 s |
+| 5 | não acabou | 815 | 742 | 98% | 13/32 | 123 s |
+| 6 | 404 s | 865 | 691 | 96% | 7/39 | 16 s |
+| 7 | 301 s | 811 | 709 | 86% | 11/41 | 9 s |
+| 8 | 325 s | 801 | 744 | 93% | 7/48 | 13 s |
+| 9 | 262 s | 810 | 709 | 98% | 15/44 | 13 s |
+| 10 | 245 s | 781 | 745 | 95% | 15/40 | 11 s |
+| 11 | 440 s | 844 | 691 | 96% | 5/55 | 14 s |
+| 12 | 332 s | 861 | 700 | 96% | 11/42 | 12 s |
+| 13 | 303 s | 850 | 678 | 96% | 13/43 | 11 s |
+| 14 | 318 s | 832 | 721 | 91% | 16/46 | 32 s |
+| 15 | 306 s | 837 | 697 | 91% | 10/43 | 10 s |
 | 16 | 343 s | 844 | 702 | 96% | 11/42 | 10 s |
 | 17 | 313 s | 859 | 719 | 93% | 11/46 | 9 s |
 | 18 | 363 s | 847 | 722 | 96% | 8/41 | 14 s |
+| 19 | 369 s | 858 | 696 | 96% | 8/44 | 11 s |
+
+Nas 18 que acabaram: duração de 245 a 440 s, mediana 322; envolvidos de 781 a 875, mediana 844; lugares de 86% a 100%, mediana 96%; maior pausa de 5 a 32 s, mediana 11,5.
+
+**Câmera**, 150 s de cada rodada, contágio 1,25:
+
+| Semente | Trocas por minuto | Briga no quadro |
+|---|---|---|
+| 1 | 9,3 | 89% |
+| 2 | 9,3 | 99% |
+| 3 | 9,9 | 94% |
+| 4 | 10,6 | 98% |
+| 5 | 11,3 | 95% |
+| 6 | 11,6 | 92% |
+
+Com contágio 1 eram 5,3 e 4 trocas nas sementes 1 e 2.
 
 - **Rodadas até o fim com o bairro sorteado** (sementes 1 a 14, na nuvem): todas terminaram, entre 267 e 422 s. Envolvidos de 806 a 871, lugares de 91% a 96%, maior pausa de 19 s.
-- **Câmera** (sementes 1 e 2, contágio 1): 5,3 e 4 trocas por minuto. Com a câmera de perto e alguma briga no bairro, havia briga no quadro em 94% e 92% do tempo.
 - **Simulação:** a única medida com o PC livre é antiga (semente 1, 80 s, contágio 2,6, antes do trânsito na segunda avenida): típico 3,1 ms, 95% abaixo de 5,8, 99% abaixo de 8,6. Refazer.
 - **Quadros por segundo:** nunca medidos.
 

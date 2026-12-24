@@ -49,7 +49,7 @@ export function quebrarVidro(m: Mundo, i: number, autor: number, x: number, z: n
 
 /** Gente contra vidro. Andar e correr nunca quebram: só o impulso de um empurrão ou de um arremesso. */
 export function vidroNoCaminho(m: Mundo, p: Pessoa): void {
-  for (let i = 0; i < m.vidros.length; i++) {
+  for (const { i } of m.vidrosEm(p.x, p.z)) {
     if (m.vidros[i].quebrado || foraDaAltura(m, i, p.y, 1.2)) continue;
     const e = encosta(m, i, p);
     if (!e) continue;
@@ -66,7 +66,7 @@ export function vidroNoCaminho(m: Mundo, p: Pessoa): void {
 
 /** Objeto no ar contra vidro. True se o vidro segurou e o objeto voltou. */
 export function objetoNoVidro(m: Mundo, o: Objeto): boolean {
-  for (let i = 0; i < m.vidros.length; i++) {
+  for (const { i } of m.vidrosEm(o.x, o.z)) {
     if (m.vidros[i].quebrado || foraDaAltura(m, i, o.y, 0.3)) continue;
     const e = encosta(m, i, o);
     if (!e) continue;

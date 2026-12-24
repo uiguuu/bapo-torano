@@ -1,0 +1,21 @@
+s1 atual: 9.3/min, briga no quadro 89%, por {"normal":1,"queda":12,"urgente":8}, cenas <3s 3, mediana 4.6s
+s1 perm 10: 9.3/min, briga no quadro 89%, por {"normal":1,"queda":12,"urgente":8}, cenas <3s 3, mediana 4.6s
+s1 urg 6/14: 8.0/min, briga no quadro 87%, por {"normal":3,"queda":12,"urgente":3}, cenas <3s 3, mediana 6.7s
+s1 sem queda: 8.4/min, briga no quadro 90%, por {"normal":2,"queda":5,"urgente":12}, cenas <3s 0, mediana 5.6s
+s1 perm 10 urg 6/14: 7.5/min, briga no quadro 86%, por {"normal":1,"queda":12,"urgente":4}, cenas <3s 3, mediana 6.7s
+s1 perm 10 urg 6/14 volta 0: 6.2/min, briga no quadro 88%, por {"normal":1,"queda":11,"urgente":2}, cenas <3s 3, mediana 6.2s
+s1 perm 10 urg 6/14 volta 0 perto 8: 4.0/min, briga no quadro 85%, por {"normal":2,"queda":3,"urgente":4}, cenas <3s 0, mediana 11.0s
+s2 atual: 9.3/min, briga no quadro 99%, por {"queda":12,"urgente":8,"normal":1}, cenas <3s 2, mediana 4.7s
+s2 perm 10: 8.0/min, briga no quadro 99%, por {"queda":12,"urgente":5,"normal":1}, cenas <3s 1, mediana 4.7s
+s2 urg 6/14: 8.4/min, briga no quadro 97%, por {"queda":14,"normal":2,"urgente":3}, cenas <3s 3, mediana 6.7s
+s2 sem queda: 7.1/min, briga no quadro 99%, por {"normal":2,"queda":6,"urgente":8}, cenas <3s 0, mediana 7.5s
+s2 perm 10 urg 6/14: 6.7/min, briga no quadro 93%, por {"queda":7,"normal":3,"urgente":5}, cenas <3s 2, mediana 6.9s
+s2 perm 10 urg 6/14 volta 0: 7.1/min, briga no quadro 89%, por {"queda":11,"normal":3,"urgente":2}, cenas <3s 0, mediana 9.4s
+s2 perm 10 urg 6/14 volta 0 perto 8: 5.3/min, briga no quadro 94%, por {"queda":7,"normal":2,"urgente":3}, cenas <3s 1, mediana 12.0s
+s3 atual: 9.9/min, briga no quadro 94%, por {"normal":2,"urgente":12,"queda":8}, cenas <3s 3, mediana 5.0s
+s3 perm 10: 9.9/min, briga no quadro 94%, por {"normal":1,"urgente":13,"queda":8}, cenas <3s 3, mediana 5.0s
+s3 urg 6/14: 8.5/min, briga no quadro 91%, por {"normal":6,"urgente":4,"queda":9}, cenas <3s 5, mediana 7.3s
+s3 sem queda: 8.5/min, briga no quadro 97%, por {"normal":3,"queda":6,"urgente":10}, cenas <3s 0, mediana 7.2s
+s3 perm 10 urg 6/14: 7.6/min, briga no quadro 88%, por {"normal":2,"queda":8,"urgente":7}, cenas <3s 4, mediana 7.1s
+s3 perm 10 urg 6/14 volta 0: 7.6/min, briga no quadro 85%, por {"normal":3,"queda":10,"urgente":4}, cenas <3s 5, mediana 7.3s
+s3 perm 10 urg 6/14 volta 0 perto 8: 5.4/min, briga no quadro 90%, por {"normal":3,"queda":5,"urgente":4}, cenas <3s 1, mediana 9.1s

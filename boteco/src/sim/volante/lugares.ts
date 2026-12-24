@@ -1,4 +1,6 @@
 import type { Carro } from '../ambiente/carro.ts';
+import { viaDe } from '../ambiente/faixa.ts';
+import type { Via } from '../bairro/tipos.ts';
 import { cosseno, sen } from '../contas.ts';
 import type { Mundo } from '../mundo.ts';
 import type { Pessoa } from '../tipos.ts';
@@ -22,6 +24,7 @@ export const LUGARES: readonly { f: number; l: number }[] = [{ f: 0.3, l: -0.37 
 export const BANCO = 0.34, PORTA = { entra: 0.55, sai: 0.5, pressa: 0.32 } as const;
 /** Vagas do lado de lá da rua, entre os carros que nunca saem do lugar e longe da faixa e dos botijões. Os x são o meio do carro, com espaço na frente e atrás para entrar e sair de bico. */
 export const VAGAS = { z: 11.4, x: [-17.8, -2, 3.9, 17.6] as readonly number[] } as const;
+export const vagasDe = (v: Via) => (v.vagas ? { z: VAGAS.z + (v.dz ?? 0), x: v.vagas } : VAGAS);
 /** Carros a mais que a via da versão 6, porque alguns ficam parados à espera de motorista. */
 export const CARROS_A_MAIS = 1;
 
@@ -36,10 +39,13 @@ export const motorista = (m: Mundo, c: Carro) => sentadoEm(m, c, 0);
 export const emPe = (c: Carro) => c.vtomb === 0 && cosseno(c.tomb) > 0.95;
 /** Dá para ligar e sair com ele? Carro amassado anda; tombado, em chamas ou atravessado, não. */
 export function dirigivel(m: Mundo, c: Carro): boolean {
-  return c.tipo === 'comum' && c.estado === 'parado' && c.tEstoura === Infinity && emPe(c) && sen(c.dir) > 0.35 && c.z > 7.2 && c.z < 12.8 && !m.chamas.some((f) => Math.abs(f.x - c.x) < 2.6 && Math.abs(f.z - c.z) < 2.2);
+  const dz = viaDe(m, c).dz ?? 0;
+  return c.tipo === 'comum' && c.estado === 'parado' && c.tEstoura === Infinity && emPe(c) && sen(c.dir) > 0.35 && c.z > 7.2 + dz && c.z < 12.8 + dz && !m.chamas.some((f) => Math.abs(f.x - c.x) < 2.6 && Math.abs(f.z - c.z) < 2.2);
 }
 /** Outro carro parado logo à frente do bico, dos dois lados da pista? Numa vaga sempre dá para sair de lado. */
-export const fechado = (m: Mundo, c: Carro) => c.vaga < 0 && m.carros.some((o) => o !== c && o.estado !== 'fora' && o.estado !== 'andando' && o.x > c.x && o.x < c.x + 5 && o.z > 6.6 && o.z < 11);
+export function fechado(m: Mundo, c: Carro): boolean {
+  const dz = viaDe(m, c).dz ?? 0; return c.vaga < 0 && m.carros.some((o) => o !== c && o.estado !== 'fora' && o.estado !== 'andando' && o.x > c.x && o.x < c.x + 5 && o.z > 6.6 + dz && o.z < 11 + dz);
+}
 export function largarLugar(c: Carro, p: Pessoa): void { const i = c.lugares.indexOf(p.id); if (i >= 0) c.lugares[i] = -1; p.carona.em = p.carona.lugar = p.carona.quer = -1; p.carona.fase = 'fora'; }
 
 /** Pontos de pé ao lado das portas em que cabe um corpo, do melhor para o pior. Em volta de um carro batido, tenta também a frente e a traseira. */
