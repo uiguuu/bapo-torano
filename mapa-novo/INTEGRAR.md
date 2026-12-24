@@ -2,16 +2,44 @@
 
 Mapa `vila`, 1000 moradores, abre em `#mapa=vila&rodada=1`. Tudo aqui é comparado com `arquivo/v9-fontes`. O fim de linha é o mesmo de lá (LF).
 
-## O caminho curto
-Ensaiado sobre `arquivo/v10-fontes` em 24/12/2026: o diff se aplica sem conflito e o `tsc` passa. Um ensaio de minutos antes também empacotou e abriu.
+## O que já foi e o que falta
+`boteco/` já tem a Vila (commit `95ad6de`), com o **bairro fixo**, trazida por `integrar-v10.diff`. Esse diff já cumpriu seu papel: não aplique de novo.
+**Falta levar só o que mudou aqui depois disso:** o bairro sorteado e os consertos. Da raiz do repositório:
 
-1. Aplique `integrar-v10.diff` na pasta das fontes da V10, onde ficam `src/` e `testes/`. Ele já traz os arquivos novos. Dentro de um repositório: `git apply --directory=<pasta das fontes> mapa-novo/integrar-v10.diff`, rodado da raiz do repositório.
-2. Rode `tsc`, os testes de ouro e `testes/vila.test.ts`.
+```
+git diff --relative=mapa-novo 594b98a HEAD -- mapa-novo/src mapa-novo/testes | git apply --directory=boteco
+```
 
-Sem o diff: copie os arquivos novos e refaça os trechos da lista abaixo.
+Ensaiado em 24/12/2026 numa cópia de `boteco/`: aplica sem conflito, o `tsc` passa, e também os testes de ouro, da vila, das receitas, dos bairros e dos consertos. Não ensaiei a suíte inteira de `boteco/`, o empacotamento nem os testes de navegador. Se `boteco/src/sim` ou a câmera mudarem antes, ensaie de novo.
 
-Só um arquivo mudou dos dois lados: `src/jogo/camera-automatica.ts`. O diff já junta as duas mudanças (a linha do `this.fim` da V10 fica antes da linha do `this.modo` da vila).
-`sim/fisica/vizinhanca.ts` e `sim/regras/acidentes.ts` já são iguais aos da V10. `ui/lugares.ts` não existe mais na V10: ignore.
+Depois: `tsc`, `npm test`, `npm run build` e o teste de navegador da Vila. O resultado das rodadas da Vila muda; o dos outros mapas, não.
+
+### A lista exata do que falta levar
+**Arquivos novos**
+- `src/sim/vila/sorteio.ts`, `dentro.ts`, `fora.ts`; `src/sim/receitas/chao.ts`; `src/sim/fisica/resgate.ts`.
+- `testes/bairros.test.ts`, `resgate.test.ts`, `degrau.test.ts`, `passagem.test.ts`, `freio.test.ts`, `trocas.test.ts`; `testes/apoio/fiscal-vila.ts`.
+
+**Só da Vila, mudaram**
+- `src/sim/vila/`: `espalhar`, `lotes`, `lugares`, `moveis`, `regioes`, `vila`.
+- `src/sim/receitas/`: `conferir`, `receitas`. `src/cena/vila/vila.ts`.
+- `testes/vila.test.ts`; `testes/apoio/`: `auditoria-vila`, `rodadas-vila`, `transito-vila`.
+
+**Usados por todos os mapas** (o que muda comportamento só vale na Vila)
+
+| Arquivo | O que muda |
+|---|---|
+| `src/jogo/partida.ts` | o bairro sai da semente da rodada |
+| `src/cena/palco.ts`, `src/cena/cenario.ts` | trocar de bairro sem refazer a cena inteira (`trocar`) |
+| `src/jogo/camera-automatica.ts` | `PERTINHO`, `NA_MULTIDAO` e `daQueda`: câmera mais calma acima de 400 pessoas |
+| `src/sim/mundo.ts` | `subirDegraus` no fim do passo |
+| `src/sim/fisica/objetos.ts` | `subirDegraus`; socorro de `resgate.ts` para o móvel que voa há mais de 3 s |
+| `src/sim/ambiente/faixa.ts` | `passarRente`, e empurrar devagar o corpo que fecha a rua |
+| `src/sim/bairro/construir.ts` | `encostos` conta a vidraça como parede e sempre deixa um lado aberto |
+| `src/sim/rodas/movimento.ts` | o freio da cadeira de rodas volta a soltar depois de um empurrão fraco |
+| `src/sim/regras/briga.ts`, `src/sim/porrada/caca.ts` | `outraCorrida`: trocar de alvo correndo não dá tempo novo |
+| `src/sim/regras/incidentes.ts`, `src/sim/regras/motivos.ts` | recomeço mais rápido e mais firme quando a primeira briga morre |
+
+O resto deste arquivo descreve a Vila inteira, já contando o que está em `boteco/`.
 
 ## Arquivos novos
 | Pasta | O que é |
@@ -24,8 +52,8 @@ Só um arquivo mudou dos dois lados: `src/jogo/camera-automatica.ts`. O diff já
 | `src/cena/receitas/` | Desenho dos lugares: `comum`, `predio`, `comida`, `servicos`, `lazer`, `marcas` |
 | `src/cena/vila/` | Desenho do bairro: `terreno`, `objetos`, `vila` |
 | `src/sim/fisica/resgate.ts` | Tira do ar o móvel que ficou preso quicando num vão |
-| `testes/` | `vila.test.ts`, `bairros.test.ts`, `resgate.test.ts`, `receitas.test.ts`, `foto-vila.mjs`, `mostruario.mjs`, `navegador/mostruario.{html,ts}` |
-| `testes/apoio/` | `auditoria-vila`, `medir-vila`, `rodadas-vila`, `camera-vila`, `transito-vila`, `receitas-prova`, `pedido` |
+| `testes/` | `vila.test.ts`, `bairros.test.ts`, `resgate.test.ts`, `degrau.test.ts`, `passagem.test.ts`, `freio.test.ts`, `trocas.test.ts`, `receitas.test.ts`, `foto-vila.mjs`, `mostruario.mjs`, `navegador/mostruario.{html,ts}` |
+| `testes/apoio/` | `auditoria-vila`, `medir-vila`, `rodadas-vila`, `fiscal-vila`, `camera-vila`, `transito-vila`, `receitas-prova`, `pedido` |
 
 Ficam só aqui, não leve: `PROGRESSO.md`, `INTEGRAR.md`, `ver-o-mapa.html`, `Mapa-novo.html`, `integrar-v10.diff` e a mudança de `empacotar.mjs` (grava dentro desta pasta).
 
@@ -48,7 +76,7 @@ Ficam só aqui, não leve: `PROGRESSO.md`, `INTEGRAR.md`, `ver-o-mapa.html`, `Ma
 - `src/sim/ambiente/carro.ts` e `desastre.ts`, `src/sim/volante/{lugares,inicio,conducao,embarque,saida}.ts`, `src/sim/fogo/bombeiros.ts`: perguntam a avenida do carro em vez de supor uma só.
 - `src/sim/fisica/objetos.ts`: `assenta`, para móvel empurrado numa rampa não afundar; e o socorro de `resgate.ts` para o que voa há mais de 3 segundos.
 - `src/sim/fogo/chama.ts`: móveis de madeira das receitas também queimam.
-- `src/jogo/camera-automatica.ts` e `queda.ts`: acima de 400 pessoas a câmera fica mais tempo em cada cena, prefere a briga vizinha e só larga a cena por uma queda perto dela.
+- `src/jogo/camera-automatica.ts` e `queda.ts`: acima de 400 pessoas a câmera fica mais tempo em cada cena, prefere a briga vizinha só larga a cena por uma queda bem perto dela.
 
 ### Só aceleram, com o mesmo resultado
 - `src/sim/mundo.ts`: vidros por `Celulas` (`vidrosEm`), `assinar`.
@@ -61,4 +89,3 @@ Ficam só aqui, não leve: `PROGRESSO.md`, `INTEGRAR.md`, `ver-o-mapa.html`, `Ma
 ## Para quem integra
 - `src/jogo/jogo.ts` da V10 aproxima a câmera das mesas só na Ladeira ao abrir. Na vila a placa fica na frente do bairro inteiro. Se quiser o bar em primeiro plano, some o caso da vila ali.
 - Pular para um instante distante refaz a rodada: com 1000 leva bem mais tempo que na Ladeira.
-- `integrar-v10.diff` é de antes do bairro sorteado.
