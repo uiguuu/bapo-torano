@@ -3,8 +3,9 @@
 Mapa `vila`, 1000 moradores, abre em `#mapa=vila&rodada=1`. Tudo aqui é comparado com `arquivo/v9-fontes`. O fim de linha é o mesmo de lá (LF).
 
 ## O que já foi e o que falta
-`boteco/` já tem a Vila (commit `95ad6de`), com o **bairro fixo**, trazida por `integrar-v10.diff`. Esse diff já cumpriu seu papel: não aplique de novo.
-**Falta levar só o que mudou aqui depois disso:** o bairro sorteado e os consertos. Está pronto em `juntar-v11.diff`, feito sobre `boteco/` no commit `e76e712`. Da raiz do repositório:
+**Tudo já foi levado para `boteco/`, em 24/12/2026. Não aplique nenhum dos dois diffs de novo.** O mapa entrou com `integrar-v10.diff` (commit `95ad6de`); o bairro sorteado e os consertos, com `juntar-v11.diff` (commit `fede395`). Daqui em diante, mude só `boteco/`: ele já tem consertos que esta pasta não tem, listados em `boteco/MUDANCAS-V11.md`.
+
+O resto deste arquivo é o registro de como foi feito. O segundo diff entrou assim, da raiz do repositório:
 
 ```
 git apply --directory=boteco mapa-novo/juntar-v11.diff
@@ -21,7 +22,7 @@ Se `boteco/` mudar antes e o diff não entrar, use `git apply --3way`. Três arq
 
 Depois: `tsc`, `npm test`, `npm run build` e o teste de navegador da Vila. O resultado das rodadas da Vila muda; o dos outros mapas, não.
 
-### A lista exata do que falta levar
+### A lista exata do que foi levado por último
 **Arquivos novos**
 - `src/sim/vila/sorteio.ts`, `dentro.ts`, `fora.ts`; `src/sim/receitas/chao.ts`; `src/sim/fisica/resgate.ts`.
 - `testes/bairros.test.ts`, `resgate.test.ts`, `degrau.test.ts`, `passagem.test.ts`, `freio.test.ts`, `trocas.test.ts`; `testes/apoio/fiscal-vila.ts`.

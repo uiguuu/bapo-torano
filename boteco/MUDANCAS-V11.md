@@ -6,11 +6,26 @@ O pedido original, a situação de cada item e o que falta estão em `PROGRESSO-
 
 ## A Vila São Jorge
 
-Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou sobre a v11 sem conflito, e a lista completa dos trechos está em `../mapa-novo/INTEGRAR.md`. `mapa-novo/` continuou mudando depois disso, com bairros sorteados e resgate de gente presa. Essa parte ainda não está aqui.
+Entrou em 24/12/2026, em duas vezes: primeiro o mapa (`integrar-v10.diff`), depois o bairro sorteado e os consertos (`juntar-v11.diff`). A lista completa dos trechos está em `../mapa-novo/INTEGRAR.md`. Não falta levar nada de `mapa-novo/`.
 
 - **Outros mapas:** iguais. Os testes de ouro passaram sem regravar.
 - **Conferido contra os avisos abaixo:** o desenho da vila não usa `marcarDono`, `onBeforeCompile`, `instanceMatrix` nem `flat`. São malhas paradas, que contam como cenário, então nada precisou mudar.
 - **Mudou além do diff:** o recado da lista de nomes dizia sempre "152 por rodada". Agora diz quantos cabem no mapa aberto (`src/ui/turma.ts`, `src/jogo/jogo.ts`).
+
+### Consertado ao juntar o bairro sorteado com o desenho mais leve
+
+| Arquivo | O que mudou | Por quê |
+|---|---|---|
+| `src/cena/vila/vila.ts`, `quarteirao/paredes.ts`, `cenario.ts`, `palco.ts` | os materiais de vidro passam de um bairro para o outro | cada "Outra rodada" preparava 2 sombreadores de novo |
+| `src/cena/palco.ts` | `aquecer` desenha os 15 lugares um por um | iam todos num bloco só, e a página ficava sem responder |
+| `src/jogo/partida.ts`, `jogo.ts` | `plantar` sorteia o bairro antes de criar as pessoas, e a página responde entre os dois | idem |
+| `src/jogo/jogo.ts` | endereço com `t=` e sem número de rodada não sorteia de novo | o bairro era montado duas vezes |
+| `src/jogo/cronica.ts` | cabem 100 mil acontecimentos, antes 30 mil | a rodada 6 tem 32 mil; ao voltar no tempo sumiriam as últimas marcas do chão |
+| `src/cena/quarteirao/carro.ts` | esquece a batida ao voltar no tempo | o carro podia dar um pulo da rodada anterior |
+| `src/ui/estilo.css` | em Achar, a lista rola e o campo fica parado | com nomes compridos o campo saía da janela |
+| `src/jogo/camera-automatica.ts` | acima de 400 pessoas, sai da cena 2 s depois que ela acaba, e só vai atrás de uma queda a até 16 m | ficava até 11 s numa rua vazia, ou atravessava o bairro e chegava com a queda acabada |
+
+Em 10 bairros, nos 3 primeiros minutos, os segundos de briga sem nada no quadro caíram de 264 para 141, e os cortes foram de 156 para 204.
 
 ## Avisos do desenho mais leve
 
@@ -65,6 +80,8 @@ Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou s
 | `testes/navegador*.mjs` | usam as esperas e a ordem de `abrir.mjs`; `navegador-v7.mjs` e `navegador-v10.mjs` mexem o mouse antes de clicar na barra |
 | `testes/navegador-vila.mjs` | novo: a vila no navegador, igual à simulação sem tela |
 | `testes/briga-v6.test.ts` | as preferências esperadas incluem `fps`, e o limite guardado é conferido |
+| `testes/navegador-bairros.mjs` | novo: abertura no bairro certo, trocas em sequência iguais a abrir direto, nada acumulado, volta no tempo |
+| `testes/camera.test.ts`, `testes/jogo.test.ts` | a câmera não fica presa no vazio; a crônica guarda uma rodada comprida |
 | `testes/cadencia.test.ts` | novo: o limite de FPS |
 | `testes/folego.test.ts` | novo: o ajuste automático com monitor e placa simulados |
 | `testes/desenho.test.ts` | novo: o Bapinho simples contra o inteiro, e a folha de sombra que acompanha a câmera |

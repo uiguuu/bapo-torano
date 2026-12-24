@@ -59,9 +59,9 @@ Nada disso tem hora marcada. A frequência medida em rodadas normais está no re
 
 Um bairro para 1000 moradores: duas avenidas, dois escadões, uma ladeirinha, feira, praça com coreto, campinho e 15 lugares abertos. Abra com `../Ladeira-v11.html#mapa=vila&rodada=1`. A ladeira continua sendo o mapa que abre sozinho.
 
-- Cada lugar é feito por uma receita, a partir de tipo, tamanho do lote e semente. O bairro é fixo; onde fica cada lugar está em `src/sim/vila/lotes.ts`.
+- Cada lugar é feito por uma receita, a partir de tipo, tamanho do lote e semente. O bairro muda a cada rodada: ruas, praça, feira e lotes ficam onde estão, e o lugar que abre em cada lote e o interior dele saem do número da rodada (`src/sim/vila/sorteio.ts`). O bar é sempre o primeiro lote. O mesmo número dá sempre o mesmo bairro.
 - As regras são as da ladeira, com contágio menor. Se a briga morrer com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes.
-- Com tanta gente, a câmera automática fica mais tempo em cada cena e prefere a briga vizinha.
+- Com tanta gente, a câmera automática fica mais tempo em cada cena, prefere a briga vizinha e sai logo quando a cena acaba.
 - Pular para um instante distante demora: a rodada é refeita passo a passo.
 
 ## Câmera e balanço
@@ -157,6 +157,8 @@ npm run navegador   # testa o Ladeira-v11.html no Edge e o roteiro da v7; fotos 
 node testes/fotos-telas.mjs    # fotografa cada tela em resultados/v11/; aceita medidas, como 390x844
 node testes/fotos-extremos.mjs # o cartaz com nome comprido, figurinha, empate, ninguém vivo e ninguém brigando
 node testes/navegador-vila.mjs # só a vila no navegador; também vai no npm run navegador
+node testes/navegador-bairros.mjs [pasta] # trocar de bairro e de mapa dá a mesma imagem que abrir direto; também vai no npm run navegador
+node testes/apoio/fiscal-vila.ts 1-6 # rodadas da vila até o fim, conferindo se nada impossível acontece
 node testes/contar-desenho.mjs nome=arquivo.html # triângulos e chamadas por quadro; vale sem placa de vídeo
 node testes/foto-vila.mjs pasta 1 70 bar:3,0,14 # pasta, semente, instante e nome:x,z,altura; altura 0 é o mapa inteiro
 node testes/mostruario.mjs pasta # fotografa várias saídas de cada receita

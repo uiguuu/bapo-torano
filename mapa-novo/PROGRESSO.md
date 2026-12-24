@@ -1,7 +1,7 @@
 # Mapa para 1000 Bapinhos: de onde continuar
 
 Escrito em 24/12/2026, às 6h22, para quem não viu nada deste trabalho. Os caminhos são a partir de `mapa-novo/`.
-O mapa se chama **Vila São Jorge**, id `vila`. Como juntar ao jogo: `INTEGRAR.md`.
+O mapa se chama **Vila São Jorge**, id `vila`. **Já está todo no jogo, em `boteco/`** (24/12/2026). Esta pasta ficou como registro; continue por lá. Como foi juntado: `INTEGRAR.md`.
 
 **O bairro muda a cada rodada.** Os números marcados com "bairro fixo" são de antes disso; os outros já são do bairro sorteado.
 
@@ -46,8 +46,8 @@ Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único 
 - **Nomes do chat na vila:** o código é o mesmo dos outros mapas; não testei com lista grande.
 
 ## O que falta, em ordem
-1. Levar para `boteco/` o que mudou aqui depois da junção: bairro sorteado e consertos. Passos e lista em `INTEGRAR.md`.
-2. Olhar as telas do jogo com 1000: meio da briga, fim, placar, nomes do chat.
+1. Feito: bairro sorteado e consertos levados para `boteco/`.
+2. Feito em `boteco/`: telas do jogo com 1000 no meio da briga, no fim, placar e 2000 nomes do chat.
 3. **Só no PC do Igor:** quadros por segundo com 1000, antes da briga e no auge.
 4. **Só no PC do Igor:** tempo do passo com o PC livre, com `node testes/apoio/medir-vila.ts 1 150`.
 5. Fotos finais em 1920×1080: mapa inteiro, cada lugar e brigas no meio da rodada.
