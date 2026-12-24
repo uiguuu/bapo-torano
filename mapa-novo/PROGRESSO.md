@@ -24,36 +24,33 @@ Bapo Torano é um jogo de navegador (TypeScript, Three.js, Vite, um HTML único 
 5. Jogo simples, sem mecânica nova.
 
 ## Pronto e conferido
-- **Compila, empacota e abre** no Edge sem erro no console. `Mapa-novo.html` tem 1223 KB.
+- **Compila, empacota e abre** no Edge sem erro no console. `Mapa-novo.html` tem 1229 KB.
 - **O bairro:** duas avenidas, dois escadões, uma ladeira no fundo, feira, praça com coreto, campinho e 15 lugares abertos, vistos em foto um por um.
 - **1000 moradores, 1000 nomes**, todos em ponto livre e alcançável (sementes 1, 2 e 3).
 - **Trânsito e bombeiros nas duas avenidas**, com teste para cada uma.
 - **Receitas:** 30 pedidos de cada uma passam no teste. O restaurante passou em 300 de 300; as outras, em 100 de 100.
 - **Voltar no tempo** dá o mesmo estado, no Node: sementes 1, 3, 4 a 10, 14 e 16.
-- **Fiscal na rodada inteira**, 10 sementes: 7 sem nada de errado (1, 4, 7, 8, 9, 14 e 16). A 5 não acaba; a 6 e a 10 têm uma cadeira abaixo do chão, e o fiscal parou ali (aos 310 e 125 s). Veja os problemas. Ninguém preso no que foi conferido.
+- **Fiscal na rodada inteira, com o bairro sorteado:** 30 sementes (1 a 30) até o fim, todas acabam, nada impossível, ninguém preso.
+- **Suíte inteira:** 169 testes, todos passam no código final.
+- **Mesma rodada no Node e no navegador:** assinaturas iguais aos 20 s, sementes 3 e 58, no Chromium.
 - **Trânsito da Ladeira e do quarteirão:** `volante.test.ts` e `transito.test.ts` passaram depois da mudança das avenidas.
 - **Testes de ouro das versões 3, 4, 5 e 6:** todos passam com o código final. Os outros mapas não mudaram.
 - **Arquitetura:** passa.
 - **Ensaio na V10:** com `integrar-v10.diff`, as fontes da V10 passam no `tsc`. Um ensaio de minutos antes, igual fora a guia da feira, o lote mínimo do restaurante e os testes, também empacotou; vi a abertura e o começo da rodada no Edge.
 
 ## Pronto e não conferido
-- **Câmera automática:** medida em 6 sementes com o contágio atual. Acha as brigas, mas troca demais de lugar (veja os problemas). Não foi vista em vídeo.
-- **Ritmo da rodada:** 19 sementes no bairro fixo. 18 dentro do alvo de duração, envolvidos e lugares; a 5 não acaba.
+- **Câmera automática:** medida e vista numa sequência de 16 fotos (semente 3, de 47 a 85 s): ficou na mesma praça enquanto a briga durou ali. Não foi vista em vídeo.
+- **Ritmo da rodada:** 30 sementes no bairro sorteado. 28 dentro do alvo de duração; a 6 passa (513 s) e a 10 fica a 2 s do mínimo (238 s). Envolvidos e lugares, todas dentro. O ritmo não foi visto em vídeo.
 - **V10 com a vila no meio da briga e no fim:** nunca vi essas telas. O teste que pulava para 95 s passou do limite de 60 s, com o PC ocupado.
 - **Fita, crônica, placar e resultado com 1000 pessoas:** nunca olhados.
 - **Nomes do chat na vila:** o código é o mesmo dos outros mapas; não testei com lista grande.
 
 ## O que falta, em ordem
-1. Aplicar `integrar-v10.diff` nas fontes da V10 (ver `INTEGRAR.md`), rodar `tsc` e os testes de ouro.
-2. Rodar a suíte inteira. Dos testes que já existiam, só rodei os citados acima nesta versão do código.
-3. Consertar a cadeira que quica para sempre e a que fica abaixo do chão (veja os problemas).
-4. Com o bairro mudando a cada rodada, medir 30 sementes de novo até o fim, com o fiscal.
-5. Acalmar a câmera (veja os problemas) e medir de novo: `node testes/apoio/camera-vila.ts <semente> 150`.
-6. Comparar a assinatura da mesma rodada no Node e no navegador. A nuvem consegue, se tiver um navegador.
-7. Olhar as telas da V10 com 1000: meio da briga, fim, placar, nomes do chat.
-8. **Só no PC do Igor:** quadros por segundo com 1000, antes da briga e no auge.
-9. **Só no PC do Igor:** tempo do passo com o PC livre, com `node testes/apoio/medir-vila.ts 1 150`.
-10. Fotos finais em 1920×1080: mapa inteiro, cada lugar e brigas no meio da rodada.
+1. Levar para `boteco/` o que mudou aqui depois da junção: bairro sorteado e consertos. Passos e lista em `INTEGRAR.md`.
+2. Olhar as telas do jogo com 1000: meio da briga, fim, placar, nomes do chat.
+3. **Só no PC do Igor:** quadros por segundo com 1000, antes da briga e no auge.
+4. **Só no PC do Igor:** tempo do passo com o PC livre, com `node testes/apoio/medir-vila.ts 1 150`.
+5. Fotos finais em 1920×1080: mapa inteiro, cada lugar e brigas no meio da rodada.
 
 ## Só dá para medir no PC do Igor
 A nuvem não tem placa de vídeo. Lá não valem: quadros por segundo, tempo de desenho e a comparação com as metas de 4 e 8 ms, que são para o Ryzen 5 5600G. Mesmo no PC dele, feche o resto antes: com outro programa pesado, o passo foi de 3 para 17 ms.
@@ -61,10 +58,14 @@ Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`),
 
 ## Problemas conhecidos
 - **Consertado: a rodada podia não acabar** (semente 5 do bairro fixo). Uma cadeira arremessada quica para sempre em cima dos móveis da barbearia, e `src/sim/regras/incidentes.ts:139` espera tudo pousar. O resgate em `src/sim/fisica/objetos.ts:150` empurra a cadeira contra a parede. Sem isso a rodada acabaria perto de 270 s. Conserto: `src/sim/fisica/resgate.ts`.
-- **Cadeira abaixo do chão por um instante** (sementes 6 e 10). Na 10, `separarMoveis` (`src/sim/fisica/objetos.ts:89`) empurra a cadeira para cima do coreto depois que a altura dela já foi acertada; volta ao normal em 2 passos. Conserto sugerido, sem teste: logo depois da linha 90, acertar de novo a altura dos dois móveis quando o degrau for menor que `DEGRAU`, só com `planta.assenta`. Na 6 o caso é parecido (borda da feira), mas não vi de perto.
-- **A câmera troca de lugar 9 a 12 vezes por minuto.** Quase todas as trocas vêm de duas exceções à espera de 7,5 s: gente caindo de um nível para outro (`src/jogo/camera-automatica.ts:84`, `PERTINHO` na linha 16) e briga urgente (linha 71, números na linha 25). Nas sementes 1 a 3, com `permanencia` 10, `urgente` 6, `urgencia` 14, `PERTINHO` 8 e `this.desde = m.t` na linha 85, caiu para 4 a 5,4 por minuto, com briga no quadro em 85% a 94% do tempo (antes, 89% a 99%).
+- **Consertado: cadeira abaixo do chão por um instante.** Outro móvel ou um carrinho a empurrava para cima de um degrau depois que a altura já estava acertada. `subirDegraus`, em `src/sim/fisica/objetos.ts`, acerta no fim do passo.
+- **Consertado: a câmera trocava de lugar 9 a 12 vezes por minuto.** Comparei oito jeitos em 8 bairros sorteados; os números novos estão em `NA_MULTIDAO` e `PERTINHO`, em `src/jogo/camera-automatica.ts`. Veja a tabela da câmera.
 - `src/sim/regras/incidentes.ts:122`: uma briga pode morrer cedo. Com menos de 300 envolvidos, nasce outra desavença no bar, até 3 vezes. O número está em `insiste`, em `src/sim/vila/vila.ts`.
-- **Começo lento em algumas sementes:** a metade tem menos de 75 envolvidos no primeiro minuto. O pior caso é a 14: 2 envolvidos em 1 minuto e 32 s sem golpe, porque a primeira briga morreu e a segunda demorou a nascer. Nas outras que acabam, a maior pausa vai de 5 a 16 s.
+- **Começo fraco, melhorado:** quando a primeira briga morre, a desavença seguinte nasce em menos de 1 s e quem se ofende não fica só na conversa. Em 40 bairros sorteados aconteceu em 5. O pior é o 25: a briga morre duas vezes, com 13 envolvidos em 1 minuto, mas chega a 218 aos 90 s (antes, 53).
+- **Consertado: carro parado até o fim da rodada.** Um corpo no meio da rua fechava as duas faixas, e a fila crescia atrás (até 178 s na semente 2). Agora o carro passa rente à guia e, se não couber, depois de 6 s empurra o corpo devagar, como já fazia com móvel (`src/sim/ambiente/faixa.ts`). Esperas que sobram: até 86 s, com gente viva atravessando na frente.
+- **Consertado: cadeira de rodas travada.** Depois de um empurrão fraco com o freio puxado, ela não andava mais (`src/sim/rodas/movimento.ts`). O mesmo defeito existe na Ladeira; lá não mexi, porque muda o ouro.
+- **Consertado: perseguição sem fim.** Quem trocava de alvo correndo ganhava tempo novo (`outraCorrida`, em `src/sim/regras/briga.ts`).
+- **Consertado: corpo dentro de um móvel encostado na vidraça.** `encostos`, em `src/sim/bairro/construir.ts`, não contava o vidro como parede.
 - `testes/vila.test.ts:18`: baixei de 5 para 3 o mínimo de gente ao abrir cada lugar. A barbearia é a menor e abre com 4 a 12 pessoas.
 - **Pular para um instante distante é demorado:** a rodada é refeita passo a passo, e com 1000 isso pesa.
 - `src/sim/fogo/chama.ts:23`: o limite de fogo é o dos outros mapas (9 focos por vez, 16 por rodada), e só vem uma viatura por rodada. Num mapa deste tamanho pode ser pouco.
@@ -109,7 +110,14 @@ Na nuvem valem: compilação, testes, ouro, rodadas (menos a coluna `ms/passo`),
 
 Nas 18 que acabaram: duração de 245 a 440 s, mediana 322; envolvidos de 781 a 875, mediana 844; lugares de 86% a 100%, mediana 96%; maior pausa de 5 a 32 s, mediana 11,5.
 
-**Câmera**, 150 s de cada rodada, contágio 1,25:
+**Câmera com o bairro sorteado**, da primeira briga até 180 s, 10 sementes (1, 3, 5, 9, 11, 12, 14, 20, 25 e 31):
+
+| | Antes | Agora |
+|---|---|---|
+| Trocas por minuto | 9,5 (7,4 a 11,5) | 5,4 (4,0 a 6,1) |
+| Briga no quadro | 93% | 91% |
+
+**Câmera antiga no bairro fixo**, 150 s de cada rodada, contágio 1,25:
 
 | Semente | Trocas por minuto | Briga no quadro |
 |---|---|---|
@@ -122,7 +130,18 @@ Nas 18 que acabaram: duração de 245 a 440 s, mediana 322; envolvidos de 781 a 
 
 Com contágio 1 eram 5,3 e 4 trocas nas sementes 1 e 2.
 
-- **Rodadas até o fim com o bairro sorteado** (sementes 1 a 14, na nuvem): todas terminaram, entre 267 e 422 s. Envolvidos de 806 a 871, lugares de 91% a 96%, maior pausa de 19 s.
+**Rodadas até o fim com o bairro sorteado**, sementes 1 a 30, com o fiscal em cada passo (lista em `medicoes/vila/bairro-sorteado-1-a-30.txt`; comando: `node testes/apoio/fiscal-vila.ts 1-30`):
+
+| | Menor | Mediana | Maior |
+|---|---|---|---|
+| Duração | 238 s | 348 s | 513 s |
+| Envolvidos | 782 | 851 | 883 |
+| Lugares com briga | 91% | 96% | 100% |
+| Envolvidos no primeiro minuto | 13 | 116 | 284 |
+| Maior pausa sem golpe | 6 s | 12 s | 25 s |
+| Trocas de câmera por minuto, rodada inteira | 3,8 | 5,2 | 6,2 |
+| Briga no quadro, rodada inteira | 73% | 82% | 90% |
+
 - **Simulação:** a única medida com o PC livre é antiga (semente 1, 80 s, contágio 2,6, antes do trânsito na segunda avenida): típico 3,1 ms, 95% abaixo de 5,8, 99% abaixo de 8,6. Refazer.
 - **Quadros por segundo:** nunca medidos.
 
@@ -159,6 +178,8 @@ npm run build                                   # compila e grava Mapa-novo.html
 node --test testes/vila.test.ts                 # o mapa (alguns minutos)
 node --test testes/bairros.test.ts              # o sorteio; BAIRROS=200 na frente confere 200 bairros
 node --test testes/resgate.test.ts              # nenhum móvel fica no ar para sempre
+node --test testes/degrau.test.ts testes/passagem.test.ts testes/freio.test.ts testes/trocas.test.ts  # os consertos
+node testes/apoio/fiscal-vila.ts 1-30           # rodadas até o fim com o fiscal, a câmera e o trânsito
 node --test testes/receitas.test.ts testes/arquitetura.test.ts
 node --test testes/ouro.test.ts testes/ouro-v4.test.ts testes/ouro-v5.test.ts testes/ouro-v6.test.ts
 npm test                                        # tudo; demora
