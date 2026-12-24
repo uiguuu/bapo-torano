@@ -1,0 +1,749 @@
+{
+ "oque": "V10, V11 inicial (4e68c59) e V11 leve (3acc854), mesma rodada e mesmo instante. Medido na nuvem em 24/12/2026, sem placa de vídeo, 1080p.",
+ "contagens": {
+  "oque": "Exatas. Média por quadro em 60 quadros; sombraRefeita é o total nos 60. Não dependem do computador.",
+  "cenas": [
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V10",
+    "briga": 12,
+    "triangulos": 610226,
+    "chamadas": 256,
+    "triSombra": 198938,
+    "chSombra": 60,
+    "sombraRefeita": 60,
+    "bytesBuffer": 254209,
+    "bytesTextura": 30720,
+    "bytesUniforme": 20942,
+    "chamadasGL": 1094,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "briga": 12,
+    "triangulos": 407963,
+    "chamadas": 174,
+    "triSombra": 198938,
+    "chSombra": 60,
+    "sombraRefeita": 60,
+    "bytesBuffer": 53701,
+    "bytesTextura": 30720,
+    "bytesUniforme": 18283,
+    "chamadasGL": 847,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "briga": 12,
+    "triangulos": 246752,
+    "chamadas": 151,
+    "triSombra": 88312,
+    "chSombra": 36,
+    "sombraRefeita": 1,
+    "bytesBuffer": 53892,
+    "bytesTextura": 30720,
+    "bytesUniforme": 17098,
+    "chamadasGL": 794,
+    "nivel": 0,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V10",
+    "briga": 12,
+    "triangulos": 437219,
+    "chamadas": 152,
+    "triSombra": 166340,
+    "chSombra": 60,
+    "sombraRefeita": 60,
+    "bytesBuffer": 249655,
+    "bytesTextura": 30720,
+    "bytesUniforme": 7758,
+    "chamadasGL": 603,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V11 inicial",
+    "briga": 12,
+    "triangulos": 302755,
+    "chamadas": 112,
+    "triSombra": 166340,
+    "chSombra": 60,
+    "sombraRefeita": 60,
+    "bytesBuffer": 17422,
+    "bytesTextura": 30720,
+    "bytesUniforme": 7219,
+    "chamadasGL": 470,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V11 leve",
+    "briga": 12,
+    "triangulos": 232101,
+    "chamadas": 86,
+    "triSombra": 95684,
+    "chSombra": 34,
+    "sombraRefeita": 0,
+    "bytesBuffer": 17437,
+    "bytesTextura": 30720,
+    "bytesUniforme": 5875,
+    "chamadasGL": 408,
+    "nivel": 0,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V10",
+    "briga": 12,
+    "triangulos": 337719,
+    "chamadas": 134,
+    "triSombra": 134478,
+    "chSombra": 59,
+    "sombraRefeita": 60,
+    "bytesBuffer": 249335,
+    "bytesTextura": 30720,
+    "bytesUniforme": 5142,
+    "chamadasGL": 506,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "briga": 12,
+    "triangulos": 236750,
+    "chamadas": 101,
+    "triSombra": 134478,
+    "chSombra": 59,
+    "sombraRefeita": 60,
+    "bytesBuffer": 11852,
+    "bytesTextura": 30720,
+    "bytesUniforme": 4875,
+    "chamadasGL": 382,
+    "nivel": null,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "briga": 12,
+    "triangulos": 166088,
+    "chamadas": 75,
+    "triSombra": 63822,
+    "chSombra": 33,
+    "sombraRefeita": 0,
+    "bytesBuffer": 11669,
+    "bytesTextura": 30720,
+    "bytesUniforme": 3531,
+    "chamadasGL": 320,
+    "nivel": 0,
+    "ass": "2974:fcdec76f"
+   },
+   {
+    "mapa": "vila",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "briga": 73,
+    "triangulos": 2065730,
+    "chamadas": 425,
+    "triSombra": 1001726,
+    "chSombra": 121,
+    "sombraRefeita": 60,
+    "bytesBuffer": 556925,
+    "bytesTextura": 0,
+    "bytesUniforme": 55865,
+    "chamadasGL": 2169,
+    "nivel": null,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "vila",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "briga": 73,
+    "triangulos": 1047512,
+    "chamadas": 349,
+    "triSombra": 406243,
+    "chSombra": 45,
+    "sombraRefeita": 1,
+    "bytesBuffer": 557078,
+    "bytesTextura": 0,
+    "bytesUniforme": 52084,
+    "chamadasGL": 1971,
+    "nivel": 0,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "vila",
+    "cam": "media",
+    "versao": "V11 inicial",
+    "briga": 73,
+    "triangulos": 814643,
+    "chamadas": 241,
+    "triSombra": 468414,
+    "chSombra": 121,
+    "sombraRefeita": 60,
+    "bytesBuffer": 190950,
+    "bytesTextura": 0,
+    "bytesUniforme": 22107,
+    "chamadasGL": 1056,
+    "nivel": null,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "vila",
+    "cam": "media",
+    "versao": "V11 leve",
+    "briga": 73,
+    "triangulos": 560502,
+    "chamadas": 147,
+    "triSombra": 214262,
+    "chSombra": 27,
+    "sombraRefeita": 0,
+    "bytesBuffer": 191197,
+    "bytesTextura": 0,
+    "bytesUniforme": 17179,
+    "chamadasGL": 810,
+    "nivel": 0,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "vila",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "briga": 73,
+    "triangulos": 574433,
+    "chamadas": 172,
+    "triSombra": 381812,
+    "chSombra": 120,
+    "sombraRefeita": 60,
+    "bytesBuffer": 119835,
+    "bytesTextura": 0,
+    "bytesUniforme": 9624,
+    "chamadasGL": 631,
+    "nivel": null,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "vila",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "briga": 73,
+    "triangulos": 319392,
+    "chamadas": 77,
+    "triSombra": 126808,
+    "chSombra": 25,
+    "sombraRefeita": 0,
+    "bytesBuffer": 119216,
+    "bytesTextura": 0,
+    "bytesUniforme": 4632,
+    "chamadasGL": 383,
+    "nivel": 0,
+    "ass": "4054:4880afd3"
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V10",
+    "briga": 72,
+    "triangulos": 3363241,
+    "chamadas": 64,
+    "triSombra": 1100918,
+    "chSombra": 16,
+    "sombraRefeita": 60,
+    "bytesBuffer": 1106896,
+    "bytesTextura": 0,
+    "bytesUniforme": 724,
+    "chamadasGL": 292,
+    "nivel": null,
+    "ass": "1894:89660ee4"
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "briga": 72,
+    "triangulos": 2256813,
+    "chamadas": 44,
+    "triSombra": 1100918,
+    "chSombra": 16,
+    "sombraRefeita": 60,
+    "bytesBuffer": 575404,
+    "bytesTextura": 0,
+    "bytesUniforme": 544,
+    "chamadasGL": 211,
+    "nivel": null,
+    "ass": "1894:89660ee4"
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "briga": 72,
+    "triangulos": 1398308,
+    "chamadas": 43,
+    "triSombra": 664406,
+    "chSombra": 15,
+    "sombraRefeita": 0,
+    "bytesBuffer": 575643,
+    "bytesTextura": 0,
+    "bytesUniforme": 544,
+    "chamadasGL": 210,
+    "nivel": 0,
+    "ass": "1894:89660ee4"
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V10",
+    "briga": 72,
+    "triangulos": 652288,
+    "chamadas": 60,
+    "triSombra": 212454,
+    "chSombra": 15,
+    "sombraRefeita": 60,
+    "bytesBuffer": 978896,
+    "bytesTextura": 0,
+    "bytesUniforme": 724,
+    "chamadasGL": 280,
+    "nivel": null,
+    "ass": "1894:89660ee4"
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "briga": 72,
+    "triangulos": 434331,
+    "chamadas": 41,
+    "triSombra": 212454,
+    "chSombra": 15,
+    "sombraRefeita": 60,
+    "bytesBuffer": 45009,
+    "bytesTextura": 0,
+    "bytesUniforme": 544,
+    "chamadasGL": 199,
+    "nivel": null,
+    "ass": "1894:89660ee4"
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "briga": 72,
+    "triangulos": 375818,
+    "chamadas": 40,
+    "triSombra": 153942,
+    "chSombra": 14,
+    "sombraRefeita": 0,
+    "bytesBuffer": 44857,
+    "bytesTextura": 0,
+    "bytesUniforme": 544,
+    "chamadasGL": 198,
+    "nivel": 0,
+    "ass": "1894:89660ee4"
+   }
+  ]
+ },
+ "processador": {
+  "oque": "Indicação. Milissegundos de processador do JavaScript por quadro, sem a placa: 40 blocos de 30 quadros, versões alternadas, com outro programa usando os mesmos núcleos. preparo é o total sem a simulação. A razão é cada versão dividida pela leve, no mesmo bloco: mediana, 10% e 90%.",
+  "cenas": [
+   {
+    "mapa": "ladeira",
+    "cam": "simulacao",
+    "versao": "V10",
+    "total": 0.42,
+    "razaoTotal": [
+     1.14,
+     0.88,
+     1.37
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "simulacao",
+    "versao": "V11 inicial",
+    "total": 0.39,
+    "razaoTotal": [
+     0.99,
+     0.67,
+     1.44
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "simulacao",
+    "versao": "V11 leve",
+    "total": 0.4,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V10",
+    "total": 3.4,
+    "preparo": 2.68,
+    "razaoTotal": [
+     1.35,
+     1.16,
+     1.76
+    ],
+    "razaoPreparo": [
+     1.42,
+     1.15,
+     1.82
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "total": 2.37,
+    "preparo": 1.77,
+    "razaoTotal": [
+     0.97,
+     0.82,
+     1.17
+    ],
+    "razaoPreparo": [
+     0.95,
+     0.75,
+     1.14
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "total": 2.49,
+    "preparo": 1.85,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V10",
+    "total": 2.41,
+    "preparo": 1.75,
+    "razaoTotal": [
+     1.37,
+     1.07,
+     1.83
+    ],
+    "razaoPreparo": [
+     1.53,
+     1.18,
+     1.99
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V11 inicial",
+    "total": 1.76,
+    "preparo": 1.17,
+    "razaoTotal": [
+     1,
+     0.78,
+     1.27
+    ],
+    "razaoPreparo": [
+     1.06,
+     0.78,
+     1.26
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "media",
+    "versao": "V11 leve",
+    "total": 1.76,
+    "preparo": 1.13,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V10",
+    "total": 2.22,
+    "preparo": 1.61,
+    "razaoTotal": [
+     1.4,
+     1.17,
+     1.73
+    ],
+    "razaoPreparo": [
+     1.67,
+     1.36,
+     2.03
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "total": 1.64,
+    "preparo": 0.99,
+    "razaoTotal": [
+     0.99,
+     0.84,
+     1.25
+    ],
+    "razaoPreparo": [
+     1,
+     0.83,
+     1.23
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "ladeira",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "total": 1.64,
+    "preparo": 1.02,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "simulacao",
+    "versao": "V11 inicial",
+    "total": 4.35,
+    "razaoTotal": [
+     0.96,
+     0.77,
+     1.26
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "simulacao",
+    "versao": "V11 leve",
+    "total": 4.71,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "total": 13.21,
+    "preparo": 7.76,
+    "razaoTotal": [
+     1.01,
+     0.85,
+     1.21
+    ],
+    "razaoPreparo": [
+     1.02,
+     0.84,
+     1.22
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "total": 13.17,
+    "preparo": 7.32,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "media",
+    "versao": "V11 inicial",
+    "total": 10.89,
+    "preparo": 4.99,
+    "razaoTotal": [
+     1,
+     0.85,
+     1.27
+    ],
+    "razaoPreparo": [
+     1,
+     0.83,
+     1.24
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "media",
+    "versao": "V11 leve",
+    "total": 10.75,
+    "preparo": 4.88,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "total": 8.25,
+    "preparo": 3.13,
+    "razaoTotal": [
+     0.98,
+     0.86,
+     1.21
+    ],
+    "razaoPreparo": [
+     1.06,
+     0.89,
+     1.23
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "vila",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "total": 8.11,
+    "preparo": 3,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "simulacao",
+    "versao": "V10",
+    "total": 2.55,
+    "razaoTotal": [
+     0.98,
+     0.86,
+     1.28
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "simulacao",
+    "versao": "V11 inicial",
+    "total": 2.43,
+    "razaoTotal": [
+     0.98,
+     0.84,
+     1.13
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "simulacao",
+    "versao": "V11 leve",
+    "total": 2.53,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V10",
+    "total": 10.82,
+    "preparo": 7.17,
+    "razaoTotal": [
+     1.51,
+     1.2,
+     1.79
+    ],
+    "razaoPreparo": [
+     1.92,
+     1.58,
+     2.33
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V11 inicial",
+    "total": 6.95,
+    "preparo": 3.52,
+    "razaoTotal": [
+     0.98,
+     0.86,
+     1.15
+    ],
+    "razaoPreparo": [
+     0.97,
+     0.82,
+     1.2
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "geral",
+    "versao": "V11 leve",
+    "total": 7.23,
+    "preparo": 3.78,
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V10",
+    "total": 11.03,
+    "preparo": 7.33,
+    "razaoTotal": [
+     1.98,
+     1.6,
+     2.82
+    ],
+    "razaoPreparo": [
+     3.64,
+     2.71,
+     5.13
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V11 inicial",
+    "total": 4.89,
+    "preparo": 1.6,
+    "razaoTotal": [
+     0.96,
+     0.64,
+     1.23
+    ],
+    "razaoPreparo": [
+     0.82,
+     0.57,
+     1.16
+    ],
+    "mesmaRodada": true
+   },
+   {
+    "mapa": "patio",
+    "cam": "perto",
+    "versao": "V11 leve",
+    "total": 5.73,
+    "preparo": 2.19,
+    "mesmaRodada": true
+   }
+  ]
+ }
+}

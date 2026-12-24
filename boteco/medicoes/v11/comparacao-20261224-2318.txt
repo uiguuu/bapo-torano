@@ -1,0 +1,86 @@
+Bapo Torano, comparação de versões, 24/12/2026, 23:18:17
+Computador: Intel(R) Xeon(R) Processor @ 2.30GHz, 16 GB. Navegador 159.0.8154.112.
+Placa: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+Aviso: sem placa de vídeo. Os tempos servem só de indicação.
+
+Abertura, processador normal
+  até a tela inicial: V10 1,95 s | V11 inicial 2,47 s | agora 0,28 s
+      agora contra V10: 6,9x mais rápido (de 5,5 a 9,3)
+      agora contra V11 inicial: 8,7x mais rápido (de 7,7 a 10,4)
+  até a rodada na tela: V10 2,75 s | V11 inicial 3,19 s | agora 3,48 s
+      agora contra V10: 1,2x mais demorado (de 1,1 a 1,5)
+      agora contra V11 inicial: sem diferença clara (de 0,9 a 1,1)
+
+Ladeira, geral, processador normal
+  quadro inteiro: V10 156,5 ms | V11 inicial 147,9 ms | agora 104,0 ms
+      agora contra V10: 1,5x mais leve (de 1,3 a 1,8)
+      agora contra V11 inicial: 1,3x mais leve (de 1,2 a 1,6)
+  só processador: V10 6,3 ms | V11 inicial 6,1 ms | agora 6,7 ms
+      agora contra V10: sem diferença clara (de 0,6 a 1,3)
+      agora contra V11 inicial: sem diferença clara (de 0,6 a 1,4)
+  só placa: este navegador não informa
+
+Ladeira, de perto, processador normal
+  quadro inteiro: V10 128,0 ms | V11 inicial 104,4 ms | agora 71,4 ms
+      agora contra V10: 1,7x mais leve (de 1,4 a 2,0)
+      agora contra V11 inicial: 1,5x mais leve (de 1,2 a 1,5)
+  só processador: V10 5,5 ms | V11 inicial 3,3 ms | agora 2,4 ms
+      agora contra V10: 1,5x mais leve (de 1,3 a 3,0)
+      agora contra V11 inicial: sem diferença clara (de 0,8 a 1,5)
+  só placa: este navegador não informa
+
+Vila com 1000, geral, processador normal
+  quadro inteiro: V11 inicial 392,0 ms | agora 243,8 ms
+      agora contra V11 inicial: 1,5x mais leve (de 1,2 a 1,8)
+  só processador: V11 inicial 32,6 ms | agora 32,5 ms
+      agora contra V11 inicial: sem diferença clara (de 0,6 a 1,3)
+  só placa: este navegador não informa
+
+Vila com 1000, de perto, processador normal
+  quadro inteiro: V11 inicial 160,8 ms | agora 113,4 ms
+      agora contra V11 inicial: 1,4x mais leve (de 1,3 a 1,5)
+  só processador: V11 inicial 12,2 ms | agora 12,3 ms
+      agora contra V11 inicial: sem diferença clara (de 0,5 a 1,8)
+  só placa: este navegador não informa
+
+Pátio com 1000, geral, processador normal
+  quadro inteiro: V10 492,5 ms | V11 inicial 385,1 ms | agora 302,1 ms
+      agora contra V10: 1,7x mais leve (de 1,4 a 1,9)
+      agora contra V11 inicial: 1,3x mais leve (de 1,2 a 1,5)
+  só processador: V10 16,0 ms | V11 inicial 11,5 ms | agora 11,7 ms
+      agora contra V10: 1,5x mais leve (de 1,2 a 1,6)
+      agora contra V11 inicial: sem diferença clara (de 0,8 a 1,3)
+  só placa: este navegador não informa
+
+Pátio com 1000, de perto, processador normal
+  quadro inteiro: V10 158,0 ms | V11 inicial 137,7 ms | agora 110,7 ms
+      agora contra V10: sem diferença clara (de 1,0 a 1,6)
+      agora contra V11 inicial: sem diferença clara (de 0,8 a 1,4)
+  só processador: V10 12,4 ms | V11 inicial 7,8 ms | agora 6,7 ms
+      agora contra V10: 2,0x mais leve (de 1,4 a 2,5)
+      agora contra V11 inicial: sem diferença clara (de 0,8 a 1,6)
+  só placa: este navegador não informa
+
+RESUMO. "2,0x mais leve" é metade do tempo por quadro. Entre parênteses, a faixa das repetições. O FPS deste teste não passa de 60.
+Abertura até a tela inicial, processador normal
+    agora contra V10: 6,9x mais rápido (de 5,5 a 9,3)
+    agora contra V11 inicial: 8,7x mais rápido (de 7,7 a 10,4)
+Abertura até a rodada na tela, processador normal
+    agora contra V10: 1,2x mais demorado (de 1,1 a 1,5)
+    agora contra V11 inicial: sem diferença clara (de 0,9 a 1,1)
+Ladeira, geral, processador normal
+    agora contra V10: 1,5x mais leve (de 1,3 a 1,8)
+    agora contra V11 inicial: 1,3x mais leve (de 1,2 a 1,6)
+Ladeira, de perto, processador normal
+    agora contra V10: 1,7x mais leve (de 1,4 a 2,0)
+    agora contra V11 inicial: 1,5x mais leve (de 1,2 a 1,5)
+Vila com 1000, geral, processador normal
+    agora contra V11 inicial: 1,5x mais leve (de 1,2 a 1,8)
+Vila com 1000, de perto, processador normal
+    agora contra V11 inicial: 1,4x mais leve (de 1,3 a 1,5)
+Pátio com 1000, geral, processador normal
+    agora contra V10: 1,7x mais leve (de 1,4 a 1,9)
+    agora contra V11 inicial: 1,3x mais leve (de 1,2 a 1,5)
+Pátio com 1000, de perto, processador normal
+    agora contra V10: sem diferença clara (de 1,0 a 1,6)
+    agora contra V11 inicial: sem diferença clara (de 0,8 a 1,4)

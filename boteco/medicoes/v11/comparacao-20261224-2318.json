@@ -1,0 +1,1387 @@
+{
+ "quando": "2026-12-24T23:18:17.550Z",
+ "curto": false,
+ "computador": "Intel(R) Xeon(R) Processor @ 2.30GHz, 16 GB",
+ "versoes": [
+  "V10",
+  "V11 inicial",
+  "agora"
+ ],
+ "lugares": [
+  {
+   "lugar": "Ladeira",
+   "vista": "geral",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V10",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 141.75999999996276,
+       "processador": 5.099999999813735,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 147.22999999988824,
+       "processador": 5.55,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 158.63000000007452,
+       "processador": 8.719999999925495,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 188.8199999999255,
+       "processador": 4.2,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 155,
+       "processador": 7.8900000000372525,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 155.8300000000745,
+       "processador": 6.25,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 162.20999999996275,
+       "processador": 7.0499999998137355,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 156.45,
+       "processador": 3.75,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 154.60999999996275,
+       "processador": 10.630000000074507,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 144.4699999999255,
+       "processador": 4.45,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 189.2699999999255,
+       "processador": 7.8599999999627475,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 185.9,
+       "processador": 4.9,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    },
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 152.35999999996275,
+       "processador": 4.980000000074506,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 139.95999999996275,
+       "processador": 8.86999999973923,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 147.94000000003726,
+       "processador": 7.509999999962747,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 169.72999999988824,
+       "processador": 7.3,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 194.8,
+       "processador": 5.610000000149012,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 152.610000000149,
+       "processador": 5.6400000000372525,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 174.3,
+       "processador": 6.95,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 136.94000000003726,
+       "processador": 7.720000000111758,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 134.70999999996275,
+       "processador": 4.909999999962747,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 133.5,
+       "processador": 4.3299999998882415,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 130.2699999999255,
+       "processador": 6.119999999925494,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 130.12999999988824,
+       "processador": 3.9099999999627473,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 94.95,
+       "processador": 3.890000000037253,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 104.97000000011175,
+       "processador": 8.95,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 117.78000000007451,
+       "processador": 7.7,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 103.99000000003726,
+       "processador": 4.019999999925494,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 100.62999999988824,
+       "processador": 3.9399999998509885,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 128.84000000003726,
+       "processador": 6.809999999962747,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 128.49000000003724,
+       "processador": 5.380000000074506,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 102.54000000003725,
+       "processador": 7.4,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 102.22999999988824,
+       "processador": 8.159999999962746,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 97.9300000000745,
+       "processador": 6.15,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 98.39000000003725,
+       "processador": 6.669999999925494,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 105.85999999996275,
+       "processador": 6.019999999925494,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lugar": "Ladeira",
+   "vista": "de perto",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V10",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 137.0699999999255,
+       "processador": 5.159999999962747,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 133.9199999999255,
+       "processador": 3.6599999999627473,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 158.1,
+       "processador": 3.4100000001490116,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 105.51999999992549,
+       "processador": 2.3299999998882415,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 112.90999999996275,
+       "processador": 3.179999999888241,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 113.49000000003726,
+       "processador": 2.65,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 139.0199999999255,
+       "processador": 9.489999999850989,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 126.15999999996275,
+       "processador": 6.360000000149012,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 114.1199999999255,
+       "processador": 7.8599999999627475,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 135.46000000014902,
+       "processador": 5.45,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 109.66000000014901,
+       "processador": 7.160000000149012,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 127.97999999988824,
+       "processador": 10.379999999888241,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    },
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 143.60999999996275,
+       "processador": 2.759999999962747,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 101.80999999996274,
+       "processador": 3.2700000001117586,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 99.55999999996274,
+       "processador": 2.190000000037253,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 98.71000000014901,
+       "processador": 1.9500000001862645,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 109.32000000011176,
+       "processador": 1.8200000001117587,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 104.10999999996275,
+       "processador": 1.7800000000745058,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 103.89000000003725,
+       "processador": 2.3400000000372527,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 113.22999999988824,
+       "processador": 5.019999999925494,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 114.52000000011176,
+       "processador": 6.9,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 101.3199999999255,
+       "processador": 4.309999999962747,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 106.989999999851,
+       "processador": 4.679999999888241,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 104.35999999996275,
+       "processador": 5.990000000037253,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 73.05999999996274,
+       "processador": 2.1,
+       "placa": null,
+       "assinatura": "2904:de964046"
+      },
+      {
+       "quadro": 68.77999999988825,
+       "processador": 2.1199999999254944,
+       "placa": null,
+       "assinatura": "2914:ac14bdb2"
+      },
+      {
+       "quadro": 73.77000000011176,
+       "processador": 2.25,
+       "placa": null,
+       "assinatura": "2924:80322048"
+      },
+      {
+       "quadro": 69.8199999999255,
+       "processador": 1.5099999999627471,
+       "placa": null,
+       "assinatura": "2934:88f7a8d8"
+      },
+      {
+       "quadro": 70.96999999992549,
+       "processador": 2.259999999962747,
+       "placa": null,
+       "assinatura": "2944:2474a386"
+      },
+      {
+       "quadro": 69.32000000011176,
+       "processador": 2.35,
+       "placa": null,
+       "assinatura": "2954:c4522597"
+      },
+      {
+       "quadro": 70.59000000003725,
+       "processador": 2.219999999925494,
+       "placa": null,
+       "assinatura": "2964:e087951c"
+      },
+      {
+       "quadro": 74.26999999992549,
+       "processador": 4.259999999962747,
+       "placa": null,
+       "assinatura": "2974:fcdec76f"
+      },
+      {
+       "quadro": 98.57000000011176,
+       "processador": 5.2,
+       "placa": null,
+       "assinatura": "2984:f68f3d0f"
+      },
+      {
+       "quadro": 71.3800000000745,
+       "processador": 4.320000000111759,
+       "placa": null,
+       "assinatura": "2994:98a98b91"
+      },
+      {
+       "quadro": 69.6,
+       "processador": 4.1400000000372525,
+       "placa": null,
+       "assinatura": "3004:5fe4b953"
+      },
+      {
+       "quadro": 90.760000000149,
+       "processador": 3.4100000001490116,
+       "placa": null,
+       "assinatura": "3014:34cfb081"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lugar": "Vila com 1000",
+   "vista": "geral",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 346,
+       "processador": 34.95999999996275,
+       "placa": null,
+       "assinatura": "3984:f203e5"
+      },
+      {
+       "quadro": 383.02000000011174,
+       "processador": 46.1,
+       "placa": null,
+       "assinatura": "3994:3de1718d"
+      },
+      {
+       "quadro": 476.57999999988823,
+       "processador": 40.09000000003725,
+       "placa": null,
+       "assinatura": "4004:e77aeb5c"
+      },
+      {
+       "quadro": 420.27000000011174,
+       "processador": 48.519999999925496,
+       "placa": null,
+       "assinatura": "4014:d940904d"
+      },
+      {
+       "quadro": 434.40999999996274,
+       "processador": 30.13999999985099,
+       "placa": null,
+       "assinatura": "4024:d98603cd"
+      },
+      {
+       "quadro": 409.19000000003723,
+       "processador": 31.62000000011176,
+       "placa": null,
+       "assinatura": "4034:b79c50ec"
+      },
+      {
+       "quadro": 348.62999999988824,
+       "processador": 34.02999999988824,
+       "placa": null,
+       "assinatura": "4044:ef0b779b"
+      },
+      {
+       "quadro": 392.0300000000745,
+       "processador": 19.52999999988824,
+       "placa": null,
+       "assinatura": "4054:4880afd3"
+      },
+      {
+       "quadro": 408.810000000149,
+       "processador": 29.109999999962746,
+       "placa": null,
+       "assinatura": "4064:7b261943"
+      },
+      {
+       "quadro": 357.15,
+       "processador": 32.56999999992549,
+       "placa": null,
+       "assinatura": "4074:d86cc704"
+      },
+      {
+       "quadro": 308.789999999851,
+       "processador": 23.63999999985099,
+       "placa": null,
+       "assinatura": "4084:4085bd10"
+      },
+      {
+       "quadro": 334.4199999999255,
+       "processador": 20.880000000074507,
+       "placa": null,
+       "assinatura": "4094:a7a292f1"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 311.839999999851,
+       "processador": 30.37999999988824,
+       "placa": null,
+       "assinatura": "3984:f203e5"
+      },
+      {
+       "quadro": 314.0199999999255,
+       "processador": 43.019999999925496,
+       "placa": null,
+       "assinatura": "3994:3de1718d"
+      },
+      {
+       "quadro": 274.95,
+       "processador": 30.240000000037252,
+       "placa": null,
+       "assinatura": "4004:e77aeb5c"
+      },
+      {
+       "quadro": 232.69000000003726,
+       "processador": 30.330000000074506,
+       "placa": null,
+       "assinatura": "4014:d940904d"
+      },
+      {
+       "quadro": 210.1,
+       "processador": 26.45,
+       "placa": null,
+       "assinatura": "4024:d98603cd"
+      },
+      {
+       "quadro": 321.8,
+       "processador": 42.519999999925496,
+       "placa": null,
+       "assinatura": "4034:b79c50ec"
+      },
+      {
+       "quadro": 243.81000000014902,
+       "processador": 37.03000000007451,
+       "placa": null,
+       "assinatura": "4044:ef0b779b"
+      },
+      {
+       "quadro": 311.82999999988823,
+       "processador": 37.4,
+       "placa": null,
+       "assinatura": "4054:4880afd3"
+      },
+      {
+       "quadro": 231.20999999996275,
+       "processador": 32.53000000007451,
+       "placa": null,
+       "assinatura": "4064:7b261943"
+      },
+      {
+       "quadro": 211.43999999985098,
+       "processador": 29.819999999925493,
+       "placa": null,
+       "assinatura": "4074:d86cc704"
+      },
+      {
+       "quadro": 239.0800000000745,
+       "processador": 27.209999999962747,
+       "placa": null,
+       "assinatura": "4084:4085bd10"
+      },
+      {
+       "quadro": 230.55,
+       "processador": 34.3800000000745,
+       "placa": null,
+       "assinatura": "4094:a7a292f1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lugar": "Vila com 1000",
+   "vista": "de perto",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 158.1,
+       "processador": 16.219999999925495,
+       "placa": null,
+       "assinatura": "3984:f203e5"
+      },
+      {
+       "quadro": 174.71000000014902,
+       "processador": 10.160000000149012,
+       "placa": null,
+       "assinatura": "3994:3de1718d"
+      },
+      {
+       "quadro": 179.20999999996275,
+       "processador": 13.690000000037253,
+       "placa": null,
+       "assinatura": "4004:e77aeb5c"
+      },
+      {
+       "quadro": 154.87000000011176,
+       "processador": 11.930000000074505,
+       "placa": null,
+       "assinatura": "4014:d940904d"
+      },
+      {
+       "quadro": 145.2699999999255,
+       "processador": 8.85,
+       "placa": null,
+       "assinatura": "4024:d98603cd"
+      },
+      {
+       "quadro": 146.3300000000745,
+       "processador": 12.380000000074507,
+       "placa": null,
+       "assinatura": "4034:b79c50ec"
+      },
+      {
+       "quadro": 160.77000000011176,
+       "processador": 9.459999999962747,
+       "placa": null,
+       "assinatura": "4044:ef0b779b"
+      },
+      {
+       "quadro": 157.62000000011176,
+       "processador": 18.080000000074506,
+       "placa": null,
+       "assinatura": "4054:4880afd3"
+      },
+      {
+       "quadro": 156.70999999996275,
+       "processador": 12.190000000037253,
+       "placa": null,
+       "assinatura": "4064:7b261943"
+      },
+      {
+       "quadro": 165.3300000000745,
+       "processador": 17.31000000014901,
+       "placa": null,
+       "assinatura": "4074:d86cc704"
+      },
+      {
+       "quadro": 162.839999999851,
+       "processador": 12.1,
+       "placa": null,
+       "assinatura": "4084:4085bd10"
+      },
+      {
+       "quadro": 178.7699999999255,
+       "processador": 9.190000000037253,
+       "placa": null,
+       "assinatura": "4094:a7a292f1"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 107.20999999996275,
+       "processador": 11.620000000111759,
+       "placa": null,
+       "assinatura": "3984:f203e5"
+      },
+      {
+       "quadro": 129.65,
+       "processador": 13.390000000037253,
+       "placa": null,
+       "assinatura": "3994:3de1718d"
+      },
+      {
+       "quadro": 145.9699999999255,
+       "processador": 13.979999999888241,
+       "placa": null,
+       "assinatura": "4004:e77aeb5c"
+      },
+      {
+       "quadro": 109.3199999999255,
+       "processador": 9.809999999962747,
+       "placa": null,
+       "assinatura": "4014:d940904d"
+      },
+      {
+       "quadro": 109.04000000003725,
+       "processador": 16.519999999925496,
+       "placa": null,
+       "assinatura": "4024:d98603cd"
+      },
+      {
+       "quadro": 113.37999999988824,
+       "processador": 9.059999999962747,
+       "placa": null,
+       "assinatura": "4034:b79c50ec"
+      },
+      {
+       "quadro": 117.43999999985098,
+       "processador": 19.4,
+       "placa": null,
+       "assinatura": "4044:ef0b779b"
+      },
+      {
+       "quadro": 110.1699999999255,
+       "processador": 10.140000000037253,
+       "placa": null,
+       "assinatura": "4054:4880afd3"
+      },
+      {
+       "quadro": 113.57999999988824,
+       "processador": 12.319999999925495,
+       "placa": null,
+       "assinatura": "4064:7b261943"
+      },
+      {
+       "quadro": 111.79000000003725,
+       "processador": 8.869999999925493,
+       "placa": null,
+       "assinatura": "4074:d86cc704"
+      },
+      {
+       "quadro": 106.84000000003725,
+       "processador": 12.340000000037254,
+       "placa": null,
+       "assinatura": "4084:4085bd10"
+      },
+      {
+       "quadro": 128.79000000003725,
+       "processador": 9.75,
+       "placa": null,
+       "assinatura": "4094:a7a292f1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lugar": "Pátio com 1000",
+   "vista": "geral",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V10",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 501.9199999999255,
+       "processador": 18.840000000037254,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 456,
+       "processador": 16.770000000111757,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 408.289999999851,
+       "processador": 15.519999999925494,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 442.7,
+       "processador": 12.1,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 624.3900000000373,
+       "processador": 15.490000000037252,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 515.3700000001118,
+       "processador": 18.05999999996275,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 475.1400000000373,
+       "processador": 15.960000000149012,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 447.56999999992547,
+       "processador": 14.259999999962748,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 492.51000000014903,
+       "processador": 13.859999999962747,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 511.6199999999255,
+       "processador": 11.969999999925495,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 400.6099999999627,
+       "processador": 20.930000000074507,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 518.45,
+       "processador": 20.55,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    },
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 376.27000000011174,
+       "processador": 14.45,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 321.92000000011177,
+       "processador": 13.550000000186264,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 346.4700000001118,
+       "processador": 10.480000000074506,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 443.94000000003723,
+       "processador": 10.169999999925494,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 405.3599999999627,
+       "processador": 13.759999999962748,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 368.6699999999255,
+       "processador": 8.009999999962748,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 486.77000000011174,
+       "processador": 10.710000000149012,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 347.24000000003724,
+       "processador": 11.530000000074505,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 402.4699999999255,
+       "processador": 11.15,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 411.23999999985097,
+       "processador": 9.529999999888242,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 324.68000000007453,
+       "processador": 26.040000000037253,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 385.089999999851,
+       "processador": 12.069999999925495,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 233.36999999992548,
+       "processador": 12.629999999888241,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 241.8300000000745,
+       "processador": 11.65,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 288.40999999996274,
+       "processador": 11.709999999776482,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 302.12000000011176,
+       "processador": 12.610000000149011,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 320.77000000011174,
+       "processador": 10.42000000011176,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 311.68000000007453,
+       "processador": 11.180000000074505,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 327.92999999988825,
+       "processador": 13.429999999888242,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 274.6099999999627,
+       "processador": 9.680000000074505,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 330.74000000003724,
+       "processador": 10.580000000074506,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 306.939999999851,
+       "processador": 7.75,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 237.60999999996275,
+       "processador": 17.070000000111758,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 268.5800000000745,
+       "processador": 12.790000000037253,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lugar": "Pátio com 1000",
+   "vista": "de perto",
+   "lento": 1,
+   "quadro": [
+    {
+     "nome": "V10",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 140.6800000000745,
+       "processador": 11.110000000149011,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 158.90999999996274,
+       "processador": 21.92000000011176,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 149.22000000011175,
+       "processador": 12.140000000037253,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 158.02000000011176,
+       "processador": 12.630000000074507,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 175.0300000000745,
+       "processador": 12.430000000074505,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 143.2800000000745,
+       "processador": 10.75,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 135.5300000000745,
+       "processador": 13.15,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 154.02000000011176,
+       "processador": 13.35,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 175.0699999999255,
+       "processador": 8.879999999888241,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 169.22999999988824,
+       "processador": 12.069999999925495,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 133.07999999988823,
+       "processador": 10.409999999962746,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 161.65,
+       "processador": 14.070000000111758,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    },
+    {
+     "nome": "V11 inicial",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 137.71000000014902,
+       "processador": 10.620000000111759,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 148.54000000003725,
+       "processador": 7.590000000037253,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 123.04000000003725,
+       "processador": 7.770000000111759,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 160.30999999996274,
+       "processador": 6.8900000000372525,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 120.10999999996275,
+       "processador": 10.7,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 127.21999999992549,
+       "processador": 4.790000000037253,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 133.15,
+       "processador": 8.95,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 141.67999999988825,
+       "processador": 7.089999999850988,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 160.4,
+       "processador": 5.909999999962747,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 111.39000000003725,
+       "processador": 7.969999999925494,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 121.32999999988824,
+       "processador": 5.6,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 178.2800000000745,
+       "processador": 7.780000000074506,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "outraRodada": false,
+     "vezes": [
+      {
+       "quadro": 162.99000000003724,
+       "processador": 7.9200000001117585,
+       "placa": null,
+       "assinatura": "1824:625e7bfb"
+      },
+      {
+       "quadro": 105.85,
+       "processador": 5.460000000149011,
+       "placa": null,
+       "assinatura": "1834:1a9e42c3"
+      },
+      {
+       "quadro": 150.12000000011176,
+       "processador": 6.740000000037253,
+       "placa": null,
+       "assinatura": "1844:b88017e9"
+      },
+      {
+       "quadro": 119.05,
+       "processador": 6.3900000000372525,
+       "placa": null,
+       "assinatura": "1854:395073fe"
+      },
+      {
+       "quadro": 105.54000000003725,
+       "processador": 6.659999999962747,
+       "placa": null,
+       "assinatura": "1864:8418e891"
+      },
+      {
+       "quadro": 110.01999999992549,
+       "processador": 7.8299999998882415,
+       "placa": null,
+       "assinatura": "1874:6e02903d"
+      },
+      {
+       "quadro": 106.34000000003725,
+       "processador": 6.409999999962747,
+       "placa": null,
+       "assinatura": "1884:e0e8acf4"
+      },
+      {
+       "quadro": 110.65999999996275,
+       "processador": 5.279999999888242,
+       "placa": null,
+       "assinatura": "1894:89660ee4"
+      },
+      {
+       "quadro": 118.05999999996274,
+       "processador": 7.35,
+       "placa": null,
+       "assinatura": "1904:d2c47ced"
+      },
+      {
+       "quadro": 108.4,
+       "processador": 5,
+       "placa": null,
+       "assinatura": "1914:bcf80900"
+      },
+      {
+       "quadro": 108.46999999992549,
+       "processador": 6.3299999998882415,
+       "placa": null,
+       "assinatura": "1924:dc8ed5b5"
+      },
+      {
+       "quadro": 147.29000000003725,
+       "processador": 7.1800000000745055,
+       "placa": null,
+       "assinatura": "1934:53e9a7f6"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "abertura": [
+  {
+   "lento": 1,
+   "medidas": [
+    {
+     "nome": "V10",
+     "vezes": [
+      {
+       "placa": 2542,
+       "jogando": 3474
+      },
+      {
+       "placa": 1950.0999999996275,
+       "jogando": 2637.0999999996275
+      },
+      {
+       "placa": 2193.7000000011176,
+       "jogando": 2961.7000000011176
+      },
+      {
+       "placa": 1878.0999999996275,
+       "jogando": 2509.9000000003725
+      },
+      {
+       "placa": 1904.7999999988824,
+       "jogando": 2745.89999999851
+      }
+     ]
+    },
+    {
+     "nome": "V11 inicial",
+     "vezes": [
+      {
+       "placa": 2814.2999999988824,
+       "jogando": 3732.699999999255
+      },
+      {
+       "placa": 2760.4000000003725,
+       "jogando": 3538.4000000003725
+      },
+      {
+       "placa": 2458.5,
+       "jogando": 3190.5
+      },
+      {
+       "placa": 2416.5,
+       "jogando": 3097.2000000011176
+      },
+      {
+       "placa": 2471.4000000003725,
+       "jogando": 3191.0999999996275
+      }
+     ]
+    },
+    {
+     "nome": "agora",
+     "vezes": [
+      {
+       "placa": 367.2999999988824,
+       "jogando": 3925.9000000003725
+      },
+      {
+       "placa": 355.90000000037253,
+       "jogando": 4060.5999999996275
+      },
+      {
+       "placa": 236.2999999988824,
+       "jogando": 3477.39999999851
+      },
+      {
+       "placa": 277.40000000037253,
+       "jogando": 3416.300000000745
+      },
+      {
+       "placa": 263.2000000011176,
+       "jogando": 3002.2000000011176
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "placa": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "falhas": [],
+ "minutos": 9.9
+}
