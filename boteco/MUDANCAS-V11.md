@@ -17,6 +17,8 @@ Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou s
 - `marcarDono` mora em `src/cena/pixel/dono.ts`.
 - `marcarDono` só vale para malhas. Todo material opaco é preparado sozinho, por `Pixel.preparar`. Um material com `onBeforeCompile` próprio precisa ser conferido.
 - `Lote` compara cada cópia com a anterior e só envia à placa o que mudou. Quem escrevia direto em `malha.instanceMatrix` deve usar `por` ou `copiar`.
+- Nada no cenário precisa avisar que mudou de lugar: `Sombra` compara a posição de cada malha que faz sombra. Mas trocar a **forma** de uma malha parada sem movê-la não é percebido; troque a malha ou mude `visible`.
+- Em mapa grande, novo cenário deve ser um gerador (`montarVila`), para a abertura montá-lo em pedaços.
 - Não usar `flat` nos sombreadores: no Windows isso deixou o jogo inteiro cerca de 55% mais lento.
 
 ## Arquivos do desenho mais leve
@@ -36,6 +38,18 @@ Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou s
 | `src/jogo/quadros.ts` | classe `Cadencia` | limite de FPS regular em qualquer monitor |
 | `src/jogo/preferencias.ts` | guarda o limite | começa em 60 |
 | `src/jogo/jogo.ts` | o laço respeita o limite | idem |
+| `src/main.ts` | pinta a tela inicial e só depois carrega simulação e cena | o Início aparece logo |
+| `src/jogo/entrada.ts` | novo | a tela inicial sozinha: pintura, tamanho da janela, clique adiantado |
+| `src/jogo/jogo.ts` | monta o jogo em pedaços, por trás da tela inicial | a página responde enquanto o bairro é montado |
+| `src/cena/cenario.ts`, `ladeira/ladeira.ts`, `vila/vila.ts` | montagem dividida | idem |
+| `src/cena/palco.ts`, `pixel/pixel.ts` | `adiantar`, `aquecer`, `ensaiar`: preparam a placa aos poucos | o primeiro quadro não trava |
+| `src/ui/telas/abertura.ts`, `src/ui/turma.ts`, `src/ui/estilo.css` | a foto do Bapinho entra depois; nome digitado cedo é mantido; botão fica apertado | idem |
+| `src/cena/modelos/simples.ts` | novo | o Bapinho de longe |
+| `src/cena/modelos/catalogo.ts`, `facetado.ts`, `modelo.ts`, `src/cena/personagens.ts` | dois conjuntos de peças, um de cada vez | idem |
+| `src/cena/sombra.ts` | novo | a sombra do que está parado fica guardada |
+| `src/cena/luzes.ts` | em mapa grande a sombra acompanha a câmera | nítida de perto na vila |
+| `src/jogo/folego.ts` | novo | decide sozinho quando aliviar o desenho |
+| `src/jogo/quadros.ts` | `alvo` não se engana com PC lento; saíram `Ritmo` e `Qualidade` | a redução de resolução antiga não agia no pixel art |
 | `src/ui/opcoes.ts`, `index.html`, `src/ui/estilo.css` | escolha 30, 60 ou sem limite | idem |
 | `empacotar.mjs`, `package.json`, `package-lock.json` | nome da versão | gera `Ladeira-v11.html` |
 
@@ -52,4 +66,9 @@ Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou s
 | `testes/navegador-vila.mjs` | novo: a vila no navegador, igual à simulação sem tela |
 | `testes/briga-v6.test.ts` | as preferências esperadas incluem `fps`, e o limite guardado é conferido |
 | `testes/cadencia.test.ts` | novo: o limite de FPS |
+| `testes/folego.test.ts` | novo: o ajuste automático com monitor e placa simulados |
+| `testes/desenho.test.ts` | novo: o Bapinho simples contra o inteiro, e a folha de sombra que acompanha a câmera |
+| `testes/navegador-inicio.mjs`, `navegador-sombra.mjs` | novos: a ordem da abertura e o clique adiantado; sombra guardada igual à refeita |
+| `testes/arquitetura.test.ts` | confere também que a tela inicial não importa simulação nem cena |
+| `testes/contar-desenho.mjs` | novo: triângulos e chamadas por quadro |
 | `testes/medir-v11.mjs`, `iguais.mjs`, `perfil.mjs`, `tira-briga.mjs`, `foto-opcoes.mjs`, `inicio.mjs`, `perfil-inicio.mjs` | novos: medir e comparar imagens |

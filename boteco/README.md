@@ -157,6 +157,7 @@ npm run navegador   # testa o Ladeira-v11.html no Edge e o roteiro da v7; fotos 
 node testes/fotos-telas.mjs    # fotografa cada tela em resultados/v11/; aceita medidas, como 390x844
 node testes/fotos-extremos.mjs # o cartaz com nome comprido, figurinha, empate, ninguém vivo e ninguém brigando
 node testes/navegador-vila.mjs # só a vila no navegador; também vai no npm run navegador
+node testes/contar-desenho.mjs nome=arquivo.html # triângulos e chamadas por quadro; vale sem placa de vídeo
 node testes/foto-vila.mjs pasta 1 70 bar:3,0,14 # pasta, semente, instante e nome:x,z,altura; altura 0 é o mapa inteiro
 node testes/mostruario.mjs pasta # fotografa várias saídas de cada receita
 node testes/apoio/rodadas-vila.ts 1-3 # rodadas da vila até o fim
@@ -230,7 +231,10 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Quanto machuca, quem morre | `LETALIDADE` em `parametros.ts` e `src/sim/regras/ferimentos.ts` |
 | Quanto vale cada bagunça | `BAGUNCA` em `parametros.ts` e `src/sim/regras/bagunca.ts` |
 | Ordem do ranking e desempate | `src/sim/placar.ts` |
-| Corpo e cores do Bapinho | `src/cena/modelos/` |
+| Corpo e cores do Bapinho | `src/cena/modelos/`; `simples.ts` é o de longe, e muda junto |
+| Sombra: o que ela cobre e o que fica guardado | `src/cena/luzes.ts`, `sombra.ts` |
+| Tela inicial e ordem da abertura | `src/main.ts`, `src/jogo/entrada.ts` |
+| Ajuste automático para computador fraco | `src/jogo/folego.ts`; níveis em `ALIVIOS`, em `src/cena/palco.ts` |
 | Gestos e poses | `src/cena/poses.ts` |
 | Impactos, poeira e sangue | `src/cena/efeitos/` |
 | Pixel art: tons, contorno, tamanho do pixel | `src/cena/pixel/` |
@@ -250,7 +254,7 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 
 1. Crie um arquivo em `src/cena/modelos/` que devolva as oito peças descritas em `modelo.ts`: cabeça, três pares de olhos, tronco, dois braços e perna. Cada peça tem a origem na própria junta.
 2. Use as medidas de `medidas.ts` para as juntas baterem com as poses.
-3. Registre o modelo em `catalogo.ts` e, se for o novo padrão, mude `MODELO_PADRAO`.
+3. Registre o modelo em `catalogo.ts`. `criarSimples`, a versão com menos lados para ver de longe, é opcional. Se for o novo padrão, mude `MODELO_PADRAO`.
 
 Simulação, poses, sangue e pontuação não mudam. `npm run modelo` fotografa todas as poses para conferir. O esqueleto é de peças rígidas: um modelo com deformação de malha ou animação própria pediria mudar também `personagens.ts`.
 
