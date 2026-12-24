@@ -92,7 +92,9 @@ export class Palco {
   async aquecer(folga: () => Promise<void>): Promise<void> {
     if (!this.pixel) return;
     await this.pixel.compilar(this.render, this.cena, this.camera.cam); await folga();
-    const { grupo } = this.cenario!, partes = [...grupo.children, ...this.cena.children.filter((o) => o !== grupo && o !== this.luzes.grupo)].filter((o) => o.visible);
+    // As lâmpadas do cenário ficam sempre acesas: com uma luz a menos, a placa prepararia sombreadores que o jogo nunca usa.
+    const comLuz = new Set<T.Object3D>(); this.cena.traverse((o) => { if (o instanceof T.Light) { comLuz.add(o); o.traverseAncestors((p) => comLuz.add(p)); } });
+    const abrir = (o: T.Object3D): T.Object3D[] => (o === this.cenario!.grupo || comLuz.has(o) ? o.children.flatMap(abrir) : [o]), partes = abrir(this.cena).filter((o) => o.visible);
     for (const p of partes) p.visible = false;
     for (const p of partes) { p.visible = true; this.pixel.ensaiar(this.render, this.cena, this.camera.cam); p.visible = false; await folga(); }
     for (const p of partes) p.visible = true;

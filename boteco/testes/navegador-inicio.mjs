@@ -30,6 +30,8 @@ async function conferir(p, rodada, t) {
 }
 
 { const { p, ruins } = await abrir('#mapa=ladeira&rodada=17'); await pronto(p); assert.deepEqual(await ordem(p), ['tela inicial', 'cena', 'pronto']); const vezes = await p.evaluate(() => window.quadros);
+/** O aquecimento mostra a cena aos pedaços. Se uma lâmpada sumir junto com um deles, a placa compila sombreadores que o jogo nunca usa e a abertura demora à toa. */
+{ const { p } = await abrir('#mapa=ladeira&rodada=17'); await pronto(p); const n = await p.evaluate(() => window.boteco.palco.render.info.programs.length); assert.ok(n <= 38, `${n} programas; o normal são 35`); ok(`só prepara os sombreadores que o jogo usa (${n})`); await p.close(); }
   assert.ok(vezes >= 5, `a página só respondeu ${vezes} vezes durante a montagem`); ok(`a tela inicial vem antes da cena, e a página responde ${vezes} vezes enquanto monta o bairro`);
   await p.click('#iniciar'); assert.equal(await p.isVisible('#abertura'), false); await conferir(p, lerEndereco('#mapa=ladeira&rodada=17').rodada, 20); ok('Começar depois de tudo pronto vale na hora'); assert.deepEqual(ruins, []); await p.close(); }
 
