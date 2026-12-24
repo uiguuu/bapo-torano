@@ -43,7 +43,7 @@ const Y = new T.Vector3(0, 1, 0), UM = new T.Vector3(1, 1, 1);
 export type AcharMao = (id: number, pos: T.Vector3, giro: T.Quaternion) => void;
 
 /** O que a câmera alcança. O que está fora do quadro não é enviado; de longe, vai a forma simples. */
-export interface Vista { ve: (x: number, y: number, z: number) => boolean; longe: boolean; /** O corpo desta pessoa mudou de pose neste quadro? Sem isto, sempre. */ mudou?: (id: number) => boolean }
+export interface Vista { ve: (x: number, y: number, z: number) => boolean; longe: boolean; /** Cada Bapinho ocupa tão poucos pixels que o corpo simples dá a mesma imagem. */ pequenos?: boolean; /** O corpo desta pessoa mudou de pose neste quadro? Sem isto, sempre. */ mudou?: (id: number) => boolean }
 
 /** Um móvel e como ele foi desenhado pela última vez. quieto: chegou à posição de repouso, e a matriz guardada serve enquanto ninguém mexer nele. */
 interface Peca { lote: Lote[]; q: T.Quaternion; centro: number; quieto: boolean; matriz: T.Matrix4; estado: Objeto['estado'] | null; x: number; y: number; z: number; rot: number; tomb: number; parado: number }

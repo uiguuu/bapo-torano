@@ -9,6 +9,7 @@ import { Lote } from './lote.ts';
 import { MAT, Molde } from './malha.ts';
 import { MODELOS, type NomeModelo, pecasDe } from './modelos/catalogo.ts';
 import { ESCALA, JUNTA } from './modelos/medidas.ts';
+import type { Pecas } from './modelos/modelo.ts';
 import type { Vista } from './moveis.ts';
 import { Apoio } from './apoio.ts';
 import { marcarDono } from './pixel/dono.ts';
@@ -53,6 +54,18 @@ const PALIDO = new T.Color(0.42, 1.55, 0.72), VIVO = new T.Color(1, 1, 1);
 
 const Y = new T.Vector3(0, 1, 0), EIXO = new T.Vector3(), PIVO = new T.Vector3(), TORCAO = new T.Quaternion(), CENTRO_CORPO = 0.6, RAMPA = new T.Quaternion(), PARADA = new T.Quaternion();
 
+type Corpo = Record<keyof Pecas, Lote>;
+/** As peças do corpo de todo mundo, numa das formas do modelo. */
+function vestir(modelo: NomeModelo, quantos: number, simples: boolean): Corpo {
+  const g = pecasDe(modelo, simples), mat = MODELOS[modelo].material, pele = { sombra: true, recebe: true, cores: true }, l = {} as Corpo;
+  for (const p of ['cabeca', 'tronco', 'bracoE', 'bracoD', 'perna'] as const) {
+    l[p] = new Lote(g[p], mat, p === 'perna' ? quantos * 2 : quantos, pele);
+    marcarDono(l[p].malha, 1, p === 'perna' ? 2 : 1); // na ordem em que as peças entram, a cópia n é sempre da mesma pessoa
+  }
+  for (const p of ['olhosAbertos', 'olhosFechados', 'olhosMortos'] as const) l[p] = new Lote(g[p], mat, quantos);
+  return l;
+}
+
 /** Todos os moradores, desenhados com poucas chamadas porque compartilham o modelo. */
 export class Personagens {
   readonly grupo = new T.Group();
@@ -60,19 +73,18 @@ export class Personagens {
   poucosQuadros = false;
   private bonecos: Boneco[];
   private apoio = new Apoio();
-  private lotes: Record<'cabeca' | 'olhosAbertos' | 'olhosFechados' | 'olhosMortos' | 'tronco' | 'bracoE' | 'bracoD' | 'perna' | 'copo' | 'taco' | 'trabuco', Lote>;
+  /** O corpo inteiro e o de longe. Num quadro, só um deles tem gente. */
+  private inteiro: Corpo; private simples: Corpo;
+  private coisas: Record<'copo' | 'taco' | 'trabuco', Lote>;
+  private lotes: Lote[];
 
   constructor(quantos: number, modelo: NomeModelo) {
-    const g = pecasDe(modelo), mat = MODELOS[modelo].material, coisa = { sombra: true, recebe: true }, pele = { ...coisa, cores: true };
+    const coisa = { sombra: true, recebe: true };
     this.bonecos = Array.from({ length: quantos }, montar);
-    this.lotes = {
-      cabeca: new Lote(g.cabeca, mat, quantos, pele), tronco: new Lote(g.tronco, mat, quantos, pele),
-      olhosAbertos: new Lote(g.olhosAbertos, mat, quantos), olhosFechados: new Lote(g.olhosFechados, mat, quantos), olhosMortos: new Lote(g.olhosMortos, mat, quantos),
-      bracoE: new Lote(g.bracoE, mat, quantos, pele), bracoD: new Lote(g.bracoD, mat, quantos, pele), perna: new Lote(g.perna, mat, quantos * 2, pele),
-      copo: new Lote(geoCopo(), MAT, quantos, coisa), taco: new Lote(geoTaco(), MAT, quantos, coisa), trabuco: new Lote(geoTrabuco(), MAT, 4, coisa),
-    };
-    for (const l of Object.values(this.lotes)) this.grupo.add(l.malha);
-    for (const p of ['cabeca', 'tronco', 'bracoE', 'bracoD', 'perna'] as const) marcarDono(this.lotes[p].malha, 1, p === 'perna' ? 2 : 1); // na ordem em que as peças entram, a cópia n é sempre da mesma pessoa
+    this.inteiro = vestir(modelo, quantos, false); this.simples = vestir(modelo, quantos, true);
+    this.coisas = { copo: new Lote(geoCopo(), MAT, quantos, coisa), taco: new Lote(geoTaco(), MAT, quantos, coisa), trabuco: new Lote(geoTrabuco(), MAT, 4, coisa) };
+    this.lotes = [this.inteiro, this.simples, this.coisas].flatMap((l) => Object.values(l));
+    for (const l of this.lotes) this.grupo.add(l.malha);
   }
 
   novaRodada(m: Mundo): void {
@@ -84,8 +96,8 @@ export class Personagens {
   amassar(id: number, forca: number, golpe?: Acao): void { const b = this.bonecos[id]; b.velAmassa -= forca * 5; b.levou = true; if (golpe) sacudir(b.tranco, golpe, forca); }
 
   atualizar(m: Mundo, k: number, dt: number, vista?: Vista): void {
-    const l = this.lotes, comCor = m.mortes.length > 0 || (m.briga && m.contagem.golpes > 0);
-    for (const lote of Object.values(l)) lote.limpar();
+    const l = vista?.pequenos ? this.simples : this.inteiro, { copo, taco, trabuco } = this.coisas, comCor = m.mortes.length > 0 || (m.briga && m.contagem.golpes > 0);
+    for (const lote of this.lotes) lote.limpar();
     for (let i = 0; i < m.pessoas.length; i++) {
       const p = m.pessoas[i], b = this.bonecos[i]; b.parado += dt; b.refeito = false;
       if ((vista && !vista.ve(p.x, p.y, p.z)) || dandoAVolta(m, p)) { b.naTela = false; continue; }
@@ -96,11 +108,11 @@ export class Personagens {
       l.bracoE.copiar(onde, BRACO_E, cor); l.bracoD.copiar(onde, BRACO_D, cor);
       l.perna.copiar(onde, PERNA_E, cor); l.perna.copiar(onde, PERNA_D, cor);
       if (p.item >= 0) continue;
-      if (p.acao === 'tiro' && (p.estado === 'preparando' || p.estado === 'golpeando')) l.trabuco.copiar(onde, BRACO_D);
-      if (p.gesto === 'beber' || p.gesto === 'servir' || levandoCerveja(m, p)) l.copo.copiar(onde, BRACO_D);
-      else if (p.gesto === 'tacada') l.taco.copiar(onde, BRACO_D);
+      if (p.acao === 'tiro' && (p.estado === 'preparando' || p.estado === 'golpeando')) trabuco.copiar(onde, BRACO_D);
+      if (p.gesto === 'beber' || p.gesto === 'servir' || levandoCerveja(m, p)) copo.copiar(onde, BRACO_D);
+      else if (p.gesto === 'tacada') taco.copiar(onde, BRACO_D);
     }
-    for (const lote of Object.values(l)) lote.fechar();
+    for (const lote of this.lotes) lote.fechar();
   }
 
   /** A pose guardada ainda serve? Golpe, pancada, queda e qualquer troca de atitude aparecem na hora, sem esperar a vez. */
@@ -179,7 +191,7 @@ export class Personagens {
   }
 
   /** As peças do corpo são compartilhadas entre rodadas e ficam; copo e taco são feitos aqui e saem aqui. */
-  descartar(): void { for (const l of Object.values(this.lotes)) l.descartar(); this.lotes.copo.malha.geometry.dispose(); this.lotes.taco.malha.geometry.dispose(); this.lotes.trabuco.malha.geometry.dispose(); }
+  descartar(): void { for (const l of this.lotes) l.descartar(); for (const l of Object.values(this.coisas)) l.malha.geometry.dispose(); }
 }
 
 /** Sentado em alguma coisa: cadeira, rodas ou carro com a porta fechada. */

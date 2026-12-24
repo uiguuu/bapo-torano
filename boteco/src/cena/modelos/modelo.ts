@@ -20,4 +20,6 @@ export interface Modelo {
   /** Precisa aceitar cor por vértice. A cor da cópia é multiplicada por cima, para empalidecer quem morreu. */
   material: T.Material;
   criar: () => Pecas;
+  /** As mesmas peças com menos triângulos, para quando ele ocupa poucos pixels. Precisa ter a mesma silhueta e o mesmo tom. Sem isto, vale o inteiro. */
+  criarSimples?: () => Pecas;
 }
