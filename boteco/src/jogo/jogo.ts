@@ -1,4 +1,4 @@
-import { Palco } from '../cena/palco.ts';
+import { Palco, ULTIMO_ALIVIO } from '../cena/palco.ts';
 import { Estudio, type Foto } from '../cena/retrato.ts';
 import { ligarPonteiro } from '../controles/ponteiro.ts';
 import { ligarTeclado } from '../controles/teclado.ts';
@@ -23,7 +23,8 @@ import { guardarVisual, lerVisual } from './preferencias.ts';
 import type { Entrada } from './entrada.ts';
 import { caber, escreverEndereco, lerEndereco, type Pedido, pedidoCompleto } from './endereco.ts';
 import { LOTACAO, Partida, type Rodada } from './partida.ts';
-import { Cadencia, type LimiteFps, Qualidade, Ritmo } from './quadros.ts';
+import { Folego } from './folego.ts';
+import { Cadencia, type LimiteFps } from './quadros.ts';
 import { Som } from './som.ts';
 import { Turma } from './turma.ts';
 
@@ -38,7 +39,7 @@ const sortear = () => 1 + Math.floor(Math.random() * 9999);
  */
 export async function iniciarJogo(entrada: Entrada): Promise<void> {
   const tela = $<HTMLCanvasElement>('tela'), { folga } = entrada, endereco = location.hash, inicial = lerEndereco(endereco);
-  const som = new Som(), ritmo = new Ritmo(), qualidade = new Qualidade(), cadencia = new Cadencia();
+  const som = new Som(), cadencia = new Cadencia(), folego = new Folego(ULTIMO_ALIVIO);
   let seguindo = -1, medindo = false;
   let gaveta: Storage | null = null; try { gaveta = localStorage; } catch { /* navegador sem armazenamento */ }
 
@@ -69,7 +70,7 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
     if (ficha.id >= 0) ficha.selecionar(-1, partida.mundo);
     if (valendo) cameraAuto(true); // o jogo se mostra sozinho; quem mexer na câmera assume até a próxima rodada
     if (partida.mundo.pessoas.length <= seguindo) seguindo = -1;
-    pausar(false);
+    pausar(false); folego.esperar();
   }
   const mudar = (r: Partial<Rodada>) => comecar({ ...partida.rodada, ...r }, true);
   /** O bairro enche conforme a lista de nomes. */
@@ -116,7 +117,7 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   // ------------------------------------------------------------- cena, por trás da tela inicial
   const palco = new Palco(tela, LADEIRA), { camera } = palco, automatica = new CameraAutomatica(camera);
   palco.aoBater = (x, z, f) => som.lataria(f, camera.ouvir(x, z)); palco.sangue = visual.sangue; palco.impulso.intensidade = visual.impulso; palco.grossura = 'medio';
-  const redimensionar = () => palco.tamanho(innerWidth, innerHeight, palco.grossura ? devicePixelRatio || 1 : qualidade.proporcao);
+  const redimensionar = () => palco.tamanho(innerWidth, innerHeight, palco.grossura ? devicePixelRatio || 1 : Math.min(2, devicePixelRatio || 1));
   addEventListener('resize', redimensionar); redimensionar(); estudio = new Estudio(palco.render); await folga();
   entrada.porBapinho(foto); await folga();
   ligarPonteiro(tela, camera, {
@@ -133,15 +134,15 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   function quadro(agora: number): void {
     requestAnimationFrame(quadro); if (!medindo && !cadencia.chegou(agora)) return;
     const real = (agora - antes) / 1000; antes = agora;
-    if (medindo) return;
+    if (medindo) return folego.esperar();
     const dt = Math.min(0.1, Math.max(0, real)), ds = partida.quadro(dt), m = partida.mundo, busca = partida.procurando;
     esperando = busca ? esperando + real : 0; $('buscando').hidden = esperando < 0.25;
-    if (busca) { $('buscando').textContent = `Refazendo a rodada: ${Math.round(partida.andamento * 100)}%`; palco.desenhar(dt); return; }
+    if (busca) { $('buscando').textContent = `Refazendo a rodada: ${Math.round(partida.andamento * 100)}%`; palco.desenhar(dt); folego.esperar(); return; }
     automatica.quadro(m);
     if (seguindo >= m.pessoas.length) seguindo = -1; // os bombeiros somem quando a rodada volta para antes deles
     if (seguindo >= 0 && !dandoAVolta(m, m.pessoas[seguindo])) { const p = m.pessoas[seguindo], k = partida.fracao; camera.seguir(p.px + (p.x - p.px) * k, p.pz + (p.z - p.pz) * k, p.py + (p.y - p.py) * k); }
     palco.atualizar(m, partida.fracao, ds); palco.desenhar(dt);
-    ritmo.quadro(real); if (qualidade.conferir(ritmo.exibidos, real)) redimensionar();
+    if (!partida.valendo || partida.pausada || document.hidden) folego.esperar(); else if (folego.quadro(real, cadencia.alvo)) palco.aliviar(folego.nivel);
     som.quadro(m.fase); ficha.quadro(m); opcoes.quadro(partida.valendo && !partida.pausada && agora - mexeu > SILENCIO_DA_BARRA);
   }
 
@@ -151,7 +152,7 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   const parado = async <R>(f: () => Promise<R>): Promise<R> => { medindo = true; try { return await f(); } finally { medindo = false; } };
   // Gancho para os testes automáticos e para investigar uma rodada pelo console. Nada disto tem tela.
   Object.assign(window, { boteco: {
-    get mundo() { return partida.mundo; }, partida, palco, cadencia, mudar, irPara, abrir: (endereco: string) => abrir(lerEndereco(endereco)),
+    get mundo() { return partida.mundo; }, partida, palco, cadencia, folego, mudar, irPara, abrir: (endereco: string) => abrir(lerEndereco(endereco)),
     medir: (plano: Plano, avisar: (t: string) => void = () => {}) => parado(() => medirNoNavegador(plano, avisar)),
     comparar: (oque: 'modelos' | 'economia' = 'modelos'): Promise<unknown> => parado<unknown>(() => (oque === 'economia' ? compararEconomia : compararModelos)(respirar)),
     /** Pula para a frente com os efeitos acompanhando. */
