@@ -1,19 +1,25 @@
 # O que mudou na v11, arquivo por arquivo
 
-Serve para juntar a v11 com o que está em `mapa-novo/`. **Nenhum arquivo de `src/sim` foi tocado.**
+A v11 tem duas partes: o desenho mais leve e a Vila São Jorge, que já está junta. O desenho mais leve não tocou em `src/sim`.
 
-## Atenção ao juntar com `mapa-novo/`
+O pedido original, a situação de cada item e o que falta estão em `PROGRESSO-V11.md`.
 
-- `marcarDono` saiu de `src/cena/pixel/pixel.ts` e foi para `src/cena/pixel/dono.ts`. Quem importar do lugar antigo precisa trocar o endereço.
+## A Vila São Jorge
+
+Entrou em 24/12/2026, com `integrar-v10.diff`, de `mapa-novo/`. Ele se aplicou sobre a v11 sem conflito, e a lista completa dos trechos está em `../mapa-novo/INTEGRAR.md`. `mapa-novo/` agora é só referência: mexa aqui.
+
+- **Outros mapas:** iguais. Os testes de ouro passaram sem regravar.
+- **Conferido contra os avisos abaixo:** o desenho da vila não usa `marcarDono`, `onBeforeCompile`, `instanceMatrix` nem `flat`. São malhas paradas, que contam como cenário, então nada precisou mudar.
+- **Mudou além do diff:** o recado da lista de nomes dizia sempre "152 por rodada". Agora diz quantos cabem no mapa aberto (`src/ui/turma.ts`, `src/jogo/jogo.ts`).
+
+## Avisos do desenho mais leve
+
+- `marcarDono` mora em `src/cena/pixel/dono.ts`.
 - `marcarDono` só vale para malhas. Todo material opaco é preparado sozinho, por `Pixel.preparar`. Um material com `onBeforeCompile` próprio precisa ser conferido.
 - `Lote` compara cada cópia com a anterior e só envia à placa o que mudou. Quem escrevia direto em `malha.instanceMatrix` deve usar `por` ou `copiar`.
 - Não usar `flat` nos sombreadores: no Windows isso deixou o jogo inteiro cerca de 55% mais lento.
 
-O pedido original, a situação de cada item e o que falta estão em `PROGRESSO-V11.md`.
-
-`integrar-v10.diff`, de `mapa-novo/`, foi ensaiado sobre a v10. Dos arquivos que já existiam, os dois só mexem em comum em `src/cena/palco.ts`. O diff contra a v11 não foi ensaiado.
-
-## Arquivos
+## Arquivos do desenho mais leve
 
 | Arquivo | O que mudou | Por quê |
 |---|---|---|
@@ -41,6 +47,9 @@ O pedido original, a situação de cada item e o que falta estão em `PROGRESSO-
 | `testes/navegador-v10.mjs` | a lista de Opções esperada inclui o limite de FPS |
 | `testes/navegador.mjs` | mexe o mouse antes de clicar em Pausar e Outra rodada, porque a barra some sozinha. A v10 falhava no mesmo ponto |
 | `testes/navegador/abrir.mjs`, outras `navegador*.mjs`, `fotos-*.mjs`, `desempenho-briga.mjs` | abrem `Ladeira-v11.html` e guardam fotos em pastas da v11 |
+| `testes/navegador/abrir.mjs` | em Linux abre o Chromium do Playwright, sem placa: esperas três vezes maiores, uma parte por vez, e um aviso do próprio Chromium sobre leitura lenta da imagem não conta como erro. No Windows continua o Edge, com os mesmos tempos |
+| `testes/navegador*.mjs` | usam as esperas e a ordem de `abrir.mjs`; `navegador-v7.mjs` e `navegador-v10.mjs` mexem o mouse antes de clicar na barra |
+| `testes/navegador-vila.mjs` | novo: a vila no navegador, igual à simulação sem tela |
 | `testes/briga-v6.test.ts` | as preferências esperadas incluem `fps`, e o limite guardado é conferido |
 | `testes/cadencia.test.ts` | novo: o limite de FPS |
 | `testes/medir-v11.mjs`, `iguais.mjs`, `perfil.mjs`, `tira-briga.mjs`, `foto-opcoes.mjs`, `inicio.mjs`, `perfil-inicio.mjs` | novos: medir e comparar imagens |
