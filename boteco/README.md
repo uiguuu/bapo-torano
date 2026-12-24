@@ -159,6 +159,7 @@ node testes/fotos-extremos.mjs # o cartaz com nome comprido, figurinha, empate, 
 node testes/navegador-vila.mjs # só a vila no navegador; também vai no npm run navegador
 node testes/navegador-bairros.mjs [pasta] # trocar de bairro e de mapa dá a mesma imagem que abrir direto; também vai no npm run navegador
 node testes/apoio/fiscal-vila.ts 1-6 # rodadas da vila até o fim, conferindo se nada impossível acontece
+npm run comparar-versoes # mede a V10, a primeira V11 e a atual, e diz quantas vezes melhorou; só vale no PC, com o resto fechado
 node testes/contar-desenho.mjs nome=arquivo.html # triângulos e chamadas por quadro; vale sem placa de vídeo
 node testes/foto-vila.mjs pasta 1 70 bar:3,0,14 # pasta, semente, instante e nome:x,z,altura; altura 0 é o mapa inteiro
 node testes/mostruario.mjs pasta # fotografa várias saídas de cada receita

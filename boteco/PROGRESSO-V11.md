@@ -1,6 +1,6 @@
 # Progresso da v11: desempenho
 
-Começado no PC do Igor e continuado na nuvem em 24/12/2026, para quem vai continuar sem ter visto nada disto. A Vila São Jorge, com 1000 moradores, já está neste código.
+Começado no PC do Igor e continuado na nuvem em 24/12/2026, para quem vai continuar sem ter visto nada disto. A Vila São Jorge, com 1000 moradores e bairro sorteado a cada rodada, já está neste código.
 
 O jogo atual é `../Ladeira-v11.html`, gerado deste código. A v10 está em `../arquivo/v10-fontes` e `../arquivo/versoes-antigas/Ladeira-v10.html`.
 
@@ -121,13 +121,14 @@ Numa rodada de um minuto com a câmera automática, em 3600 quadros, a sombra do
 1. **Medir no PC do Igor**, com os comandos abaixo, e olhar carro e capotamento com os 12 quadros.
 2. **GAME_DESIGN**, se algo da v11 merecer entrar.
 
-Para medir contra o que havia antes: `git show 4e68c59:Ladeira-v11.html > antes.html`, na raiz. Depois, em `boteco/`:
+Para medir o antes e o depois, um comando só, em `boteco/`: `npm run comparar-versoes`. Ele mede abertura, tempo do quadro, tempo da placa e FPS da V10, da primeira V11 e da atual, diz quantas vezes melhorou e guarda tudo em `medicoes/v11/`. As opções estão no começo de `testes/medir-tudo.mjs`.
 
-- Abertura: `node testes/inicio.mjs antes=../antes.html agora=../Ladeira-v11.html --lento=1,4`
-- Tempo do quadro: `node testes/medir-v11.mjs antes=../antes.html agora=../Ladeira-v11.html --cenas=ladeira,ladeira-perto,vila,vila-perto,patio --lento=1,4`
+**Ele tira as versões antigas do histórico do git, dos commits `4e68c59` e `3acc854`. A junção com a `main` não pode usar squash**, senão eles somem.
+
+Dois detalhes que ele não mede:
+
 - Sombra guardada contra refeita: `node testes/medir-v11.mjs refeita=../Ladeira-v11.html guardada=../Ladeira-v11.html --cenas=ladeira,vila,vila-perto`
 - Quanto cada nível alivia: `node testes/medir-v11.mjs nivel0=../Ladeira-v11.html nivel1=../Ladeira-v11.html nivel2=../Ladeira-v11.html nivel3=../Ladeira-v11.html --cenas=vila,vila-perto`
-- FPS e em que nível o jogo parou: `node testes/medir-v11.mjs agora=../Ladeira-v11.html --cenas=ladeira,vila --real --segundos=30 --lento=1,4`
 
 ## Só dá para medir no PC do Igor
 
@@ -135,6 +136,7 @@ A nuvem não tem placa de vídeo. Lá não valem: tempo da placa, FPS real, regu
 
 ## Problemas conhecidos
 
+- **Conferir no PC do Igor:** na nuvem, com a máquina ocupada, a tela inicial apareceu bem antes, mas o tempo até a rodada estar na tela não melhorou: cerca de 1,2 vez o da V10. Dados em `medicoes/v11/comparacao-20261224-2318.txt`.
 - Na vila, ao afastar ou aproximar a câmera, a folha de sombra muda de tamanho e a borda das sombras fica um pouco mais ou menos definida.
 - `src/cena/pixel/pixel.ts:39`: a folha do dono usa `FloatType` e não há alternativa para placa sem suporte.
 - `testes/medir-v11.mjs`, função `abrir`: as páginas podem começar em instantes um pouco diferentes e o script avisa "RODADA DIFERENTE". Não é a simulação: use um instante fixo por cena.
