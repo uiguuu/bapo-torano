@@ -53,11 +53,11 @@ export function iniciarJogo(): void {
   const irAte = (id: number) => { cameraAuto(false); ficha.selecionar(id, partida.mundo); seguindo = id; };
   const resultado = new Resultado({ outra: () => outra(), selecionar: irAte, fechou: () => automatica.noFim(null), foto });
   const ficha = new Ficha((id) => palco.selecionar(id), () => { cameraAuto(false); seguindo = ficha.id; });
-  const turma = new Turma(gaveta), painelTurma = new PainelTurma(turma), somar = (m: Mundo) => { if (partida.valendo && turma.registrar(partida.rodada, m)) painelTurma.mostrar(); };
+  const turma = new Turma(gaveta), painelTurma = new PainelTurma(turma, () => LOTACAO[partida.rodada.mapa].max), somar = (m: Mundo) => { if (partida.valendo && turma.registrar(partida.rodada, m)) painelTurma.mostrar(); };
 
   // ------------------------------------------------------------- rodada
   function comecar(r: Rodada, valendo: boolean): void {
-    partida.comecar(r, valendo); turma.nomear(partida.mundo); palco.montar(partida.mundo); automatica.limpar(partida.mundo);
+    const outroMapa = r.mapa !== partida.rodada.mapa; partida.comecar(r, valendo); if (outroMapa) painelTurma.avisar(); turma.nomear(partida.mundo); palco.montar(partida.mundo); automatica.limpar(partida.mundo);
     resultado.fechar(); $('placar').hidden = true;
     if (ficha.id >= 0) ficha.selecionar(-1, partida.mundo);
     if (valendo) cameraAuto(true); // o jogo se mostra sozinho; quem mexer na câmera assume até a próxima rodada
