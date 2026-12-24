@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ESCOLHIDAS } from './apoio/escolhidas.ts';
 import { criarMundo } from '../src/jogo/partida.ts';
-import { abrirBoteco, cameraSozinha, chegou } from './navegador/abrir.mjs';
+import { abrirBoteco, cameraSozinha, chegou, fazer } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const { b, pagina, erros, rede } = await abrirBoteco(), ok = (t) => console.log('ok  ', t);
@@ -25,5 +25,5 @@ async function inteira() {
   await p.click('#mais-uma'); await chegou(p); const n = await p.evaluate(() => [window.boteco.mundo.t < 1, window.boteco.mundo.mortes.length, window.boteco.palco.marcasDeSangue, window.boteco.partida.rodada.ajustes.briga]); assert.deepEqual(n, [true, 0, 0, 1]); assert.equal(await p.isVisible('#resumo'), false); ok('a próxima rodada começa limpa e com a mesma briga'); await p.close();
 }
 const partes = { padroes, inteira }, quais = process.argv.slice(2);
-await Promise.all((quais.length ? quais : Object.keys(partes)).map((n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; })));
+await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; }));
 assert.deepEqual(rede, []); assert.deepEqual([...new Set(erros)], []); ok('sem rede e sem erro no console'); await b.close();

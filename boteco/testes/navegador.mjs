@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Mundo } from '../src/sim/mundo.ts';
 import { AJUSTES_PADRAO } from '../src/sim/parametros.ts';
 import { classificar } from '../src/sim/placar.ts';
-import { abrirBoteco, cameraSozinha, naBarra, vestir } from './navegador/abrir.mjs';
+import { abrirBoteco, cameraSozinha, fazer, LENTO, naBarra, vestir } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const { b, pagina, erros, rede } = await abrirBoteco();
@@ -19,7 +19,7 @@ function semTela(semente, tick, ajustes = {}) { const m = new Mundo(semente, { a
 
 async function controles() {
   const p = await pagina(1600, 900, '#rodada=8');
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(1200 * LENTO);
   assert.ok((await est(p)).t > 0.5); ok('a cena já está viva antes de iniciar');
   await p.click('#iniciar'); assert.equal((await est(p)).sem, 8);
   await avancar(p, 33); await p.keyboard.press('Space');
@@ -139,7 +139,7 @@ async function medicao() {
 }
 
 const partes = { controles, ajustes, finais, aparencia, telas }, quais = process.argv.slice(2);
-await Promise.all(Object.entries(partes).filter(([n]) => !quais.length || quais.includes(n)).map(([, f]) => f()));
+await fazer(Object.keys(partes).filter((n) => !quais.length || quais.includes(n)), (n) => partes[n]());
 if (!quais.length || quais.includes('medicao')) await medicao();
 assert.deepEqual(rede, []); ok('nenhum acesso à rede');
 assert.deepEqual(erros, []); ok('nenhum erro ou aviso no console');
