@@ -1,0 +1,68 @@
+s1 nascimento: 0 falhas 
+s1 fiscal ok ate 314s, travados 0, desavencas repetidas 0, env a cada 30s 10 138 462 640 732 776 793 811 820 823, assinatura 18849:f4cc0ec3, ultimo golpe 300, calma desde 308, voo longo: nenhum
+s1 pausas 242-249(env 814) 289-300(env 823); sem briga: 
+s1 volta 45s->70s mesmo mundo: igual
+s1 volta 45s->70s mundo novo: igual
+s1 volta 150s->175s mesmo mundo: igual
+s1 volta 150s->175s mundo novo: igual
+s4 nascimento: 0 falhas 
+s4 fiscal ok ate 371s, travados 0, desavencas repetidas 0, env a cada 30s 10 65 241 468 647 729 777 808 835 855 866 870, assinatura 22289:8c967e43, ultimo golpe 355, calma desde 365, voo longo: nenhum
+s4 pausas ; sem briga: Farmácia São Lucas, Campinho
+s4 volta 45s->70s mesmo mundo: igual
+s4 volta 45s->70s mundo novo: igual
+s4 volta 150s->175s mesmo mundo: igual
+s4 volta 150s->175s mundo novo: igual
+s6 nascimento: 0 falhas 
+s6 FISCAL em t=309.60: objeto cadeira perdido em -9.5, 0.0, 28.5 (vila, semente 6, t=309.60)
+s6 pausas ; sem briga: Jardinzinho, Viela do Mercado
+s6 volta 45s->70s mesmo mundo: igual
+s6 volta 45s->70s mundo novo: igual
+s6 volta 150s->175s mesmo mundo: igual
+s6 volta 150s->175s mundo novo: igual
+s7 nascimento: 0 falhas 
+s7 fiscal ok ate 301s, travados 0, desavencas repetidas 1, env a cada 30s 4 80 345 563 677 731 773 798 807 811, assinatura 18050:a0f4854a, ultimo golpe 290, calma desde 295, voo longo: nenhum
+s7 pausas 279-288(env 811); sem briga: Igreja Santo Antônio, Farmácia São Lucas, Padaria São Jorge, Escadaria, Jardinzinho, Beco da Oficina, Viela do Mercado, Viela do Restaurante
+s7 volta 45s->70s mesmo mundo: igual
+s7 volta 45s->70s mundo novo: igual
+s7 volta 150s->175s mesmo mundo: igual
+s7 volta 150s->175s mundo novo: igual
+s8 nascimento: 0 falhas 
+s8 fiscal ok ate 325s, travados 0, desavencas repetidas 0, env a cada 30s 4 37 215 524 680 745 777 789 795 800, assinatura 19518:68280fd4, ultimo golpe 309, calma desde 319, voo longo: nenhum
+s8 pausas 31-41(env 7) 274-282(env 797) 300-306(env 801); sem briga: Posto de Saúde, Padaria São Jorge, Vielinha, Jardim da Padaria
+s8 volta 45s->70s mesmo mundo: igual
+s8 volta 45s->70s mundo novo: igual
+s8 volta 150s->175s mesmo mundo: igual
+s8 volta 150s->175s mundo novo: igual
+s9 nascimento: 0 falhas 
+s9 fiscal ok ate 262s, travados 0, desavencas repetidas 0, env a cada 30s 3 42 260 569 686 764 795 809, assinatura 15746:e62906d8, ultimo golpe 249, calma desde 256, voo longo: nenhum
+s9 pausas 19-32(env 3); sem briga: Barbearia do Carlos
+s9 volta 45s->70s mesmo mundo: igual
+s9 volta 45s->70s mundo novo: igual
+s9 volta 150s->175s mesmo mundo: igual
+s9 volta 150s->175s mundo novo: igual
+s10 nascimento: 0 falhas 
+s10 FISCAL em t=124.82: objeto cadeira perdido em 1.2, 0.0, 22.0 (vila, semente 10, t=124.82)
+s10 pausas ; sem briga: Farmácia São Lucas, Oficina Silva, Jardinzinho, Calçada da praça 1, Viela do Mercado, Jardim da Padaria
+s10 volta 45s->70s mesmo mundo: igual
+s10 volta 45s->70s mundo novo: igual
+s16 nascimento: 0 falhas 
+s16 fiscal ok ate 343s, travados 0, desavencas repetidas 0, env a cada 30s 0 61 347 586 703 770 813 830 832 840 844, assinatura 20567:8db3e78b, ultimo golpe 329, calma desde 337, voo longo: nenhum
+s16 pausas 254-262(env 831); sem briga: Jardinzinho, Calçada de baixo 1
+s16 volta 45s->70s mesmo mundo: igual
+s16 volta 45s->70s mundo novo: igual
+s16 volta 150s->175s mesmo mundo: igual
+s16 volta 150s->175s mundo novo: igual
+s14 nascimento: 0 falhas 
+s14 fiscal ok ate 318s, travados 0, desavencas repetidas 1, env a cada 30s 2 2 38 272 551 673 758 810 829 832, assinatura 19098:840861b4, ultimo golpe 291, calma desde 312, voo longo: nenhum
+s14 pausas 24-33(env 2) 33-65(env 4) 269-274(env 830); sem briga: Jardinzinho, Vielinha, Beco do Bar, Escadão, Beco da Oficina
+s14 volta 45s->70s mesmo mundo: igual
+s14 volta 45s->70s mundo novo: igual
+s14 volta 150s->175s mesmo mundo: igual
+s14 volta 150s->175s mundo novo: igual
+s5 nascimento: 0 falhas 
+s5 FISCAL em t=720.02: a rodada não terminou em 720 s (vila, semente 5, t=720.02)
+s5 pausas 38-46(env 18) 256-379(env 815); sem briga: Beco da Oficina
+s5 volta 45s->70s mesmo mundo: igual
+s5 volta 45s->70s mundo novo: igual
+s5 volta 150s->175s mesmo mundo: igual
+s5 volta 150s->175s mundo novo: igual
