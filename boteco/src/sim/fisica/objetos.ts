@@ -11,6 +11,7 @@ import { virarMesa } from '../regras/moveis.ts';
 import type { Objeto } from '../tipos.ts';
 import { angulo, hyp } from '../util.ts';
 import { colidirFixos } from './fixos.ts';
+import { preso, resgatar } from './resgate.ts';
 
 /** Nos mapas planos um objeto bate em qualquer móvel fixo, como sempre foi; com relevo, só nos que chegam à altura dele. */
 const alturaDe = (m: Mundo, o: Objeto) => (m.planta.relevo ? o.y : 0);
@@ -62,6 +63,14 @@ function assentar(m: Mundo, o: Objeto): void {
   o.y = h;
 }
 
+/** Fim do passo: o que foi empurrado para cima de um degrau baixo, por móvel, gente, carrinho ou carro, sobe na hora. Descer e cair ficam para assentar. */
+export function subirDegraus(m: Mundo): void {
+  for (const o of m.objetos) {
+    if ((o.x === o.px && o.z === o.pz) || o.estado === 'mao' || o.estado === 'voando') continue;
+    const h = m.chao(o.x, o.z); if (h > o.y && h <= o.y + DEGRAU) o.y = h;
+  }
+}
+
 const perderGarrafas = (m: Mundo, o: Objeto) => { if (o.tipo === 'mesa') for (const g of m.objetos) if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor); };
 
 /** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. No boteco clássico fica como na versão 3. */
@@ -105,6 +114,7 @@ function voar(m: Mundo, o: Objeto): void {
   const dirV = angulo(o.vx, o.vz);
   const chao = m.chao(o.x, o.z);
   if (o.ativo && o.y > chao + 0.1 && (acertarGente(m, o) || acertarMesa(m, o))) return;
+  if (preso(m, o)) { resgatar(m, o); if (o.y <= chao) tocarChao(m, o, dirV, chao); return; }
   if (m.vidros.length && objetoNoVidro(m, o)) { if (o.tipo === 'garrafa') { pousou(m, o, 1); quebrar(m, o, 1); return; } o.ativo = false; }
   if (objetoNoBotijao(m, o)) o.ativo = false;
   if (acertarFixo(m, o)) return;

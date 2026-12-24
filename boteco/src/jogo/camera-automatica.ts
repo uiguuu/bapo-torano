@@ -13,7 +13,7 @@ const PERMANENCIA = 4.5, PERMANENCIA_URGENTE = 1.8, VANTAGEM = 1.5;
 /** Meia-vida do interesse, em segundos, e até onde dois pontos são a mesma cena. */
 const ESFRIA = 2.2, CENA = 5;
 /** No meio da multidão, uma queda só interrompe a cena se for perto dela, e a distância para de contar a partir de tantos metros. */
-const PERTINHO = 14, MAIS_LONGE = 40;
+const PERTINHO = 6, MAIS_LONGE = 40;
 /** Rapidez da câmera no dia a dia, e atrás de quem despenca: uma queda dura menos de um segundo. */
 const CALMA = 2.4, ATRAS = 7;
 /** Quanto o miolo da briga pode andar sem puxar a câmera, em metros. Cada golpe desloca o miolo; o quadro só vai atrás quando a briga muda mesmo de lugar. */
@@ -22,7 +22,7 @@ const SOLTA = 1.3;
 const MUDA_ALTURA = 1.6, ASSENTA = 3;
 
 /** Com muita gente há dezenas de brigas ao mesmo tempo: fica mais tempo em cada uma, prefere a vizinha à do outro lado do mapa e escolhe quatro vezes por segundo em vez de a cada quadro. */
-const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 7.5, urgente: 4, urgencia: 9, porMetro: 0.09, escolhe: 15 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0 } as const;
+const MULTIDAO = 400, NA_MULTIDAO = { permanencia: 9, urgente: 5, urgencia: 14, porMetro: 0.09, escolhe: 15, daQueda: 0 } as const, QUIETO = { permanencia: PERMANENCIA, urgente: PERMANENCIA_URGENTE, urgencia: URGENTE, porMetro: 0, escolhe: 0, daQueda: PERMANENCIA_URGENTE } as const;
 
 interface Quente { x: number; y: number; z: number; calor: number }
 export interface Plano { x: number; y: number; z: number; altura: number; valor: number }
@@ -87,10 +87,10 @@ export class CameraAutomatica {
     return { x: a.x + (b.x - a.x) * k, y: Math.abs(b.y - a.y) > 0.8 || k ? b.y : a.y, z: a.z + (b.z - a.z) * k, altura: muda ? b.altura : a.altura, valor: b.valor };
   }
 
-  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. */
+  /** Alguém despencando de um andar é a cena: desde que sai da mão de quem jogou até um respiro depois do impacto. O quadro abre um pouco para caber a janela e a rua. O respiro já é a pausa: dali, se a briga ferve em outro lugar, pode cortar na hora. Na multidão sempre há outra fervendo, então a cena da queda conta do começo. */
   private cair(m: Mundo): boolean {
     const longe = this.modo.porMetro > 0 ? this.atual : null, p = this.queda.olhar(m, longe && m.t - this.desde < this.modo.permanencia ? (q) => Math.hypot(q.x - longe.x, q.z - longe.z) < PERTINHO : undefined); this.camera.ritmo = p ? ATRAS : CALMA; if (!p) return false;
-    this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - PERMANENCIA_URGENTE; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
+    this.atual = { x: p.x, y: p.y, z: p.z, altura: 9.5, valor: 9 }; this.desde = m.t - this.modo.daQueda; this.camera.focar(p.x, p.z, 9.5, p.y); return true;
   }
 
   private valor(m: Mundo, p: { x: number; z: number }): number {

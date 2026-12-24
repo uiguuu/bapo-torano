@@ -50,12 +50,16 @@ export const vidracas = (m: Muro, relevo: Relevo | null): Vidraca[] => (m.vidros
   nome: 'vidro', h: baseDoMuro(m, relevo) + 2.3, ...(relevo && { base: baseDoMuro(m, relevo) }), eixo: m.eixo, liga: v.liga, ...(m.eixo === 'x' ? { x0: v.de, x1: v.ate, z0: m.em - 0.05, z1: m.em + 0.05 } : { x0: m.em - 0.05, x1: m.em + 0.05, z0: v.de, z1: v.ate }),
 }));
 
-/** Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. */
-function encostos(r: Ret, todos: readonly Ret[], l: Limite): Ret {
+/** A vidraça é fina, e o móvel encosta na parede em volta dela: para saber o que tapa, conta com a grossura da parede. */
+const engrossar = (v: Ret): Ret => ({ ...v, x0: v.x0 - 0.11, x1: v.x1 + 0.11, z0: v.z0 - 0.11, z1: v.z1 + 0.11 });
+
+/** Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. Com sempreSai, se tudo estiver tapado fica aberto o lado que tem alguma fresta. */
+function encostos(r: Ret, todos: readonly Ret[], l: Limite, sempreSai: boolean): Ret {
   const cheio = (x: number, z: number) => !dentro(l, x, z) || todos.some((o) => o !== r && dentro(o, x, z));
-  const lado = (ponto: (f: number) => [number, number]) => [0.2, 0.5, 0.8].filter((f) => cheio(...ponto(f))).length > 1, F = 0.3;
+  const lado = (ponto: (f: number) => [number, number]) => [0.2, 0.5, 0.8].filter((f) => cheio(...ponto(f))).length, F = 0.3;
   const emX = (x: number) => lado((f) => [x, r.z0 + (r.z1 - r.z0) * f]), emZ = (z: number) => lado((f) => [r.x0 + (r.x1 - r.x0) * f, z]);
-  const tapado = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const;
+  const quanto = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const, cercado = sempreSai && quanto.every((n) => n > 1), t = (n: number) => n > (cercado ? 2 : 1);
+  const tapado = [t(quanto[0]), t(quanto[1]), t(quanto[2]), t(quanto[3])] as const;
   const cai = !tapado[3] ? { x: 0, z: 1 } : !tapado[1] ? { x: 1, z: 0 } : !tapado[0] ? { x: -1, z: 0 } : { x: 0, z: -1 };
   return { ...r, tapado, cai };
 }
@@ -85,7 +89,8 @@ function erguer(r: Ret, relevo: Relevo | null): Ret {
 
 export function construir(d: Desenho): Planta {
   const relevo = d.relevo ? criarRelevo(d.relevo, d.limite) : null, paredes = d.muros.flatMap((m) => trechos(m, relevo)), moveis = [...d.boteco.fixos, ...d.moveis].map((r) => erguer(r, relevo)), soltos = [...paredes, ...moveis];
-  const fixos = [...paredes, ...moveis.map((r) => (r.tapado ? r : encostos(r, soltos, d.limite)))];
+  const vidros = d.muros.flatMap((m) => vidracas(m, relevo)), tapam = d.assenta ? [...soltos, ...vidros.map(engrossar)] : soltos;
+  const fixos = [...paredes, ...moveis.map((r) => (r.tapado ? r : encostos(r, tapam, d.limite, !!d.assenta)))];
   const portas = d.regioes.map((): Porta[] => []);
   for (const m of d.muros) for (const p of m.portas ?? []) {
     const meio = (p.de + p.ate) / 2, ponto = { ...(m.eixo === 'x' ? { x: meio, z: m.em } : { x: m.em, z: meio }), largura: p.ate - p.de };
@@ -105,6 +110,6 @@ export function construir(d: Desenho): Planta {
   return {
     nome: d.nome, limite: d.limite, saloes: [d.boteco], fixos, fixosPerto: indexarFixos(d.limite, fixos), origens: [0],
     mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede, enxerga: relevo ? (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1) : semParede,
-    vidros: d.muros.flatMap((m) => vidracas(m, relevo)), botijoes: d.botijoes, bairro, relevo, via: d.via ?? null, beirais: d.beirais ?? [], rodados: d.rodados ?? [], ...(d.vias && { vias: d.vias }), ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
+    vidros, botijoes: d.botijoes, bairro, relevo, via: d.via ?? null, beirais: d.beirais ?? [], rodados: d.rodados ?? [], ...(d.vias && { vias: d.vias }), ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
   };
 }

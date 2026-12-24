@@ -18,15 +18,20 @@ export const LOTES: Record<Tipo, readonly [min: readonly [number, number], max: 
 /** Quantas variações tentar antes de dizer que o lote não serve. */
 const TENTATIVAS = 60;
 
-/**
- * Faz um lugar. Mesmo pedido, mesma obra. Se a variação sorteada não passar na conferência, tenta a próxima da mesma semente.
- * As cores e o nome saem da semente, não da tentativa.
- */
-export function fazer(p: Pedido): Obra {
-  const { nomes, cores } = VITRINES[p.tipo], cara = new Rng(p.semente * 7919 + 17), [nome, placa] = cara.um(nomes), cor = cara.um(cores); let ultima: string[] = [];
+/** O nome e as cores saem da semente, não da tentativa. Dá para saber o nome sem fazer o lugar. */
+function cara(tipo: Tipo, semente: number): Pick<Obra, 'nome' | 'placa' | 'cores'> { const { nomes, cores } = VITRINES[tipo], r = new Rng(semente * 7919 + 17), [nome, placa] = r.um(nomes); return { nome, placa, cores: r.um(cores) }; }
+export const nomeDe = (tipo: Tipo, semente: number): string => cara(tipo, semente).nome;
+
+/** Faz um lugar ou diz por que não coube. Mesmo pedido, mesma obra. Se a variação sorteada não passar na conferência, tenta a próxima da mesma semente. */
+export function tentar(p: Pedido): Obra | string[] {
+  const { nome, placa, cores } = cara(p.tipo, p.semente), nobres = p.tipo === 'bar' || p.tipo === 'igreja' || p.tipo === 'cinema' || p.tipo === 'samba' ? (['norte'] as const) : undefined; let ultima: string[] = [];
   for (let t = 0; t < TENTATIVAS; t++) {
-    const o = new Obreiro(p, new Rng(p.semente * 1009 + t * 131 + 3), p.tipo === 'bar' || p.tipo === 'igreja' || p.tipo === 'cinema' || p.tipo === 'samba' ? ['norte'] : undefined), { equipe, estilo, bar: b } = RECEITAS[p.tipo](o), obra = o.entregar(nome, placa, estilo, cor, equipe, t, b);
+    const o = new Obreiro(p, new Rng(p.semente * 1009 + t * 131 + 3), nobres), { equipe, estilo, bar: b } = RECEITAS[p.tipo](o), obra = o.entregar(nome, placa, estilo, cores, equipe, t, b);
     ultima = conferir(obra); if (!ultima.length) return obra;
   }
-  throw new Error(`Não coube ${p.tipo} em ${p.larg}×${p.prof} (semente ${p.semente}): ${ultima.slice(0, 4).join('; ')}`);
+  return ultima;
+}
+export function fazer(p: Pedido): Obra {
+  const o = tentar(p); if (!Array.isArray(o)) return o;
+  throw new Error(`Não coube ${p.tipo} em ${p.larg}×${p.prof} (semente ${p.semente}): ${o.slice(0, 4).join('; ')}`);
 }

@@ -5,7 +5,7 @@ import type { Mundo } from '../mundo.ts';
 import { DT } from '../parametros.ts';
 import { tentarAgarrar } from '../regras/agarrao.ts';
 import { acharArma } from '../regras/armas.ts';
-import { apelar, continuar, desistir } from '../regras/briga.ts';
+import { apelar, continuar, desistir, outraCorrida } from '../regras/briga.ts';
 import { cansar, temposDoAgarrao } from '../regras/ritmo.ts';
 import type { Pessoa } from '../tipos.ts';
 import { angulo, difAng, dist } from '../util.ts';
@@ -49,7 +49,7 @@ export function trocarDeAlvo(m: Mundo, p: Pessoa, q: Pessoa | null): boolean {
     if (n > nota) { nota = n; melhor = o; causa = dele === p || rancor > 0.3 ? 'golpe' : meu ? 'amigo' : 'golpe'; }
   }
   if (!melhor) return false;
-  p.alvo = melhor.id; p.causa = causa; p.causadoPor = melhor.id; p.tPerseguindo = 0; p.combo = 0; m.estado(p, 'perseguindo'); m.evento('comprou', p.id, melhor.id, { causa }); return true;
+  p.alvo = melhor.id; p.causa = causa; p.causadoPor = melhor.id; outraCorrida(m, p); p.combo = 0; m.estado(p, 'perseguindo'); m.evento('comprou', p.id, melhor.id, { causa }); return true;
 }
 
 /** O outro está no chão ou nas mãos de alguém. Cada um faz uma coisa, e ninguém fica esperando em fila. */

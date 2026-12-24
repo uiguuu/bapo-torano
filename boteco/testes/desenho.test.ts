@@ -8,7 +8,7 @@ import { pecasDe } from '../src/cena/modelos/catalogo.ts';
 import type { Pecas } from '../src/cena/modelos/modelo.ts';
 import { LADEIRA } from '../src/sim/ladeira/ladeira.ts';
 import type { Planta } from '../src/sim/planta.ts';
-import { VILA } from '../src/sim/vila/vila.ts';
+import { vilaDe } from '../src/sim/vila/vila.ts';
 
 const triangulos = (p: Pecas) => (Object.entries(p) as [keyof Pecas, T.BufferGeometry][]).filter(([n]) => n !== 'olhosFechados' && n !== 'olhosMortos').reduce((s, [n, g]) => s + (g.getAttribute('position').count / 3) * (n === 'perna' ? 2 : 1), 0);
 
@@ -42,16 +42,16 @@ test('na ladeira a folha de sombra cobre o mapa inteiro e nunca se mexe', () => 
 });
 
 test('na vila a sombra de perto é tão nítida quanto na ladeira, e cobre tudo que a câmera vê', () => {
-  const { luzes, ver, metros } = olhar(VILA);
+  const { luzes, ver, metros } = olhar(vilaDe(1));
   for (let x = -40; x <= 40; x += 8) for (let z = -24; z <= 48; z += 8) for (const a of [6, 12, 16, 24, 34, 0]) {
     ver(x, z, a); if (a && a <= 14) assert.equal(metros(), 27, `com ${a} m na tela`);
     if (a) for (const y of [0, 4]) assert.ok(coberto(luzes, x, y, z), `${x}, ${z} com ${a} m`);
   }
-  ver(0, 0, 0); const l = VILA.limite; for (const x of [l.x0, l.x1]) for (const z of [l.z0, l.z1]) assert.ok(coberto(luzes, x, 0, z), 'os cantos do mapa também');
+  ver(0, 0, 0); const l = vilaDe(1).limite; for (const x of [l.x0, l.x1]) for (const z of [l.z0, l.z1]) assert.ok(coberto(luzes, x, 0, z), 'os cantos do mapa também');
 });
 
 test('a câmera andando devagar muda a folha poucas vezes, e sempre de pixel em pixel', () => {
-  const { luzes, ver, metros } = olhar(VILA); ver(-30, 10, 12); const antes = luzes.versao, base = luzes.sol.target.position.clone(); let quadros = 0;
+  const { luzes, ver, metros } = olhar(vilaDe(1)); ver(-30, 10, 12); const antes = luzes.versao, base = luzes.sol.target.position.clone(); let quadros = 0;
   for (let x = -30; x <= 30; x += 0.05) { ver(x, 10, 12); quadros++; } // 20 segundos de passeio a 3 m/s
   assert.ok(luzes.versao - antes <= 6, `${luzes.versao - antes} vezes em ${quadros} quadros`); assert.equal(metros(), 27);
   const { sol } = luzes, lado = new T.Vector3().setFromMatrixColumn(new T.Matrix4().lookAt(sol.position, sol.target.position, new T.Vector3(0, 1, 0)), 0), andou = sol.target.position.clone().sub(base).dot(lado) / (54 / 2048);

@@ -1,13 +1,17 @@
 import * as T from 'three';
 import type { Mundo } from '../sim/mundo.ts';
-import { BOTECO, PORTA_Z, TV } from '../sim/planta.ts';
+import { BOTECO, type Planta, PORTA_Z, TV } from '../sim/planta.ts';
 import { MAT, Molde, malha, tela } from './malha.ts';
 
 const X0 = -8, X1 = 8, Z0 = -5, ALT = 2.75;
 const COR = { base: '#5a3a2a', azulejo: '#1f8f8a', faixa: '#e9b44c', parede: '#f6d9a0', madeira: '#8c4f2b', madeiraClara: '#c98248', granito: '#efe6d6' };
 
 /** Parte da cena que não se mexe, com o pouco que muda conforme a rodada. */
-export interface Cenario { grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void }
+export interface Cenario {
+  grupo: T.Group; atualizar: (m: Mundo, selecionado?: number, k?: number) => void;
+  /** Passa para outra planta do mesmo mapa refazendo só o que mudou. soltar tira um grupo da cena e devolve a memória dele. Quem não tem isto é refeito inteiro. */
+  trocar?: (planta: Planta, soltar: (g: T.Group) => void) => void;
+}
 /** Um cenário grande montado em pedaços. Na abertura há uma folga entre um e outro, para a tela inicial continuar respondendo. */
 export type Montagem = Generator<undefined, Cenario>;
 export function deUmaVez(partes: Montagem): Cenario { let p = partes.next(); while (!p.done) p = partes.next(); return p.value; }
