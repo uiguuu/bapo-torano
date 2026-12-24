@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Camera } from '../src/cena/camera.ts';
+import { CameraAutomatica } from '../src/jogo/camera-automatica.ts';
+import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
+import { doPerfil } from '../src/sim/perfis.ts';
+
+/** Assiste a uma rodada com a câmera automática e anota cada troca de cena. */
+function assistir(semente: number, perfil: 'rapido' | 'intenso', ligada = true) {
+  const m = criarMundo({ ...rodadaPadrao('quarteirao', semente), ajustes: doPerfil(perfil) }), camera = new Camera(m.planta), auto = new CameraAutomatica(camera); camera.tamanho(1920, 1080);
+  const cortes: number[] = [], alvo = { x: 0, z: 0 }; let tem = false, mortes = 0, vistas = 0; camera.focar = (x, z) => { if (tem && Math.hypot(x - alvo.x, z - alvo.z) > 5) cortes.push(m.t); alvo.x = x; alvo.z = z; tem = true; };
+  auto.ligada = ligada; auto.limpar(m);
+  while (m.fase !== 'fim' && m.t < 400) { m.passo(); for (const e of m.drenar()) { auto.receber(e); if (e.tipo === 'morreu') { mortes++; if (Math.hypot(e.x - alvo.x, e.z - alvo.z) < 6.5) vistas++; } } auto.quadro(m); }
+  return { m, cortes, mortes, vistas, tem };
+}
+
+test('a câmera automática acha a briga, não fica trocando de cena à toa e não muda a rodada', () => {
+  for (const [s, perfil] of [[7, 'rapido'], [5, 'rapido'], [2, 'intenso']] as const) {
+    const a = assistir(s, perfil), sem = assistir(s, perfil, false);
+    assert.equal(a.m.assinatura(), sem.m.assinatura(), 'olhar não pode mudar a rodada'); assert.equal(sem.tem, false, 'desligada, não mexe na câmera'); assert.ok(a.tem);
+    const intervalos = a.cortes.slice(1).map((t, i) => t - a.cortes[i]);
+    assert.ok(intervalos.every((v) => v >= 1.79), `corte em ${Math.min(...intervalos).toFixed(2)} s`);
+    console.log(`rodada ${s} ${perfil}: ${a.cortes.length} trocas em ${a.m.t.toFixed(0)} s, viu ${a.vistas} de ${a.mortes} eliminações`);
+  }
+});

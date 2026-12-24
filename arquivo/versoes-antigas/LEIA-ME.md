@@ -13,5 +13,6 @@ Mantenha tudo nesta mesma pasta: os roteiros e relatórios abrem o HTML da vers�
 | 7 | `Ladeira-v7.html` |
 | 8, a última com a oficina de testes | `Ladeira-v8.html`; a oficina abre com `?oficina` no fim do endereço |
 | 9, a última com os painéis verdes | `Ladeira-v9.html` |
+| 10, a última antes das otimizações da v11 | `Ladeira-v10.html` |
 
 O código de cada uma, da 3 em diante, está em `../vN-fontes`. `node boteco/testes/preservado.ts` confere se algo mudou.
