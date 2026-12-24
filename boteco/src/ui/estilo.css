@@ -26,7 +26,7 @@ summary { list-style: none; } summary::-webkit-details-marker { display: none; }
 /* Peça pintada: o canvas dela pode passar da beirada, por causa da sombra e do selo. */
 .peca { position: absolute; isolation: isolate; }
 button.peca:hover > canvas { filter: brightness(1.07); }
-button.peca:active > canvas { translate: 0 var(--p); }
+button.peca:is(:active, .apertado) > canvas { translate: 0 var(--p); }
 #campeao:hover { background: rgba(255, 255, 255, .07); }
 
 /* Cartaz de preço pequeno e etiqueta de papel. */

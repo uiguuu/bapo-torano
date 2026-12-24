@@ -2,7 +2,7 @@ import * as T from 'three';
 import { BAR_X } from '../../sim/ladeira/moveis.ts';
 import { ALTO, LIMITE } from '../../sim/ladeira/terreno.ts';
 import type { Planta } from '../../sim/planta.ts';
-import { type Cenario, criarInterior } from '../cenario.ts';
+import { criarInterior, type Montagem } from '../cenario.ts';
 import { malha, Molde } from '../malha.ts';
 import { Botijoes } from '../quarteirao/botijoes.ts';
 import { CarrosNaRua } from '../quarteirao/carro.ts';
@@ -34,11 +34,15 @@ const NO_CHAO: Placa[] = [
 ];
 
 /** O bairro no morro: bar no andar de cima, rua descendo, escadaria, feira na rampa e praça no pé. */
-export function criarLadeira(planta: Planta): Cenario {
-  const grupo = new T.Group(), bar = criarInterior(null), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), vida = new Vida(), m = new Molde();
+export function* montarLadeira(planta: Planta): Montagem {
+  const grupo = new T.Group(), bar = criarInterior(null); yield;
+  const vidros = new Vidros(planta.vidros), botijoes = new Botijoes(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(); yield;
+  const rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), vida = new Vida(), m = new Molde(); yield;
   bar.grupo.position.set(BAR_X, ALTO, 0);
-  pintarParedes(m, planta);
+  pintarParedes(m, planta); const paredes = malha(m.geometria()); yield;
+  const terreno = criarTerreno(planta); yield;
+  const moveis = malha(pintarMoveis(planta.fixos, A_PARTE, planta.relevo, DA_LADEIRA)); yield;
   const chao = NO_CHAO.map((p) => { const t = letreiro(p); t.rotation.set(-Math.PI / 2, 0, 0); t.receiveShadow = true; return t; });
-  grupo.add(criarTerreno(planta), malha(m.geometria()), malha(pintarMoveis(planta.fixos, A_PARTE, planta.relevo, DA_LADEIRA)), bar.grupo, vidros.grupo, botijoes.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo, vida.grupo, ...PLACAS.map(letreiro), ...chao);
+  grupo.add(terreno, paredes, moveis, bar.grupo, vidros.grupo, botijoes.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo, vida.grupo, ...PLACAS.map(letreiro), ...chao);
   return { grupo, atualizar: (mundo, selecionado, k) => { bar.atualizar(mundo); vidros.atualizar(mundo); botijoes.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); vida.atualizar(mundo); } };
 }

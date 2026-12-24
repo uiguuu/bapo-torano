@@ -14,7 +14,7 @@ export class PainelTurma {
   /** cabem: quantos nomes entram numa rodada do mapa de agora. */
   constructor(turma: Turma, cabem: () => number) {
     this.turma = turma;
-    const lista = $<HTMLTextAreaElement>('nomes'); lista.value = turma.nomes.join('\n');
+    const lista = $<HTMLTextAreaElement>('nomes'); if (!lista.value) lista.value = turma.nomes.join('\n'); // o que já foi escrito enquanto o jogo carregava fica
     const aviso = (n: number) => {
       $('nomes-aviso').textContent = n > cabem() ? `${n.toLocaleString('pt-BR')} nomes, ${cabem()} por rodada.` : n ? `${plural(n, 'nome', 'nomes')}.` : 'Sem lista, os nomes são inventados.';
       let maior = 0; for (const l of lista.value.split('\n')) maior = Math.max(maior, [...l].length); lista.classList.toggle('miuda', maior > ESPREMIDA);

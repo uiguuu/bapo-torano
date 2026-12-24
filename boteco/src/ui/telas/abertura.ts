@@ -38,8 +38,11 @@ function quadro(w: number, h: number, linhas: string[]): Tela {
   const y = linhas.length > 1 ? TITULO.duas : TITULO.uma; caixa(p, 18, y, w - 36, 2, (x) => (acaso(x, 0, 2) > 0.08 ? '#ffe28a' : null)); return p;
 }
 
-/** Arruma a tela de início para a janela de agora. foto dá o Bapinho sentado, tomando uma. */
-export function pintarAbertura(g: Grade, foto: (f: Foto) => HTMLCanvasElement): void {
+/**
+ * Arruma a tela de início para a janela de agora, ainda sem o Bapinho, que depende da cena 3D.
+ * Devolve quem o põe no lugar: foto o dá sentado, tomando uma.
+ */
+export function pintarAbertura(g: Grade): (foto: (f: Foto) => HTMLCanvasElement) => void {
   const { n, W, H, emPe } = g, cena = nova(W, H), k = emPe ? 1 : Math.max(0.78, Math.min(1.35, W / 640, H / 360));
   const piso = H - (emPe ? 18 : Math.round(34 * Math.min(1, k))); por(cena, calcada(W, H - piso), 0, piso);
   const pw = emPe ? Math.min(W - 6, 300) : Math.round(430 * k), ph = emPe ? Math.round(Math.min(pw * 0.7, H * 0.36)) : Math.round(150 * k), px = Math.round((W - pw) / 2), py = emPe ? 6 : Math.round(10 * k);
@@ -47,12 +50,20 @@ export function pintarAbertura(g: Grade, foto: (f: Foto) => HTMLCanvasElement): 
   const lw = emPe ? Math.min(W - 10, 220) : Math.round(Math.max(150, 166 * k)), folga = piso - by - bh, lh = emPe ? Math.round(Math.min(190, folga - (folga > 215 ? 62 : 5))) : Math.round(Math.max(150, 172 * k)), lx = emPe ? Math.round((W - lw) / 2) : W - lw - Math.round(12 * k), ly = emPe ? piso + 3 - lh : Math.max(py + ph + 3, piso + 6 - lh), uma = lh < 160;
   for (const x of [px + pw * 0.14, px + pw * 0.86]) corrente(cena, Math.round(x), py + 4);
   for (const x of [bx + bw * 0.2, bx + bw * 0.8]) { caixa(cena, Math.round(x) - 1, py + ph, 3, by - py - ph + 4, TINTA); caixa(cena, Math.round(x), py + ph, 1, by - py - ph + 4, '#d9c39a'); }
-  if (emPe) { const alto = folga - lh; if (alto > 45) { const a = Math.min(alto + 26, 130), b = foto({ pose: 'comemorando', giro: 0.1, w: 150, h: a, ppm: a * 0.9, y: 1.28 }); cena.drawImage(b, Math.round((W - b.width) / 2), ly - a + 26); } }
-  else { const b = foto({ pose: 'bebendo', giro: 0.35, alto: 2.2, w: Math.round(150 * k), h: Math.round(200 * k), ppm: 112 * k, y: 0.8 }); sombraNoChao(cena, Math.round(20 * k), Math.round(H - 22 * k), Math.round(120 * k)); cena.drawImage(b, 4, H - Math.round(202 * k)); }
   sombraNoChao(cena, lx - 6, H - 15, lw + 12); for (const x of [lx + 14, lx + lw - 23]) pe(cena, x, ly + lh - 24, Math.min(H - 2, ly + lh + 20) - (ly + lh - 24));
   const t = $('abertura'); vestir(t, cena, n); situar(t, n, 0, 0, W, H);
   const s = $('placa'); situar(s, n, px, py, pw, ph); vestir(s, entortar(placa(pw, ph, emPe), 0, 5), n);
   const c = $('iniciar'); situar(c, n, bx, by, bw, bh); vestir(c, entortar(cartaz(bw, bh), 0, 4), n);
   const q = $('lousa'); situar(q, n, lx, ly, lw, lh); vestir(q, entortar(quadro(lw, lh, uma ? ['Nomes do chat'] : ['Nomes', 'do chat']), 0, 4), n);
   q.style.setProperty('--titulo', `${(uma ? TITULO.uma : TITULO.duas) + 5}`);
+  return (foto) => {
+    if (emPe) {
+      const alto = folga - lh; if (alto <= 45) return;
+      const a = Math.min(alto + 26, 130), b = foto({ pose: 'comemorando', giro: 0.1, w: 150, h: a, ppm: a * 0.9, y: 1.28 }); cena.drawImage(b, Math.round((W - b.width) / 2), ly - a + 26);
+    } else {
+      const b = foto({ pose: 'bebendo', giro: 0.35, alto: 2.2, w: Math.round(150 * k), h: Math.round(200 * k), ppm: 112 * k, y: 0.8 });
+      sombraNoChao(cena, Math.round(20 * k), Math.round(H - 22 * k), Math.round(120 * k)); cena.drawImage(b, 4, H - Math.round(202 * k));
+    }
+    vestir(t, cena, n);
+  };
 }

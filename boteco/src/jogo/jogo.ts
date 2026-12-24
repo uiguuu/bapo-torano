@@ -15,13 +15,12 @@ import { Achar } from '../ui/achar.ts';
 import { $, marcar } from '../ui/dom.ts';
 import { Ficha } from '../ui/ficha.ts';
 import { Opcoes } from '../ui/opcoes.ts';
-import { pintarAbertura } from '../ui/telas/abertura.ts';
 import { ligarFundos } from '../ui/telas/fundo.ts';
-import { medirGrade, vestirGrade } from '../ui/telas/grade.ts';
 import { Resultado } from '../ui/telas/resultado.ts';
 import { PainelTurma } from '../ui/turma.ts';
 import { CameraAutomatica } from './camera-automatica.ts';
 import { guardarVisual, lerVisual } from './preferencias.ts';
+import type { Entrada } from './entrada.ts';
 import { caber, escreverEndereco, lerEndereco, type Pedido, pedidoCompleto } from './endereco.ts';
 import { LOTACAO, Partida, type Rodada } from './partida.ts';
 import { Cadencia, type LimiteFps, Qualidade, Ritmo } from './quadros.ts';
@@ -33,11 +32,13 @@ const MESAS = { x: 4.2, z: -5, altura: 15.5 };
 const SILENCIO_DA_BARRA = 3500; // ms sem mexer até a barra sumir
 const sortear = () => 1 + Math.floor(Math.random() * 9999);
 
-/** Liga as partes: partida → palco, som e interface; controles → partida e câmera. Regra de jogo nenhuma mora aqui. */
-export function iniciarJogo(): void {
-  const tela = $<HTMLCanvasElement>('tela'), palco = new Palco(tela, LADEIRA), camera = palco.camera;
+/**
+ * Liga as partes: partida → palco, som e interface; controles → partida e câmera. Regra de jogo nenhuma mora aqui.
+ * A tela inicial já está na frente. O que é pesado vem em fatias, e só no fim Começar passa a valer na hora.
+ */
+export async function iniciarJogo(entrada: Entrada): Promise<void> {
+  const tela = $<HTMLCanvasElement>('tela'), { folga } = entrada, endereco = location.hash, inicial = lerEndereco(endereco);
   const som = new Som(), ritmo = new Ritmo(), qualidade = new Qualidade(), cadencia = new Cadencia();
-  const automatica = new CameraAutomatica(camera); palco.aoBater = (x, z, f) => som.lataria(f, camera.ouvir(x, z));
   let seguindo = -1, medindo = false;
   let gaveta: Storage | null = null; try { gaveta = localStorage; } catch { /* navegador sem armazenamento */ }
 
@@ -48,7 +49,8 @@ export function iniciarJogo(): void {
   }, chegar: (m) => { // depois de pular no tempo
     palco.assentar(m, partida.cronica.eventos); automatica.limpar(m); somar(m); resultado.fechar(); $('placar').hidden = m.fase !== 'fim' || partida.rodada.mapa === 'patio';
   } });
-  const estudio = new Estudio(palco.render), foto = (f: Foto) => estudio.foto(f);
+  partida.rodada = { ...inicial.rodada, semente: inicial.rodada.semente ?? sortear() };
+  let estudio: Estudio | null = null; const foto = (f: Foto) => estudio!.foto(f);
   /** Mostra quem é e vai atrás, como quem procura pelo nome. */
   const irAte = (id: number) => { cameraAuto(false); ficha.selecionar(id, partida.mundo); seguindo = id; };
   const resultado = new Resultado({ outra: () => outra(), selecionar: irAte, fechou: () => automatica.noFim(null), foto });
@@ -57,13 +59,17 @@ export function iniciarJogo(): void {
 
   // ------------------------------------------------------------- rodada
   function comecar(r: Rodada, valendo: boolean): void {
-    const outroMapa = r.mapa !== partida.rodada.mapa; partida.comecar(r, valendo); if (outroMapa) painelTurma.avisar(); turma.nomear(partida.mundo); palco.montar(partida.mundo); automatica.limpar(partida.mundo);
+    const outroMapa = r.mapa !== partida.rodada.mapa; partida.comecar(r, valendo); if (outroMapa) painelTurma.avisar(); arrumar(valendo);
+    if (valendo) { try { history.replaceState(null, '', escreverEndereco(partida.rodada)); } catch { /* arquivo local pode recusar */ } }
+  }
+  /** Põe em cena o mundo que a partida acabou de criar. */
+  function arrumar(valendo: boolean): void {
+    turma.nomear(partida.mundo); palco.montar(partida.mundo); automatica.limpar(partida.mundo);
     resultado.fechar(); $('placar').hidden = true;
     if (ficha.id >= 0) ficha.selecionar(-1, partida.mundo);
     if (valendo) cameraAuto(true); // o jogo se mostra sozinho; quem mexer na câmera assume até a próxima rodada
     if (partida.mundo.pessoas.length <= seguindo) seguindo = -1;
     pausar(false);
-    if (valendo) { try { history.replaceState(null, '', escreverEndereco(partida.rodada)); } catch { /* arquivo local pode recusar */ } }
   }
   const mudar = (r: Partial<Rodada>) => comecar({ ...partida.rodada, ...r }, true);
   /** O bairro enche conforme a lista de nomes. */
@@ -83,7 +89,7 @@ export function iniciarJogo(): void {
   /** Quem mexe na câmera assume o controle; a automática só volta quando pedirem. */
   const cameraAuto = (v: boolean) => { if (v) seguindo = -1; automatica.ligada = v; marcar('camera-auto', v); };
   const visual = lerVisual(gaveta, matchMedia('(prefers-reduced-motion: reduce)').matches);
-  palco.sangue = visual.sangue; palco.impulso.intensidade = visual.impulso; palco.grossura = 'medio'; cadencia.limite = visual.fps;
+  cadencia.limite = visual.fps;
   const opcoes = new Opcoes({
     silenciar: (v) => som.silenciar(v), mudo: () => som.mudo, guardarNomes: painelTurma.usar,
     sangue: () => palco.sangue, mudarSangue: (v) => { palco.sangue = visual.sangue = v; guardarVisual(gaveta, visual); },
@@ -92,8 +98,6 @@ export function iniciarJogo(): void {
   const achar = new Achar(() => partida.mundo, irAte);
   const alternarPausa = () => pausar(!partida.pausada);
 
-  const inicial = lerEndereco(location.hash);
-  $('iniciar').onclick = () => { if (inicial.t) abrir(inicial); else { entrar(); mudar(encher(partida.rodada.moradores)); } tela.focus(); };
   $('pausar').onclick = alternarPausa; $('nova').onclick = outra; $('procurar').onclick = () => { opcoes.abrir(false); achar.alternar(); };
   $('camera-auto').onclick = () => cameraAuto(!automatica.ligada);
   $('placar').onclick = () => { if (resultado.aberto) resultado.fechar(); else resultado.mostrar(partida.mundo); };
@@ -102,19 +106,27 @@ export function iniciarJogo(): void {
     acoes: { ' ': alternarPausa, n: outra, m: () => opcoes.silenciar(!som.mudo) }, ativo: () => partida.valendo && !medindo,
     fechar: () => { opcoes.abrir(false); ficha.selecionar(-1, partida.mundo); seguindo = -1; resultado.fechar(); $('achar').hidden = true; },
   });
-  ligarPonteiro(tela, camera, {
-    clicar: (x, y) => { if (partida.valendo) ficha.selecionar(palco.quemEsta(partida.mundo, x, y), partida.mundo); },
-    seguir: () => { cameraAuto(false); seguindo = ficha.id; }, soltar: () => { cameraAuto(false); seguindo = -1; }, aproximou: () => { if (automatica.ligada) cameraAuto(false); },
-  });
   // As janelas param em cima da barra, que muda de altura conforme a largura da tela.
   new ResizeObserver(() => document.documentElement.style.setProperty('--piso', `${($('barra').offsetHeight || 52) + 26}px`)).observe($('barra'));
   let mexeu = 0;
   for (const t of ['pointermove', 'keydown']) addEventListener(t, () => { mexeu = performance.now(); });
 
+  entrada.aoArrumar = (g) => { estudio?.esquecer(); resultado.redesenhar(g); }; resultado.redesenhar(entrada.grade); ligarFundos(); await folga();
+
+  // ------------------------------------------------------------- cena, por trás da tela inicial
+  const palco = new Palco(tela, LADEIRA), { camera } = palco, automatica = new CameraAutomatica(camera);
+  palco.aoBater = (x, z, f) => som.lataria(f, camera.ouvir(x, z)); palco.sangue = visual.sangue; palco.impulso.intensidade = visual.impulso; palco.grossura = 'medio';
   const redimensionar = () => palco.tamanho(innerWidth, innerHeight, palco.grossura ? devicePixelRatio || 1 : qualidade.proporcao);
-  /** Refaz as pinturas da interface para a janela de agora. */
-  const pintarTelas = () => { const g = medirGrade(innerWidth, innerHeight); vestirGrade(g); estudio.esquecer(); if (!$('abertura').hidden) pintarAbertura(g, foto); resultado.redesenhar(g); };
-  addEventListener('resize', () => { redimensionar(); pintarTelas(); }); redimensionar(); ligarFundos();
+  addEventListener('resize', redimensionar); redimensionar(); estudio = new Estudio(palco.render); await folga();
+  entrada.porBapinho(foto); await folga();
+  ligarPonteiro(tela, camera, {
+    clicar: (x, y) => { if (partida.valendo) ficha.selecionar(palco.quemEsta(partida.mundo, x, y), partida.mundo); },
+    seguir: () => { cameraAuto(false); seguindo = ficha.id; }, soltar: () => { cameraAuto(false); seguindo = -1; }, aproximou: () => { if (automatica.ligada) cameraAuto(false); },
+  });
+  partida.comecar(partida.rodada, false); await folga();
+  await palco.adiantar(partida.mundo.planta, folga); await folga();
+  arrumar(false); if (partida.rodada.mapa === 'ladeira') camera.focar(MESAS.x, MESAS.z, MESAS.altura); await folga(); // o bar em primeiro plano atrás da placa
+  await palco.aquecer(folga);
 
   // ------------------------------------------------------------- laço
   let antes = performance.now(), esperando = 0;
@@ -133,10 +145,7 @@ export function iniciarJogo(): void {
     som.quadro(m.fase); ficha.quadro(m); opcoes.quadro(partida.valendo && !partida.pausada && agora - mexeu > SILENCIO_DA_BARRA);
   }
 
-  comecar({ ...inicial.rodada, semente: inicial.rodada.semente ?? sortear() }, false); pintarTelas();
-  if (partida.rodada.mapa === 'ladeira') camera.focar(MESAS.x, MESAS.z, MESAS.altura); // o bar em primeiro plano atrás da placa
-  addEventListener('hashchange', () => { if (pedidoCompleto(location.hash)) abrir(lerEndereco(location.hash)); });
-  requestAnimationFrame(quadro);
+  requestAnimationFrame(quadro); await folga(); // o primeiro quadro, o mais demorado, também sai antes de liberar o botão
 
   /** Mede com o jogo parado. Só os testes chamam. */
   const parado = async <R>(f: () => Promise<R>): Promise<R> => { medindo = true; try { return await f(); } finally { medindo = false; } };
@@ -148,4 +157,8 @@ export function iniciarJogo(): void {
     /** Pula para a frente com os efeitos acompanhando. */
     avancar: (s: number) => { for (let i = Math.round(s / DT); i > 0; i--) { partida.passo(); palco.atualizar(partida.mundo, 1, DT); } },
   } });
+  const irAoEndereco = () => { if (pedidoCompleto(location.hash)) abrir(lerEndereco(location.hash)); };
+  addEventListener('hashchange', irAoEndereco);
+  if (location.hash !== endereco && pedidoCompleto(location.hash)) irAoEndereco(); // mudou enquanto o bairro era montado
+  else entrada.liberar(() => { if (inicial.t) abrir(inicial); else { entrar(); mudar(encher(partida.rodada.moradores)); } tela.focus(); });
 }
