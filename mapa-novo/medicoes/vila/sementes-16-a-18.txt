@@ -1,0 +1,3 @@
+s16 343s envolvidos 844 vivos 702 lugares 96% focos 11/42 parado 10s curva 61 586 770 830 840 bombeiros 64 queimados 0 (16.74 ms/passo)
+s17 313s envolvidos 859 vivos 719 lugares 93% focos 11/46 parado 9s curva 92 607 763 838 859 bombeiros 81 queimados 1 (4.24 ms/passo)
+s18 363s envolvidos 847 vivos 722 lugares 96% focos 8/41 parado 14s curva 149 632 782 834 840 847 bombeiros 204 queimados 0 (3.23 ms/passo)

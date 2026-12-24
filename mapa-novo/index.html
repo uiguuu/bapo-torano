@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bapo Torano</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314513f'/%3E%3Crect x='9' y='8' width='11' height='17' rx='2' fill='%23f7b733'/%3E%3Crect x='8' y='6' width='13' height='6' rx='3' fill='%23fff3d0'/%3E%3Cpath d='M20 13h4v8h-4' fill='none' stroke='%23fff3d0' stroke-width='2.4'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Maquete de um bairro brasileiro numa ladeira, com seus moradores"></canvas>
+
+<section id="abertura" aria-labelledby="titulo">
+  <h1 id="titulo">Bapo Torano</h1>
+  <p id="abertura-t">Está tudo tranquilo na ladeira. Por enquanto.</p>
+  <button id="iniciar" class="forte">Começar</button>
+  <button id="por-nomes" class="discreto" aria-expanded="false" aria-controls="abertura-nomes">Colocar os nomes do chat</button>
+  <div id="abertura-nomes" hidden>
+    <textarea id="nomes" rows="6" maxlength="60000" placeholder="Um nome por linha" aria-label="Nomes dos participantes, um por linha" spellcheck="false"></textarea>
+    <p id="nomes-aviso" class="nota" role="status"></p>
+  </div>
+</section>
+
+<aside id="opcoes" hidden aria-label="Opções">
+  <h2>Nomes do chat</h2>
+  <div id="opcoes-nomes"></div>
+  <p class="nota">Mudanças valem na próxima rodada.</p>
+  <label class="opcao"><input type="checkbox" id="op-som"> Som</label>
+  <label class="opcao"><input type="checkbox" id="op-sangue"> Sangue</label>
+  <details id="soma"><summary>Placar geral</summary>
+    <p id="soma-t" class="nota"></p>
+    <ol id="soma-lista" class="fichas"></ol>
+    <button id="zerar">Zerar</button>
+  </details>
+</aside>
+
+<aside id="achar" hidden aria-label="Achar um morador">
+  <input id="nome" type="search" maxlength="60" placeholder="Nome do Bapinho" aria-label="Nome do Bapinho" autocomplete="off" spellcheck="false">
+  <ul id="achados" class="fichas"></ul>
+</aside>
+
+<aside id="ficha" hidden aria-label="Morador selecionado"></aside>
+<section id="resumo" hidden aria-labelledby="resumo-t"></section>
+<div id="aviso-pausa" hidden>Pausado</div>
+<div id="buscando" hidden role="status"></div>
+
+<nav id="barra" hidden aria-label="Controles">
+  <button id="pausar" class="forte" title="Espaço">Pausar</button>
+  <button id="nova" title="N">Outra rodada</button>
+  <button id="camera-auto" aria-pressed="false">Câmera automática</button>
+  <button id="procurar">Achar</button>
+  <button id="placar" hidden>Resultado</button>
+  <button id="ver-opcoes" aria-pressed="false">Opções</button>
+</nav>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
