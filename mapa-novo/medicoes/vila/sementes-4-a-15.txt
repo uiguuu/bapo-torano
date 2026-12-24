@@ -1,0 +1,13 @@
+s4 371s envolvidos 870 vivos 682 lugares 96% focos 8/36 parado 13s curva 65 468 729 808 855 870 bombeiros 175 queimados 0 (4.12 ms/passo)
+s5 720s+ envolvidos 815 vivos 742 lugares 98% focos 13/32 parado 123s curva 74 496 737 812 815 815 815 815 815 815 815 815 bombeiros - queimados 0 (4.13 ms/passo)
+s6 404s envolvidos 865 vivos 691 lugares 96% focos 7/39 parado 16s curva 59 538 760 821 848 862 bombeiros 131 queimados 0 (4.51 ms/passo)
+s7 301s envolvidos 811 vivos 709 lugares 86% focos 11/41 parado 9s curva 80 563 731 798 811 bombeiros 104 queimados 0 (4.86 ms/passo)
+s8 325s envolvidos 801 vivos 744 lugares 93% focos 7/48 parado 13s curva 37 524 745 789 800 bombeiros 126 queimados 0 (4.46 ms/passo)
+s9 262s envolvidos 810 vivos 709 lugares 98% focos 15/44 parado 13s curva 42 569 764 809 bombeiros 85 queimados 0 (4.32 ms/passo)
+s10 245s envolvidos 781 vivos 745 lugares 95% focos 15/40 parado 11s curva 80 513 742 781 bombeiros 95 queimados 0 (4.42 ms/passo)
+s11 440s envolvidos 844 vivos 691 lugares 96% focos 5/55 parado 14s curva 27 429 705 771 794 824 844 bombeiros 336 queimados 0 (4.67 ms/passo)
+s12 332s envolvidos 861 vivos 700 lugares 96% focos 11/42 parado 12s curva 22 370 699 825 860 bombeiros 173 queimados 0 (5.33 ms/passo)
+s13 303s envolvidos 850 vivos 678 lugares 96% focos 13/43 parado 11s curva 138 632 786 838 850 bombeiros 92 queimados 0 (5.15 ms/passo)
+s14 318s envolvidos 832 vivos 721 lugares 91% focos 16/46 parado 32s curva 2 272 673 810 832 bombeiros - queimados 0 (4.29 ms/passo)
+s15 306s envolvidos 837 vivos 697 lugares 91% focos 10/43 parado 10s curva 219 648 788 826 837 bombeiros - queimados 0 (4.48 ms/passo)
+mediana : 325s envolvidos 837 vivos 709 lugares 96% focos 11/43 parado 13s
