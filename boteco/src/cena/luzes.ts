@@ -30,7 +30,7 @@ export class Luzes {
   readonly aVista: Trecho = { u0: 0, u1: 1, v0: 0, v1: 1 };
   /** Da mais fechada para a que cobre o mapa inteiro. Vazia num mapa pequeno. */
   private folhas: Folha[] = [];
-  private folha: Folha = { u: 0, v: 0, meio: 12, topo: 10 }; private nivel = 0;
+  private folha: Folha = { u: 0, v: 0, meio: 12, topo: 10 }; private pedida = this.folha; private nivel = 0;
   private p = new T.Vector3(); private readonly inteiro: number;
 
   /** lado é o tamanho do mapa de sombra, em pixels. */
@@ -42,7 +42,7 @@ export class Luzes {
   }
 
   /** Que parte do tamanho do mapa de sombra usar, de 0 a 1. O borrão continua com a mesma largura no chão. */
-  nitidez(parte: number): void { const lado = this.inteiro * parte; if (lado === this.sol.shadow.mapSize.x) return; this.sol.shadow.mapSize.set(lado, lado); this.estender(this.folha); }
+  nitidez(parte: number): void { const lado = this.inteiro * parte; if (lado === this.sol.shadow.mapSize.x) return; this.sol.shadow.mapSize.set(lado, lado); this.estender(this.pedida); }
 
   enquadrar(l: Limite): void {
     const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, meio = Math.max((l.x1 - l.x0) / 2 + 4, 12), topo = Math.max(10, (l.z1 - l.z0) / 2 + 5);
@@ -80,7 +80,8 @@ export class Luzes {
     return t;
   }
 
-  private estender(f: Folha): void {
+  private estender(pedida: Folha): void {
+    const f = { ...pedida }; this.pedida = pedida; // guarda sem arredondar, para voltar ao mesmo lugar quando o tamanho da folha muda
     const s = this.sol.shadow, c = s.camera, longe = f.meio / 12, alvo = this.sol.target.position, fino = Math.min(1, s.mapSize.x / this.inteiro);
     if (this.folhas.length) { // anda de pixel em pixel da folha: o que já estava na sombra continua desenhado igual
       const pu = (2 * f.meio) / s.mapSize.x, pv = (2 * f.topo) / s.mapSize.y; f.u = Math.round(f.u / pu) * pu; f.v = Math.round(f.v / pv) * pv;

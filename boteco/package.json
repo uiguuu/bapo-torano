@@ -9,7 +9,7 @@
     "test": "node --test --test-concurrency=4 testes/*.test.ts",
     "rodadas": "node testes/rodadas.ts",
     "letalidade": "node testes/letalidade.ts",
-    "navegador": "node testes/navegador.mjs && node testes/navegador-bairro.mjs && node testes/navegador-ladeira.mjs && node testes/navegador-v6.mjs && node testes/navegador-v7.mjs && node testes/navegador-v10.mjs && node testes/navegador-telas.mjs && node testes/navegador-vila.mjs && node testes/navegador-inicio.mjs && node testes/roteiro-navegador.mjs",
+    "navegador": "node testes/navegador.mjs && node testes/navegador-bairro.mjs && node testes/navegador-ladeira.mjs && node testes/navegador-v6.mjs && node testes/navegador-v7.mjs && node testes/navegador-v10.mjs && node testes/navegador-telas.mjs && node testes/navegador-vila.mjs && node testes/navegador-inicio.mjs && node testes/navegador-sombra.mjs && node testes/roteiro-navegador.mjs",
     "medir": "node testes/medir.mjs",
     "comparar": "node testes/comparar.mjs",
     "modelo": "node testes/modelo.mjs",
