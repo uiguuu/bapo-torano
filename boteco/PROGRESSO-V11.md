@@ -14,9 +14,9 @@ O jogo atual é `../Ladeira-v11.html`, gerado deste código. A v10 está em `../
 | 2 | Bonecos em 12 quadros por segundo, câmera lisa; golpe, queda, arremesso e carro legíveis | pronto; falta ver carro e capotamento |
 | 3 | Não calcular quem está fora da tela; quem volta já aparece na pose certa | pronto |
 | 4 | Cor e dono numa passada só, com a mesma imagem | pronto |
-| 5 | Bapinho mais simples de longe, sem troca visível; avaliar sombra mais barata para cenário parado | não começado |
-| 6 | Ajuste automático para PC fraco: sombra primeiro, com calma, voltando quando sobra folga; sem configuração nova | não começado |
-| 7 | Tela inicial antes de tudo, sem travar Começar nem mudar a rodada | só rascunho, fora do código |
+| 5 | Bapinho mais simples de longe, sem troca visível; avaliar sombra mais barata para cenário parado | pronto; falta medir no PC do Igor |
+| 6 | Ajuste automático para PC fraco: sombra primeiro, com calma, voltando quando sobra folga; sem configuração nova | pronto; falta ver num PC fraco de verdade |
+| 7 | Tela inicial antes de tudo, sem travar Começar nem mudar a rodada | pronto; falta medir no PC do Igor |
 
 **Restrições**
 
@@ -34,7 +34,28 @@ O jogo atual é `../Ladeira-v11.html`, gerado deste código. A v10 está em `../
 - **12 poses, fora da tela e posições guardadas** (`cadencia.ts`, `personagens.ts`, `moveis.ts`, `lote.ts`). A comparação de imagens foi feita com os 12 quadros desligados. Com eles ligados, olhei tiras de golpe, queda e arremesso: o golpe e a queda aparecem no quadro certo e o arremesso é liso.
 - **Limite de FPS** (`src/jogo/quadros.ts`, `opcoes.ts`). Contas testadas em `testes/cadencia.test.ts`; janela de Opções fotografada em 1920 e 390 de largura.
 
-Testes sobre o código com a vila junta, em 24/12/2026, na nuvem (Linux, sem placa de vídeo):
+- **Tela inicial antes de tudo** (`src/main.ts`, `src/jogo/entrada.ts`, `src/jogo/jogo.ts`). O Início é pintado sem esperar a simulação nem a cena. O bairro é montado depois, em pedaços, e a página responde entre eles. Clique antes da hora fica apertado e é atendido quando a cena está pronta.
+- **Bapinho simples** (`src/cena/modelos/simples.ts`). Entra abaixo de 14 pixels do desenho por metro, com cerca de 38% dos triângulos.
+- **Sombra guardada** (`src/cena/sombra.ts`). O que está parado é desenhado uma vez numa folha à parte; a cada quadro ela é copiada e só entram gente, móveis e o que anda. Ninguém avisa nada: a classe confere sozinha o que se mexeu, sumiu ou apareceu, inclusive quando o bairro é trocado. A imagem é idêntica à da sombra refeita inteira.
+- **Sombra da vila nítida de perto** (`src/cena/luzes.ts`). Em mapa maior que a ladeira, a folha cobre só o que a câmera vê, com a nitidez da ladeira.
+- **Ajuste automático** (`src/jogo/folego.ts`). Níveis: sombra de quem se mexe em quadros alternados; folha de sombra pela metade; Bapinho simples também de meia distância. Se nenhum melhora o ritmo, volta tudo ao completo.
+
+Testes no código final da v11, em 24/12/2026, na nuvem:
+
+| Teste | Resultado |
+|---|---|
+| `tsc` e `npm run build` | passam |
+| `npm test` | 169 de 169; testes de ouro sem regravar |
+| `preservado.ts` | 1886 de 1886 |
+| Os onze testes de `npm run navegador` | passam |
+| `estabilidade.mjs` | passa: nada acumulou, 47 programas de um teto de 50 |
+| `iguais.mjs`, ladeira de perto e de meia distância, incêndio, escada, boteco | 0% dos pixels mudaram |
+| `iguais.mjs`, de longe (ladeira, quarteirão, pátio, vila) | de 2% a 9% mudaram, de 0,3% a 0,8% bastante: é o Bapinho simples |
+| `iguais.mjs`, vila de meia distância e de perto | 16% e 6% mudaram, 1,9% e 0,3% bastante: Bapinho simples na primeira, sombra mais nítida nas duas |
+
+Na comparação lado a lado, a troca de modelo não se nota.
+
+Testes sobre o código com a vila junta, antes das partes acima, em 24/12/2026, na nuvem (Linux, sem placa de vídeo):
 
 | Teste | Resultado |
 |---|---|
@@ -55,6 +76,8 @@ Testes sobre o código com a vila junta, em 24/12/2026, na nuvem (Linux, sem pla
 - Processador 2, 4 e 6 vezes mais lento durante a briga.
 - Placa sem `EXT_color_buffer_float`.
 - FPS da vila com 1000, antes da briga e no auge.
+- Se copiar a folha de sombra sai mais barato que refazer, numa placa integrada. A conta de triângulos diz que sim; só a placa confirma.
+- O ajuste automático num computador lento de verdade. A lógica foi testada com relógio simulado.
 
 ## Números medidos
 
@@ -68,7 +91,7 @@ PC do Igor, 1080p, mediana em milissegundos do quadro completo, com a simulaçã
 
 Só a placa no pátio geral: 8,2, depois 5,9, depois 5,5. Dados em `medicoes/v11/dados/`. As duas etapas da tabela foram medidas antes do limite de FPS, que não muda o desenho.
 
-Abertura, da navegação até a placa pintada, 3 vezes, também com concorrência. A v11 ainda não melhora isto:
+Abertura, da navegação até a placa pintada, 3 vezes, também com concorrência, antes da mudança da tela inicial:
 
 | Processador | v10 | v11 |
 |---|---|---|
@@ -77,13 +100,34 @@ Abertura, da navegação até a placa pintada, 3 vezes, também com concorrênci
 
 Perfil da abertura em velocidade normal: compilar sombreadores e primeiro quadro, cerca de 450 ms; montar o bairro, 220 ms; pintar o Início, 200 ms, dos quais 90 são a foto do Bapinho.
 
-## O que falta, em ordem
+## O que um quadro manda para a placa
 
-1. ~~Juntar o mapa.~~ Feito. A vila abre em `#mapa=vila&rodada=1`; a ladeira continua sendo o mapa padrão.
-2. **Tela inicial (item 7).** Rascunho em `medicoes/v11/inicio-rascunho.patch`, nunca compilado nem rodado; só conferi que se aplica sobre este código. Ele divide a pintura do Início, a montagem da ladeira e a compilação dos sombreadores. Falta ligar tudo em `src/jogo/jogo.ts`: tornar `iniciarJogo` assíncrona, pintar o Início, dar uma folga, criar o `Palco`, pôr a foto, criar o mundo, montar em fatias, compilar e só então publicar `window.boteco` e liberar Começar. Aplicar com `git apply --directory=boteco/src -p1 boteco/medicoes/v11/inicio-rascunho.patch`, rodado da raiz.
-3. **Bapinho simples de longe e sombra (item 5).** São cerca de 750 triângulos por pessoa. Ideia: cabeça e membros com menos lados quando um metro ocupa poucos pixels do desenho, com as mesmas peças e poses. Sombra: guardar a do cenário parado ou refazê-la menos vezes.
-4. **Ajuste automático (item 6).** Ideia: comparar o ritmo com `cadencia.alvo`; descer um nível após uns 4 s abaixo de 92%; tentar voltar após uns 20 s, esperando mais a cada tentativa frustrada. Níveis: sombra menor, sombra em quadros alternados, modelo simples mais cedo.
-5. **Medição final e FPS real**, depois README e GAME_DESIGN. No README só troquei o nome do HTML e a pasta das fotos; o GAME_DESIGN não mudou.
+Contado com `testes/contar-desenho.mjs`, 60 quadros, 1080p. Não depende da placa. "Refeita" é quantas vezes a sombra do cenário parado foi refeita nos 60 quadros; antes eram 60.
+
+| Cena | triângulos | só da sombra | chamadas | sombra refeita |
+|---|---|---|---|---|
+| Ladeira, geral | 405 mil → 243 mil | 198 mil → 87 mil | 177 → 152 | 1 |
+| Ladeira, meia distância | 437 mil → 371 mil | 222 mil → 156 mil | 135 → 110 | 1 |
+| Ladeira, de perto | 307 mil → 242 mil | 165 mil → 99 mil | 106 → 82 | 1 |
+| Vila com 1000, geral | 2054 mil → 1046 mil | 999 mil → 413 mil | 429 → 359 | 1 |
+| Vila, meia distância | 895 mil → 686 mil | 504 mil → 294 mil | 220 → 149 | 1 |
+| Vila, de perto | 471 mil → 251 mil | 334 mil → 114 mil | 172 → 85 | 1 |
+| Pátio com 1000, geral | 2259 mil → 1401 mil | 1102 mil → 665 mil | 44 → 43 | 0 |
+
+Numa rodada de um minuto com a câmera automática, em 3600 quadros, a sombra do cenário é refeita 64 vezes na ladeira e 178 na vila.
+
+## O que falta
+
+1. **Medir no PC do Igor**, com os comandos abaixo, e olhar carro e capotamento com os 12 quadros.
+2. **GAME_DESIGN**, se algo da v11 merecer entrar.
+
+Para medir contra o que havia antes: `git show 4e68c59:Ladeira-v11.html > antes.html`, na raiz. Depois, em `boteco/`:
+
+- Abertura: `node testes/inicio.mjs antes=../antes.html agora=../Ladeira-v11.html --lento=1,4`
+- Tempo do quadro: `node testes/medir-v11.mjs antes=../antes.html agora=../Ladeira-v11.html --cenas=ladeira,ladeira-perto,vila,vila-perto,patio --lento=1,4`
+- Sombra guardada contra refeita: `node testes/medir-v11.mjs refeita=../Ladeira-v11.html guardada=../Ladeira-v11.html --cenas=ladeira,vila,vila-perto`
+- Quanto cada nível alivia: `node testes/medir-v11.mjs nivel0=../Ladeira-v11.html nivel1=../Ladeira-v11.html nivel2=../Ladeira-v11.html nivel3=../Ladeira-v11.html --cenas=vila,vila-perto`
+- FPS e em que nível o jogo parou: `node testes/medir-v11.mjs agora=../Ladeira-v11.html --cenas=ladeira,vila --real --segundos=30 --lento=1,4`
 
 ## Só dá para medir no PC do Igor
 
@@ -91,11 +135,10 @@ A nuvem não tem placa de vídeo. Lá não valem: tempo da placa, FPS real, regu
 
 ## Problemas conhecidos
 
-- A sombra da vila é mais borrada que a da ladeira: `src/cena/luzes.ts` usa o mesmo mapa de sombra, de 2048, para um bairro bem maior. Só aparece de perto.
+- Na vila, ao afastar ou aproximar a câmera, a folha de sombra muda de tamanho e a borda das sombras fica um pouco mais ou menos definida.
 - `src/cena/pixel/pixel.ts:39`: a folha do dono usa `FloatType` e não há alternativa para placa sem suporte.
 - `testes/medir-v11.mjs`, função `abrir`: as páginas podem começar em instantes um pouco diferentes e o script avisa "RODADA DIFERENTE". Não é a simulação: use um instante fixo por cena.
-- `src/jogo/quadros.ts:35`, `Qualidade`: a redução de resolução antiga não age no pixel art e usa 42 FPS fixos. Quem fizer o item 6 deve levar em conta o limite de 30.
-- `testes/inicio.mjs`: "pronto" sai antes de "placa" nas versões atuais, porque o jogo monta tudo antes de pintar.
+- `testes/inicio.mjs`: nas versões até a de 24/12/2026 "pronto" sai antes de "placa", porque o jogo montava tudo antes de pintar.
 
 ## Decisões e por quê
 
@@ -103,6 +146,7 @@ A nuvem não tem placa de vídeo. Lá não valem: tempo da placa, FPS real, regu
 - **Cada Bapinho troca de pose no seu próprio tempo**, para a multidão não piscar junta e o trabalho se espalhar.
 - **Ficam lisos:** quem voa, é carregado ou carrega, está em carro, rodas ou escada, e o bombeiro. Carros, objetos e efeitos também.
 - **Nunca usar `flat` nos sombreadores:** no Windows deixou tudo cerca de 55% mais lento.
+- **O ajuste automático não confia só no ritmo medido do monitor.** Num PC travado em 30 todos os intervalos dobram e o monitor pareceria ser de 30 Hz. `cadencia.alvo` usa a melhor medida recente e nunca menos de 60 Hz.
 - **O anel de seleção segue o corpo desenhado**, não a posição da simulação.
 
 ## Comandos
@@ -117,4 +161,6 @@ Em `boteco/`, depois de `npm ci`:
 - `node testes/iguais.mjs antes.html depois.html`: compara imagens.
 - `node testes/medir-v11.mjs antes=a.html depois=b.html --lento=1,4`: compara tempos; `--real` mede FPS.
 - `node testes/inicio.mjs v10=a.html v11=b.html`: abertura. `node testes/perfil-inicio.mjs arquivo.html`: onde o tempo dela vai.
+- `node testes/contar-desenho.mjs antes=a.html depois=b.html`: triângulos, chamadas e quantas vezes a sombra é refeita. Vale sem placa.
+- `node testes/navegador-inicio.mjs` e `navegador-sombra.mjs`: a abertura e a sombra guardada.
 - `node testes/tira-briga.mjs arquivo.html 124 50 24 golpe`: quadros seguidos. Também `caiu` e `jogou`.
