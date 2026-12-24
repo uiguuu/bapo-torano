@@ -57,8 +57,9 @@ export class Palco {
     this.cena.add(this.luzes.grupo, this.efeitos.grupo);
   }
 
-  /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou. */
+  /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou, e só o que mudou se o mapa é o mesmo. */
   montar(m: Mundo): void {
+    if (this.planta !== m.planta && this.planta?.nome === m.planta.nome && this.cenario?.trocar) { this.cenario.trocar(m.planta, (g) => this.tirar(g)); this.planta = m.planta; }
     if (this.planta !== m.planta) {
       if (this.cenario) this.tirar(this.cenario.grupo);
       this.cenario = { boteco: criarBoteco, patio: criarPatio, quarteirao: criarQuarteirao, ladeira: criarLadeira, vila: criarVila }[m.planta.nome](m.planta);
@@ -134,7 +135,7 @@ export class Palco {
   }
 
   private tirar(g: T.Group): void {
-    this.cena.remove(g);
+    g.removeFromParent();
     g.traverse((o) => {
       if (!(o instanceof T.Mesh)) return;
       o.geometry.dispose();

@@ -2,10 +2,10 @@ import { rodadaPadrao } from '../../src/jogo/partida.ts';
 import { viaDe, viasDe } from '../../src/sim/ambiente/faixa.ts';
 import { Mundo } from '../../src/sim/mundo.ts';
 import { DT } from '../../src/sim/parametros.ts';
-import { VILA } from '../../src/sim/vila/vila.ts';
+import { vilaDe } from '../../src/sim/vila/vila.ts';
 
 /** Confere o trânsito das duas avenidas da vila: quantos carros andam em cada uma, voltas, vagas e batidas. Uso: node testes/apoio/transito-vila.ts <semente> <segundos>. */
-const [semente = 1, ate = 180] = process.argv.slice(2).map(Number), m = new Mundo(semente, { planta: VILA, habitantes: 1000, ajustes: rodadaPadrao('vila', 1).ajustes }), vias = viasDe(m);
+const [semente = 1, ate = 180] = process.argv.slice(2).map(Number), m = new Mundo(semente, { planta: vilaDe(semente), habitantes: 1000, ajustes: rodadaPadrao('vila', 1).ajustes }), vias = viasDe(m);
 const soma = vias.map(() => ({ andando: 0, parado: 0, fora: 0, entradas: 0, bloqueio: 0 })), antes = new Map<number, string>(); let amostras = 0, foraDaRua = 0;
 while (m.t < ate) {
   m.passo();

@@ -8,13 +8,13 @@ import { type Ajustes, AJUSTES_PADRAO, DT } from '../sim/parametros.ts';
 import { DA_VILA, doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
 import { type Planta, patio } from '../sim/planta.ts';
 import type { Evento } from '../sim/tipos.ts';
-import { VILA } from '../sim/vila/vila.ts';
+import { vilaDe } from '../sim/vila/vila.ts';
 import { Cronica } from './cronica.ts';
 import { Fita } from './fita.ts';
 
 export type Mapa = 'ladeira' | 'vila' | 'quarteirao' | 'boteco' | 'patio';
-/** Os mapas com vizinhança: regiões, portas, trânsito e população variável. */
-const BAIRROS: Partial<Record<Mapa, Planta>> = { ladeira: LADEIRA, quarteirao: QUARTEIRAO, vila: VILA };
+/** Os mapas com vizinhança: regiões, portas, trânsito e população variável. A vila é outra a cada semente; os demais são sempre iguais. */
+const BAIRROS: Partial<Record<Mapa, (semente: number) => Planta>> = { ladeira: () => LADEIRA, quarteirao: () => QUARTEIRAO, vila: vilaDe };
 export const ehBairro = (mapa: Mapa) => !!BAIRROS[mapa];
 export interface Rodada {
   mapa: Mapa;
@@ -45,7 +45,7 @@ export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajust
 
 /** O começo de uma rodada. Mesmo pedido, mesmo mundo. */
 export function criarMundo(r: Rodada, incidentes = true): Mundo {
-  const planta = BAIRROS[r.mapa];
+  const planta = BAIRROS[r.mapa]?.(r.semente);
   if (planta) return new Mundo(r.semente, { planta, habitantes: r.moradores, rotas: r.rotas, ajustes: r.ajustes, incidentes, ensaio: r.ensaio });
   return r.mapa === 'boteco' ? new Mundo(r.semente, { incidentes, ajustes: r.ajustes }) : mundoDeCarga(r.semente, r.moradores, r.ajustes);
 }

@@ -6,11 +6,12 @@ import { escreverEndereco, lerEndereco } from '../src/jogo/endereco.ts';
 import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
 import { fotografar, revelar } from '../src/sim/foto.ts';
 import type { Mundo } from '../src/sim/mundo.ts';
-import { VILA } from '../src/sim/vila/vila.ts';
+import { vilaDe } from '../src/sim/vila/vila.ts';
 import { auditar, mundoDaVila } from './apoio/auditoria-vila.ts';
 import { Fiscal } from './apoio/fiscal.ts';
 
-const b = VILA.bairro!;
+/** O bairro da rodada 1. O que muda de uma rodada para outra está em bairros.test.ts. */
+const b = vilaDe(1).bairro!;
 
 test('tudo na vila é alcançável a pé e ninguém nasce preso', () => { for (const s of [1, 2, 3]) assert.deepEqual(auditar(mundoDaVila(s)), [], `semente ${s}`); });
 test('mil moradores, mil nomes', () => {

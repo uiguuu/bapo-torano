@@ -1,8 +1,8 @@
 import * as T from 'three';
 import type { Limite, Planta, Ret } from '../../sim/planta.ts';
 import { DE_RECEITA } from '../../sim/vila/lugares.ts';
-import { LUGARES } from '../../sim/vila/lotes.ts';
 import { ALTO, ARRIMOS } from '../../sim/vila/terreno.ts';
+import type { PlantaDaVila } from '../../sim/vila/vila.ts';
 import type { Cenario } from '../cenario.ts';
 import { Balas } from '../ladeira/balas.ts';
 import { Fogo } from '../ladeira/fogo.ts';
@@ -34,11 +34,22 @@ function porao(m: Molde): void {
   m.caixa('#1f8f8a', 15.8, 0.14, 0.06, 3.3, ALTO - 0.16, z);
 }
 
+/** O que muda de uma rodada para outra: os lugares, as vidraças e os botijões. */
+function criarLugares(planta: PlantaDaVila): Cenario {
+  const grupo = new T.Group(), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(); grupo.add(vidros.grupo, botijoes.grupo);
+  for (const l of planta.lugares) grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) }));
+  return { grupo, atualizar: (mundo) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); } };
+}
+
 export function criarVila(planta: Planta): Cenario {
-  const grupo = new T.Group(), vidros = new Vidros(planta.vidros), botijoes = new Botijoes(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), m = new Molde(), fora = planta.fixos.filter((r) => r.nome !== 'parede' && !r.nome.startsWith(DE_RECEITA));
+  const grupo = new T.Group(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(), rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), m = new Molde(), fora = planta.fixos.filter((r) => r.nome !== 'parede' && !r.nome.startsWith(DE_RECEITA));
+  let lugares = criarLugares(planta as PlantaDaVila);
   for (const r of ARRIMOS) arrimo(m, r); for (const r of fora) if (r.nome === 'casario') casario(m, r); porao(m);
-  for (const l of LUGARES) grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) }));
   const nome = letreiro({ texto: 'VILA SÃO JORGE', x: -36.6, y: 1.65, z: 28.7, w: 9.5, h: 1.7, fundo: '#e8dcc6', tinta: '#1f6f8a', borda: '#e8dcc6', sombra: '#e9b44c' });
-  grupo.add(criarTerreno(planta), malha(m.geometria()), malha(pintarMoveis(fora.map(vestido), new Set(['arrimo', 'guarda-corpo', 'casario', ...TAPAM]), planta.relevo, { ...DA_LADEIRA, ...DA_VILA })), nome, vidros.grupo, botijoes.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo);
-  return { grupo, atualizar: (mundo, selecionado, k) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); } };
+  grupo.add(criarTerreno(planta), malha(m.geometria()), malha(pintarMoveis(fora.map(vestido), new Set(['arrimo', 'guarda-corpo', 'casario', ...TAPAM]), planta.relevo, { ...DA_LADEIRA, ...DA_VILA })), nome, lugares.grupo, copas.grupo, carros.grupo, rodados.grupo, fogo.grupo, balas.grupo);
+  return {
+    grupo,
+    trocar: (nova, soltar) => { soltar(lugares.grupo); lugares = criarLugares(nova as PlantaDaVila); grupo.add(lugares.grupo); },
+    atualizar: (mundo, selecionado, k) => { lugares.atualizar(mundo); copas.atualizar(mundo, selecionado ?? -1); carros.atualizar(mundo, k ?? 1); rodados.atualizar(mundo, k ?? 1); fogo.atualizar(mundo, k ?? 1); balas.atualizar(mundo, k ?? 1); },
+  };
 }
