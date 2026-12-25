@@ -83,11 +83,11 @@ export function arremessar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
 
 /** Um objeto arremessado chegou em alguém. */
 export function impacto(m: Mundo, o: Objeto, p: Pessoa): void {
-  const autor = o.autor, f = FICHAS[o.tipo].arremesso!, cad = o.tipo !== 'garrafa', causa = o.tipo, terceiro = p.id !== o.pretendido;
+  const autor = o.autor, f = FICHAS[o.tipo].arremesso!, causa = o.tipo, terceiro = p.id !== o.pretendido;
   const { vx, vz } = o;
   o.ativo = false;
   const protegido = estaProtegido(m, p, { x: p.x - vx, z: p.z - vz });
-  if (cad) { o.vx *= -0.25; o.vz *= -0.25; o.vy = 2.2; o.giro *= -0.8; o.impactos++; }
+  if (!FICHAS[o.tipo].quebra) { o.vx *= -0.25; o.vz *= -0.25; o.vy = 2.2; o.giro *= -0.8; o.impactos++; }
   if (protegido) aparar(m, p, m.pessoas[autor], o);
   else {
     m.contagem.acertos++;
@@ -97,5 +97,5 @@ export function impacto(m: Mundo, o: Objeto, p: Pessoa): void {
     creditar(m, autor, 'objeto', p.id);
     ferir(m, p, autor, f.dano * m.rng.entre(0.85, 1.2), vx, vz, f.empurrao, causa, terceiro ? 0.75 : 0.65);
   }
-  if (!cad) quebrar(m, o, 1);
+  quebrar(m, o, 1);
 }

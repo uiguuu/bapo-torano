@@ -1,5 +1,6 @@
 import { cosseno, sen } from '../contas.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import type { Objeto } from '../tipos.ts';
 import { creditar } from './bagunca.ts';
 
@@ -11,14 +12,17 @@ export function derrubarGarrafa(m: Mundo, g: Objeto, dir: number, autor: number)
   g.vx = sen(a) * m.rng.entre(1.2, 2.6); g.vz = cosseno(a) * m.rng.entre(1.2, 2.6); g.vy = m.rng.entre(1, 2.4);
 }
 
-export function quebrar(m: Mundo, o: Objeto, forca: number): void {
-  if (o.estado === 'quebrada') return;
+/** Bateu em alguma coisa: o que é de quebrar quebra ali mesmo. Devolve false para o que aguenta. */
+export function quebrar(m: Mundo, o: Objeto, forca: number): boolean {
+  const { quebra } = FICHAS[o.tipo]; if (!quebra) return false;
+  if (o.estado === 'quebrada') return true;
   o.estado = 'quebrada'; o.y = Math.max(m.chao(o.x, o.z), o.y); o.vx = o.vy = o.vz = 0; o.ativo = false;
   m.contagem.garrafas++;
   creditar(m, o.autor, 'garrafa');
   m.sujou = true;
-  m.evento('quebrou', o.autor, -1, { x: o.x, y: o.y, z: o.z, obj: o.id, objeto: 'garrafa', forca, credito: o.autor });
-  derramar(m, o.x, o.z, 0.34, o.autor);
+  m.evento('quebrou', o.autor, -1, { x: o.x, y: o.y, z: o.z, obj: o.id, objeto: o.tipo, forca, credito: o.autor });
+  derramar(m, o.x, o.z, quebra.poca, o.autor);
+  return true;
 }
 
 export function derramar(m: Mundo, x: number, z: number, r: number, autor: number): void {

@@ -1,11 +1,12 @@
 import { deitado, noAr, semControle } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { ACIDENTE, DT, LADEIRA } from '../parametros.ts';
 import type { CausaDano, Objeto, Pessoa } from '../tipos.ts';
 import { angulo, dist, hyp } from '../util.ts';
 import { bater } from './quedas.ts';
 
-/** Correr sem olhar para o chão: escorregar no molhado e tropeçar em cadeira ou em gente caída. Devolve true se caiu. */
+/** Correr sem olhar para o chão: escorregar no molhado e tropeçar em coisa ou em gente caída. Devolve true se caiu. */
 export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
   if (semControle(p) || p.sentadoEm >= 0 || hyp(p.vx, p.vz) <= ACIDENTE.velocidadeMinima || m.t - p.tAcidente <= ACIDENTE.intervalo) return false;
   const poca = m.pocas.find((q) => dist(q, p) < q.r + 0.05);
@@ -14,18 +15,18 @@ export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
     if (m.rng.chance(ACIDENTE.chanceEscorregar)) { escorregar(m, p, poca.autor); return true; }
     return false;
   }
-  const cadeira = cadeiraNoCaminho(m, p);
-  if (cadeira || alguemNoCaminho(m, p)) {
+  const coisa = coisaNoCaminho(m, p);
+  if (coisa || alguemNoCaminho(m, p)) {
     p.tAcidente = m.t;
-    if (m.rng.chance(ACIDENTE.chanceTropecar * (1.35 - p.agilidade * 0.6))) { tropecar(m, p, cadeira?.autor ?? -1); return true; }
+    if (m.rng.chance(ACIDENTE.chanceTropecar * (1.35 - p.agilidade * 0.6))) { tropecar(m, p, coisa?.autor ?? -1); return true; }
   }
   return errarODegrau(m, p);
 }
 
 /** Só olha quem está por perto, na mesma ordem da lista toda. */
-function cadeiraNoCaminho(m: Mundo, p: Pessoa): Objeto | null {
+function coisaNoCaminho(m: Mundo, p: Pessoa): Objeto | null {
   for (const i of m.moveisPerto.perto(p.x, p.z)) {
-    const o = m.objetos[i]; if (o.tipo === 'cadeira' && o.estado === 'caida' && dist(o, p) < o.raio + p.raio + 0.06) return o;
+    const o = m.objetos[i]; if (o.estado === 'caida' && FICHAS[o.tipo].tropeca === 'caido' && dist(o, p) < o.raio + p.raio + 0.06) return o;
   }
   return null;
 }

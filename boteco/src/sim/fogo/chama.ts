@@ -1,5 +1,6 @@
 import { calmo, consciente, deitado, noAr, semControle, vivo } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT } from '../parametros.ts';
 import type { Limite } from '../planta.ts';
 import { machucar } from '../regras/ferimentos.ts';
@@ -53,7 +54,7 @@ export function incendiar(m: Mundo, x: number, z: number, autor: number, raio: n
 
 function combustivelPerto(m: Mundo, x: number, z: number, raio: number): { x: number; z: number } | null {
   const lugares = [
-    ...m.objetos.filter((o) => o.tipo !== 'garrafa' && o.estado !== 'mao' && o.estado !== 'voando' && o.ocupante < 0).map((o) => ({ x: o.x, z: o.z })),
+    ...m.objetos.filter((o) => FICHAS[o.tipo].queima && o.estado !== 'mao' && o.estado !== 'voando' && o.ocupante < 0).map((o) => ({ x: o.x, z: o.z })),
     ...m.planta.fixosPerto(x, z).filter((f) => DE_MADEIRA.has(f.nome)).map((f) => ({ x: lim(x, f.x0, f.x1), z: lim(z, f.z0, f.z1) })),
   ].filter((o) => dist(o, { x, z }) < raio && m.alcanca(x, z, o.x, o.z) && !m.chamas.some((c) => dist(c, o) < 0.8));
   return lugares.length ? m.rng.um(lugares) : null;

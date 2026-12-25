@@ -1,3 +1,4 @@
+import { FICHAS, type TipoObjeto, TIPOS_DE_OBJETO } from './objetos/fichas.ts';
 import type { CausaDano } from './tipos.ts';
 
 /** Números que mudam o jeito da rodada. Mexa aqui antes de caçar valores nas regras. */
@@ -178,11 +179,11 @@ export const ESCUDO = { alcance: 0.95, chance: 0.4, porCoragem: 0.35, antecedenc
  */
 export const LETALIDADE = {
   traumaFatal: 88, sobraFatal: 14,
-  /** Quanto de cada dano vira trauma. Soco conta menos; queda do alto e cabeça na parede contam mais. */
+  /** Quanto de cada dano vira trauma. Soco conta menos; queda do alto e cabeça na parede contam mais. O dos objetos está na ficha de cada um. */
   peso: {
-    golpe: 0.6, empurrao: 0.4, esbarrao: 0.4, tropeco: 0.7, escorregao: 0.7, cadeira: 0.9, mesa: 1.2, garrafa: 1.2,
-    arremessado: 1.4, parede: 1.5, vidro: 1.1, explosao: 1.2, atropelado: 1.2, escada: 0.9, rodas: 0.9, fogo: 0.8,
-    tiro: 1, batida: 1
+    ...(Object.fromEntries(TIPOS_DE_OBJETO.map((t) => [t, FICHAS[t].trauma])) as Record<TipoObjeto, number>),
+    golpe: 0.6, empurrao: 0.4, esbarrao: 0.4, tropeco: 0.7, escorregao: 0.7, arremessado: 1.4, parede: 1.5, vidro: 1.1,
+    explosao: 1.2, atropelado: 1.2, escada: 0.9, rodas: 0.9, fogo: 0.8, tiro: 1, batida: 1
   } satisfies Record<CausaDano, number>,
-  pesadas: new Set<CausaDano>(['cadeira', 'garrafa', 'mesa', 'parede', 'arremessado', 'explosao', 'atropelado']),
+  pesadas: new Set<CausaDano>([...TIPOS_DE_OBJETO, 'parede', 'arremessado', 'explosao', 'atropelado']),
 } as const;

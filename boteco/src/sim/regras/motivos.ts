@@ -1,5 +1,6 @@
 import { consciente, hostil, semControle } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { tiposQue } from '../objetos/fichas.ts';
 import { BRIGA, CONTAGIO } from '../parametros.ts';
 import type { Causa, Pessoa } from '../tipos.ts';
 import { lim } from '../util.ts';
@@ -10,7 +11,10 @@ import { voltar } from './rotina.ts';
 
 /** Quem ficou com raiva de quem, e o que decide fazer com isso. */
 
-const CORPORAL: ReadonlySet<Causa> = new Set<Causa>(['golpe', 'empurrao', 'cadeira', 'garrafa', 'arremessado']);
+/** Doeu e foi de propósito: a resposta vem depressa, e ninguém pede satisfação antes. */
+const CORPORAL: ReadonlySet<Causa> = new Set<Causa>(['golpe', 'empurrao', 'arremessado', ...tiposQue((f) => f.arremesso !== null)]);
+/** O que faz revidar com mais vontade. */
+const ESQUENTA: ReadonlySet<Causa> = new Set<Causa>([...CORPORAL, ...tiposQue((f) => f.vira !== null), 'amigo']);
 
 /** Já tem gente demais brigando por aqui? Serve para a confusão não virar uma pilha só. */
 export function lotado(m: Mundo, regiao: number, folga = 0): boolean {
@@ -62,7 +66,7 @@ export function decidir(m: Mundo, p: Pessoa): void {
   const d = m.direcao, origem = p.id === d.b && o.culpado === d.a && d.golpes === 0;
   const denovo = origem && !!d.vezes; // a briga do bairro já morreu uma vez: agora não fica só na conversa
   const escolha = m.rng.peso({
-    revidar: Math.max(0.03, brio - medo * 0.55) * gas * cheio * (corporal || o.causa === 'mesa' || o.causa === 'amigo' ? 1.25 : 0.35),
+    revidar: Math.max(0.03, brio - medo * 0.55) * gas * cheio * (ESQUENTA.has(o.causa) ? 1.25 : 0.35),
     satisfacao: corporal || denovo ? 0 : (0.25 + p.coragem * 0.7) * gas * cheio,
     fugir: origem ? 0 : corporal ? medo * 0.75 : medo * 0.22,
     ignorar: ((1 - p.pavio) * (1.05 - o.g) * 0.75 + (gas < 0.25 ? 1 : 0)) * (denovo ? 0 : origem ? 0.1 : 1),

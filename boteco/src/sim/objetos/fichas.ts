@@ -49,6 +49,14 @@ export interface Ficha {
   arremesso: Arremesso | null;
   /** Dá para bater com ele sem soltar, e levantar na frente do corpo como escudo. */
   bate: boolean; escudo: boolean;
+  // estrago
+  /** Quebra na primeira batida e deixa uma poça deste tamanho. */
+  quebra: { poca: number } | null;
+  queima: boolean;
+  /** Quem corre tropeça nele: nunca, ou só depois de derrubado. */
+  tropeca: 'nunca' | 'caido';
+  /** Quanto do dano dele vira trauma. Ver LETALIDADE, em parametros.ts. */
+  trauma: number;
 }
 
 export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
@@ -57,6 +65,7 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
     movel: { atrito: 6, firme: 0.85, agua: 0.25, cede: 0.08, leva: { pe: 0.12, caido: 0.2 }, fecha: true, folga: 0.2 },
     vira: { peso: 0.34, dano: 9, empurrao: 3.2 }, assento: false, arruma: { tempo: 1.3, antes: 3 },
     pega: null, arremesso: null, bate: false, escudo: false,
+    quebra: null, queima: true, tropeca: 'nunca', trauma: 1.2,
   },
   cadeira: {
     raio: 0.24, altura: { pe: 0.75, caido: 0.5 }, massa: 0.42, noBotijao: 1,
@@ -65,6 +74,7 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
     pega: { alcance: 0.6, atras: 0, peso: 0.36 },
     arremesso: { velocidade: 6.6, giro: [7, 13], dano: 27, empurrao: 5, raio: 0.24, tranco: 2.6 },
     bate: true, escudo: true,
+    quebra: null, queima: true, tropeca: 'caido', trauma: 0.9,
   },
   garrafa: {
     raio: 0.09, altura: { pe: 0.4, caido: 0.4 }, massa: 0.12, noBotijao: 0.45,
@@ -72,5 +82,10 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
     pega: { alcance: 0.95, atras: 0.35, peso: 0.08 },
     arremesso: { velocidade: 8.2, giro: [13, 20], dano: 21, empurrao: 2.9, raio: 0.1, tranco: 1.7 },
     bate: false, escudo: false,
+    quebra: { poca: 0.34 }, queima: false, tropeca: 'nunca', trauma: 1.2,
   },
 };
+
+export const TIPOS_DE_OBJETO = Object.keys(FICHAS) as TipoObjeto[];
+/** Os tipos que têm certa característica, para montar uma tabela uma vez só. */
+export const tiposQue = (serve: (f: Ficha) => boolean): TipoObjeto[] => TIPOS_DE_OBJETO.filter((t) => serve(FICHAS[t]));

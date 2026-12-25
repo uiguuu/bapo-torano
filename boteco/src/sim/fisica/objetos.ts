@@ -114,6 +114,12 @@ function separarMoveis(m: Mundo): void {
 const pousou = (m: Mundo, o: Objeto, forca: number) =>
   m.evento('aterrissou', o.autor, -1, { x: o.x, y: Math.max(m.chao(o.x, o.z), o.y), z: o.z, obj: o.id, objeto: o.tipo, forca });
 
+/** Quebra na batida, se for de quebrar. */
+function espatifar(m: Mundo, o: Objeto, forca: number): boolean {
+  if (!FICHAS[o.tipo].quebra) return false;
+  pousou(m, o, forca); return quebrar(m, o, forca);
+}
+
 function voar(m: Mundo, o: Objeto): void {
   o.tVoo += DT;
   o.vy -= FISICA.gravidade * m.ajustes.gravidade * DT;
@@ -123,7 +129,7 @@ function voar(m: Mundo, o: Objeto): void {
   const chao = m.chao(o.x, o.z);
   if (o.ativo && o.y > chao + 0.1 && (acertarGente(m, o) || acertarMesa(m, o))) return;
   if (preso(o)) { resgatar(m, o); if (o.y <= chao) tocarChao(m, o, dirV, chao); return; }
-  if (m.vidros.length && objetoNoVidro(m, o)) { if (o.tipo === 'garrafa') { pousou(m, o, 1); quebrar(m, o, 1); return; } o.ativo = false; }
+  if (m.vidros.length && objetoNoVidro(m, o)) { if (espatifar(m, o, 1)) return; o.ativo = false; }
   if (objetoNoBotijao(m, o)) o.ativo = false;
   if (acertarFixo(m, o)) return;
   if (o.y <= chao) tocarChao(m, o, dirV, chao);
@@ -148,7 +154,7 @@ function acertarMesa(m: Mundo, o: Objeto): boolean {
     if (o.y - mesa.y > 0.95 || hyp(mesa.x - o.x, mesa.z - o.z) > mesa.raio + 0.12) continue;
     o.ativo = false;
     pousou(m, o, 1);
-    if (o.tipo === 'garrafa') { quebrar(m, o, 1); return true; }
+    if (quebrar(m, o, 1)) return true;
     if (m.rng.chance(0.85)) virarMesa(m, mesa, o.vx, o.vz, o.autor, 2.4);
     o.vx *= -0.2; o.vz *= -0.2; o.vy = 1.4;
     return true;
@@ -170,7 +176,7 @@ function acertarFixo(m: Mundo, o: Objeto): boolean {
   if (o.x < l.x0 + o.raio || o.x > l.x1 - o.raio || o.z < l.z0 + o.raio || o.z > l.z1 - o.raio) { colidirFixos(m.planta, o); bateu = true; }
   if (bateu) o.giro *= -0.6;
   if (!bateu) return false;
-  if (o.tipo === 'garrafa') { pousou(m, o, 1); quebrar(m, o, 1); return true; }
+  if (espatifar(m, o, 1)) return true;
   if (o.ativo) pousou(m, o, 1);
   o.ativo = false;
   if (Math.abs(o.x - xa) > 1e-6) o.vx *= -0.35;
@@ -180,8 +186,9 @@ function acertarFixo(m: Mundo, o: Objeto): boolean {
 
 function tocarChao(m: Mundo, o: Objeto, dirV: number, chao: number): void {
   o.y = chao;
-  if (o.tipo === 'garrafa') { if (o.ativo) pousou(m, o, 0.7); quebrar(m, o, 0.7); return; }
-  if (o.ativo) pousou(m, o, 0.8);
+  const { quebra } = FICHAS[o.tipo];
+  if (o.ativo) pousou(m, o, quebra ? 0.7 : 0.8);
+  if (quebrar(m, o, 0.7)) return;
   o.ativo = false;
   if (o.vy < -2.2) { o.vy *= -0.38; o.giro *= -0.55; o.vx *= 0.5; o.vz *= 0.5; return; }
   o.estado = 'caida'; o.tombDir = dirV; o.vy = 0; o.vx *= 0.6; o.vz *= 0.6; o.ocupante = -1;

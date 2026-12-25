@@ -10,15 +10,15 @@ export type Causa =
   // origens da confusão
   | 'cerveja' | 'sinuca' | 'futebol' | 'puxou-cadeira' | 'conta'
   // consequências
-  | 'golpe' | 'empurrao' | 'cadeira' | 'garrafa' | 'mesa' | 'arremessado' | 'esbarrao' | 'amigo' | 'separou' | 'rixa'
+  | TipoObjeto | 'golpe' | 'empurrao' | 'arremessado' | 'esbarrao' | 'amigo' | 'separou' | 'rixa'
   // ambiente
   | 'vidro' | 'explosao' | 'atropelado' | 'rodas' | 'tiro' | 'batida'
   // bolso
   | 'prejuizo';
 
 /** O que machucou o corpo. Inclui acidentes, que não têm culpado. */
-export type CausaDano = 'golpe'
-  | 'empurrao' | 'cadeira' | 'garrafa' | 'mesa' | 'arremessado' | 'esbarrao' | 'parede' | 'tropeco' | 'escorregao'
+export type CausaDano = TipoObjeto
+  | 'golpe' | 'empurrao' | 'arremessado' | 'esbarrao' | 'parede' | 'tropeco' | 'escorregao'
   | 'vidro' | 'explosao' | 'atropelado' | 'escada' | 'rodas' | 'fogo' | 'tiro' | 'batida';
 
 /** Consequências que ficam na conta de quem provocou. Ver regras/bagunca.ts. */
