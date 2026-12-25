@@ -19,6 +19,8 @@ export interface Vira { peso: number; dano: number; empurrao: number }
 export interface Pega {
   /** A que distância a mão chega, e metros a mais que ele parece estar na hora de escolher entre dois. */
   alcance: number; atras: number;
+  /** Quem tem menos força que isto nem tenta. */
+  forca: number;
   /** Quanto o preparo continua demorado mesmo com o golpe rápido. Ver regras/ritmo.ts. */
   peso: number;
 }
@@ -53,8 +55,8 @@ export interface Ficha {
   /** Quebra na primeira batida e deixa uma poça deste tamanho. */
   quebra: { poca: number } | null;
   queima: boolean;
-  /** Quem corre tropeça nele: nunca, ou só depois de derrubado. */
-  tropeca: 'nunca' | 'caido';
+  /** Quem corre tropeça nele: nunca, só depois de derrubado, ou sempre, de tão baixo. */
+  tropeca: 'nunca' | 'caido' | 'sempre';
   /** Quanto do dano dele vira trauma. Ver LETALIDADE, em parametros.ts. */
   trauma: number;
 }
@@ -71,7 +73,7 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
     raio: 0.24, altura: { pe: 0.75, caido: 0.5 }, massa: 0.42, noBotijao: 1,
     movel: { atrito: 5, firme: 0.3, agua: 0.5, cede: 0.75, leva: { pe: 0.35, caido: 0.35 }, fecha: false, folga: 0.18 },
     vira: null, assento: true, arruma: { tempo: 0.6, antes: 0 },
-    pega: { alcance: 0.6, atras: 0, peso: 0.36 },
+    pega: { alcance: 0.6, atras: 0, forca: 0, peso: 0.36 },
     arremesso: { velocidade: 6.6, giro: [7, 13], dano: 27, empurrao: 5, raio: 0.24, tranco: 2.6 },
     bate: true, escudo: true,
     quebra: null, queima: true, tropeca: 'caido', trauma: 0.9,
@@ -79,7 +81,7 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
   garrafa: {
     raio: 0.09, altura: { pe: 0.4, caido: 0.4 }, massa: 0.12, noBotijao: 0.45,
     movel: null, vira: null, assento: false, arruma: null,
-    pega: { alcance: 0.95, atras: 0.35, peso: 0.08 },
+    pega: { alcance: 0.95, atras: 0.35, forca: 0, peso: 0.08 },
     arremesso: { velocidade: 8.2, giro: [13, 20], dano: 21, empurrao: 2.9, raio: 0.1, tranco: 1.7 },
     bate: false, escudo: false,
     quebra: { poca: 0.34 }, queima: false, tropeca: 'nunca', trauma: 1.2,

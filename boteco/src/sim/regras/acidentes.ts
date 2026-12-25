@@ -26,7 +26,9 @@ export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
 /** Só olha quem está por perto, na mesma ordem da lista toda. */
 function coisaNoCaminho(m: Mundo, p: Pessoa): Objeto | null {
   for (const i of m.moveisPerto.perto(p.x, p.z)) {
-    const o = m.objetos[i]; if (o.estado === 'caida' && FICHAS[o.tipo].tropeca === 'caido' && dist(o, p) < o.raio + p.raio + 0.06) return o;
+    const o = m.objetos[i], { tropeca } = FICHAS[o.tipo];
+    if (tropeca === 'nunca' || (o.estado !== 'caida' && (tropeca !== 'sempre' || o.estado !== 'pe'))) continue;
+    if (dist(o, p) < o.raio + p.raio + 0.06) return o;
   }
   return null;
 }

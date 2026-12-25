@@ -63,7 +63,8 @@ export function samba(o: Obreiro): Feito {
   for (let i = 0; i < n; i++) {
     const u = u0 + (i + 0.5) * 0.98 + (i >= n / 2 ? PASSA : 0);
     o.por(r.um(['surdo', 'surdo', 'tamborim', 'repique']), ret(u - 0.27, u + 0.27, 1.6, 2.14), 0.85); o.parada(u, 1.1, DE_COSTAS, TOCAR);
-  } o.posto(u0 + l / 2, 2.85, PARA_NOBRE);
+  }
+  o.posto(u0 + l / 2, 2.85, PARA_NOBRE);
   const pr = Math.min(2.9, F / 2 - 2.6, C / 5), cx = r.entre(C * 0.38, C * 0.62), cz = r.entre(3.6 + pr, Math.max(3.7 + pr, F - 1.8 - pr)),
     pista = ret(cx - pr, cx + pr, cz - pr, cz + pr);
   o.tapete('mandala', pista); o.reservas.push(pista);
