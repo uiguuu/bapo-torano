@@ -33,8 +33,8 @@ export function rolarEscada(p: Pessoa, o: Pose): void {
   pernas(o, -1.5 + abre * 1.3 + Math.sin(v * 2.1) * 0.4, -1.5 + abre * 1.7 - Math.sin(v * 2.1) * 0.4, 0.15 + abre * 0.55); o.salto = Math.abs(Math.sin((v * Math.PI) / LADEIRA.pancada)) * 0.42; o.cabecaX = (1 - abre) * 0.5; o.cabecaZ = Math.sin(v * 2.3) * 0.3;
 }
 
-/** Os socos da sequência alternam as mãos; o golpe que fecha vem sempre com a direita. */
-const esquerda = (p: Pessoa, n: number) => p.acao === 'contra' || (p.acao === 'soco' && n % 2 === 0);
+/** Os socos da sequência alternam as mãos; o golpe que fecha, e o que abre a rodada no meio da discussão, vêm com a direita. */
+const esquerda = (p: Pessoa, n: number) => p.acao === 'contra' || (p.acao === 'soco' && n > 0 && n % 2 === 0);
 
 /** Punhos no rosto, joelhos moles, balançando no lugar. */
 function guarda(m: Mundo, p: Pessoa, o: Pose): void {
