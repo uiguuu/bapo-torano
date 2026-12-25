@@ -1,6 +1,6 @@
 # Handoff · Bapo Torano
 
-Escrito em 24/12/2026. Pode ter mudado: confira o estado do repositório e dos arquivos antes de agir.
+Escrito em 25/12/2026. Pode ter mudado: confira o estado do repositório e dos arquivos antes de agir.
 
 As decisões do Igor e o jeito de falar com ele estão em `CLAUDE.md`. Leia primeiro.
 
@@ -19,10 +19,11 @@ O trabalho está na branch `claude/epic-thompson-4k900z`, no repositório privad
 2. Vila conferida: rodadas até o fim, mesma rodada no Node e no navegador, telas com 1000 pessoas e com 2000 nomes do chat, câmera automática.
 3. Desenho mais leve: tela inicial antes de tudo, Bapinho simples de longe, sombra guardada e ajuste automático para PC fraco.
 4. Todos os testes no código final. Resultados em `boteco/PROGRESSO-V11.md`.
+5. Limpeza da arquitetura: saíram do código as regras de versões antigas e os mapas boteco, quarteirão e pátio, que continuam em `arquivo/`. Endereço antigo abre a Ladeira. A Ladeira agora segue as mesmas regras da Vila, e a cadeira de rodas dela não trava mais.
 
 ## Em andamento
 
-Outro agente está apagando regras e mapas antigos numa cópia separada. Confira se já entrou antes de mexer em `boteco/`.
+O sistema de níveis e, depois, a ficha dos objetos: etapas 4 e 5 de `boteco/REVISAO-ARQUITETURA.md`.
 
 ## Falta
 
@@ -33,7 +34,6 @@ Também falta alguém olhar em movimento, num monitor de verdade: carro andando 
 ## Espera resposta dele
 
 - A Vila vira o mapa que abre sozinho, com a Ladeira só por link?
-- Consertar a cadeira de rodas da Ladeira? Depois de um empurrão fraco com o freio puxado ela não anda mais. Na Vila já está consertado; na Ladeira muda o resultado das rodadas.
 - "Tudo tranquilo. Por enquanto." (Início), "Turma do deixa disso" (ficha) e os bombeiros "Cabo Esguicho" e "Soldado Brasa" são cringe?
 - Ele disse que tem muita coisa que quer mudar no jogo, mas ainda não contou o quê.
 
