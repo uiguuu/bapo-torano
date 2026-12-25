@@ -20,10 +20,11 @@ O trabalho está na branch `claude/epic-thompson-4k900z`, no repositório privad
 3. Desenho mais leve: tela inicial antes de tudo, Bapinho simples de longe, sombra guardada e ajuste automático para PC fraco.
 4. Todos os testes no código final. Resultados em `boteco/PROGRESSO-V11.md`.
 5. Limpeza da arquitetura: saíram do código as regras de versões antigas e os mapas boteco, quarteirão e pátio, que continuam em `arquivo/`. Endereço antigo abre a Ladeira. A Ladeira agora segue as mesmas regras da Vila, e a cadeira de rodas dela não trava mais.
+6. Níveis de 1 a 5 no lugar dos pontos. Regras e tabela em `boteco/README.md`, "Níveis e quem vence".
 
 ## Em andamento
 
-O sistema de níveis e, depois, a ficha dos objetos: etapas 4 e 5 de `boteco/REVISAO-ARQUITETURA.md`.
+A ficha dos objetos: etapa 5 de `boteco/REVISAO-ARQUITETURA.md`.
 
 ## Falta
 

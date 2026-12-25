@@ -37,11 +37,18 @@ Uma partida hipotética de 10 minutos com 1.000 pessoas exigiria 100 estreias na
 
 - **Morte sem sorteio.** Zerar a vida faz desmaiar. Só morre quem já acumulou muito trauma ou leva um impacto pesado bem além do que aguentava. O trauma não se cura até o fim da rodada, então quem acorda volta mais frágil.
 - **Morte é possível, não obrigatória.** Em 240 rodadas, 61% tiveram alguma morte. Na maioria dessas, foram uma ou duas.
-- **Bagunça vale mais que matar.** Virar mesa, jogar gente, causar quedas em cadeia e deixar armadilhas pontuam. Eliminar vale 8 e nocautear 6, sem somar os dois na mesma queda.
-- **O efeito indireto volta para quem causou.** Quem empurra alguém que derruba um terceiro recebe a queda em cadeia. Quem larga a cadeira em que outro tropeça também. Acidente sem autor não dá ponto a ninguém.
-- **Empate é empate.** O critério é quantas pessoas diferentes foram atingidas. Se persistir, a posição é dividida. Sem sobrevivente com pontos, não há campeão.
-- **O bagunceiro eliminado aparece, mas não vence.** O resultado conta que ele fez mais e não saiu com vida.
+- **O efeito indireto volta para quem causou.** Quem empurra alguém que derruba um terceiro recebe a queda em cadeia. Quem larga a cadeira em que outro tropeça também. Acidente sem autor não conta para ninguém.
+- **O melhor eliminado aparece, mas não vence.** O resultado conta até onde ele chegou e que não saiu com vida.
 - **Sangue de desenho animado,** ligado por padrão e com opção de desligar. O morto se distingue do desmaiado mesmo sem sangue.
+
+**Atualização de 25/12/2026: níveis no lugar dos pontos.** O dono quis que quem vai bem na rodada fique cada vez mais habilidoso, com limite. Antes, quem estava ganhando morria igual a qualquer um. Decidido:
+
+- Níveis de 1 a 5, que zeram a cada rodada. Sobe só quem derruba gente, e derrubar alguém de nível alto vale mais. Bagunça não dá nível.
+- O nível melhora a habilidade, nunca a força do soco.
+- O nível 5 ganha de um comum quase sempre, sofre contra dois e perde para três ou quatro juntos.
+- No nível 5, tropeçar, escorregar ou rolar a escada sozinho só desmaia. Carro, fogo e explosão continuam matando.
+- Vence o vivo de maior nível; no empate, quem derrubou mais gente e, depois, quem atingiu mais pessoas. Se persistir, a posição é dividida.
+- Níveis 4 e 5 usam uma faixa na testa, para dar para achar no meio da multidão.
 
 Falta observar com público se o ranking parece justo, se 61% de rodadas com morte é o ponto certo e se a morte tira cedo demais quem a audiência estava acompanhando. As regras e os valores estão em `boteco/README.md`.
 
@@ -135,7 +142,7 @@ Ele gostou da versão 6 e pediu para seguir. Como veio:
 **O que a versão 7 decidiu a partir disso, ainda sem avaliação dele:**
 
 - **Golpe não mexe a câmera.** O tranco fica no corpo de quem apanha. Só explosão, capotamento e batida forte dentro do quadro dão um empurrão curto, com teto em pixels e descanso entre um e outro. Há um controle que vai até zero.
-- **Quem dirige é morador.** O carro não tem piloto automático com boneco dentro: a pessoa tem nome, pontos, medo e pode morrer. Ela passeia, estaciona, desce, dá carona e foge de carro. O carro ficou aberto para dar para ver quem está nele.
+- **Quem dirige é morador.** O carro não tem piloto automático com boneco dentro: a pessoa tem nome, nível, medo e pode morrer. Ela passeia, estaciona, desce, dá carona e foge de carro. O carro ficou aberto para dar para ver quem está nele.
 - **Sair do mapa não é sumir.** O carro dá a volta por fora e entra de novo pelo alto da rua. Quem está dentro continua na rodada.
 - **O carro é um lugar, não o assunto.** Cinco carros para 120 moradores. O equilíbrio da briga da versão 6 foi mantido e medido.
 - **Explosão maior no olho e no ouvido, igual na regra.** Alcance, dano e força são os da versão 6. Botijão é seco e curto; carro é grave e demora mais a passar.
@@ -186,7 +193,7 @@ Medir a parcela de moradores envolvidos, novos envolvidos por minuto, tempo sem 
 
 Testar 1.000 habitantes e medir o tempo de simulação e de desenho separadamente, inclusive durante uma transmissão. Investigar setores com diferentes níveis de atividade, objetos em repouso, consultas de vizinhança e desenho de malhas repetidas em lote. A câmera escolhe o que exibir. Acontecimentos relevantes fora de quadro continuam tendo consequências.
 
-Experimentar ruas e interiores feitos à mão em combinações variadas antes de decidir quanto gerar proceduralmente. Avaliar a duração por tamanho de mapa, condição de encerramento e classificação dos sobreviventes. Para a pontuação, testar o caso de quem empurrou alguém que derrubou uma bicicleta e provocou um acidente. Quanto do prejuízo volta ao primeiro empurrão?
+Experimentar ruas e interiores feitos à mão em combinações variadas antes de decidir quanto gerar proceduralmente. Avaliar a duração por tamanho de mapa, condição de encerramento e classificação dos sobreviventes. Para o crédito, testar o caso de quem empurrou alguém que derrubou uma bicicleta e provocou um acidente. Quanto do prejuízo volta ao primeiro empurrão?
 
 ## Decisões em aberto
 

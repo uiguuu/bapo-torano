@@ -46,7 +46,7 @@ As versões anteriores, com roteiros, relatórios, fotos e registros, estão em 
 ## O que a ladeira tem
 
 - **Altura.** O bar fica no andar de cima, com janelão sobre a rua. A rua desce, a escadaria tem patamar e embaixo há feira, oficina, mercadinho e largo com fonte. Quem cai de um andar se machuca conforme a queda. Quem perde o pé na escada rola até o patamar ou até embaixo. Ninguém bate em quem está em outro andar.
-- **Moradores ao volante.** Os carros são dirigidos por moradores de verdade, com nome, ficha e pontuação. Eles passeiam, estacionam, descem e voltam a andar por aí. Quem está a pé pode pegar um carro vazio, com carona de alguém da turma, e quem foge de uma briga também. Dá para clicar em quem está sentado. Motorista desmaiado solta o volante, capotamento joga gente para fora, e um carro pegando fogo é abandonado.
+- **Moradores ao volante.** Os carros são dirigidos por moradores de verdade, com nome, ficha e nível. Eles passeiam, estacionam, descem e voltam a andar por aí. Quem está a pé pode pegar um carro vazio, com carona de alguém da turma, e quem foge de uma briga também. Dá para clicar em quem está sentado. Motorista desmaiado solta o volante, capotamento joga gente para fora, e um carro pegando fogo é abandonado.
 - **Trânsito.** Vários carros descem a rua. Eles freiam, desviam e dão passagem. Um corpo no teto ou na frente, um objeto no para-brisa ou outra batida podem tirar o carro da pista. Batida fraca só amassa. Pancada forte de lado pode capotar. Só muito dano acumulado faz o motor fumegar e explodir.
 - **Explosões.** Botijão estoura seco e curto; carro explode maior, mais grave e com mais fumaça. As duas têm miolo quente, onda no chão, fagulhas, pedaços que caem e marca queimada.
 - **Rodas.** Cadeiras de rodas com dono e carrinhos de feira usam a mesma física: embalam na descida, derrubam quem está na frente e tombam. Quem está sentado continua com vontade própria.
@@ -117,29 +117,30 @@ O trauma é o dano multiplicado por um peso: soco 0,6; empurrão e encontrão 0,
 
 Quem morre solta o que segurava, deixa de ser alvo e não age mais até a próxima rodada. No visual, o desmaiado continua rosa, de olhos fechados. O morto fica lilás, com X nos olhos, mesmo com o sangue desligado.
 
-## Como se pontua
+## Níveis e quem vence
 
-| Feito | Pontos |
-| --- | --- |
-| Eliminar alguém | 8 |
-| Nocautear alguém | 6 |
-| Virar uma mesa | 4 |
-| Jogar uma pessoa | 4 |
-| Queda em cadeia que você causou | 3 |
-| Tombo em cadeira largada ou bebida derramada por você | 3 |
-| Acertar cadeira ou garrafa em alguém | 2 |
-| Derrubar alguém | 2 |
-| Quebrar uma garrafa | 1 |
-| Cada 10 de dano causado | 1 |
+Todo mundo começa a rodada no nível 1. Só sobe quem derruba gente, com desmaio ou morte. O máximo é o 5, e tudo zera na rodada seguinte.
 
-- Errar, apanhar, ameaçar e machucar a si mesmo não valem nada.
-- Cada queda conta em uma linha só. Se ela virar nocaute ou eliminação, vale apenas o feito maior.
-- O crédito é de quem causou, não de quem a vítima culpa. Acidente sem responsável não dá ponto.
+| Nível | Experiência | Derrubar alguém deste nível vale |
+| --- | --- | --- |
+| 1 | 0 | 1 |
+| 2 | 1 | 2 |
+| 3 | 2 | 2 |
+| 4 | 3 | 3 |
+| 5 | 4 | 3 |
+
+- **O nível melhora a habilidade, não a força.** Quem sobe desvia mais, emenda mais golpes, perde menos o próprio golpe quando apanha, contra-ataca mais e cansa menos. Do 4 em diante, percebe o golpe mesmo distraído. O dano é o mesmo.
+- **Tem limite.** Sozinho contra comuns, o nível 5 ganha de um quase sempre, de dois mais ou menos uma vez em três, e de três ou quatro quase nunca. `node testes/apoio/duelo.ts` mede.
+- **No nível 5, acidente bobo só desmaia:** tropeçar, escorregar ou rolar a escada sem outra pessoa ter provocado. O trauma fica, e carro, fogo, explosão e pancada continuam matando.
+- **Vence o sobrevivente de maior nível.** No mesmo nível, quem derrubou mais gente e, depois, quem atingiu mais pessoas diferentes. Se continuar igual, a posição é dividida: 1º, 1º, 3º.
+- O crédito é de quem causou, não de quem a vítima culpa. Acidente sem responsável e estrago em si mesmo não contam para ninguém.
+- Bagunça, como virar mesa ou quebrar garrafa, aparece no resultado, mas não dá nível.
 - Um efeito que termina depois da morte do autor ainda conta para ele, mas morto não entra na disputa.
-- **Desempate:** quem atingiu mais pessoas diferentes. Se continuar igual, a posição é dividida: 1º, 1º, 3º.
-- Sem sobreviventes ou sem sobrevivente com pontos, a rodada não tem vencedor.
+- Sem sobreviventes, ou se nenhum deles derrubou alguém, a rodada não tem vencedor.
+- **Na tela:** faixa branca na testa é nível 4; faixa amarela, com as pontas soltas atrás, é nível 5. O nível de cada um está na ficha.
+- **Placar geral:** guarda vitórias, o maior nível a que cada nome já chegou, quantos derrubou e quantas vezes foi eliminado. A ordem é essa mesma: vitórias, nível, derrubadas. Ele recomeçou quando os níveis entraram.
 
-Valores em `BAGUNCA`, em `parametros.ts`; regras em `src/sim/regras/bagunca.ts`; classificação em `src/sim/placar.ts`.
+A tabela está em `src/sim/porrada/nivel.ts`; os créditos, em `src/sim/regras/bagunca.ts`; a classificação, em `src/sim/placar.ts`. `node testes/apoio/niveis.ts` conta quantos chegam a cada nível e como morrem os melhores.
 
 ## Desenvolver
 
@@ -226,7 +227,9 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | O que começa a confusão e quando ela acaba | `src/sim/regras/incidentes.ts` |
 | Movimento, colisão e voo | `src/sim/fisica/` |
 | Quanto machuca, quem morre | `LETALIDADE` em `parametros.ts` e `src/sim/regras/ferimentos.ts` |
-| Quanto vale cada bagunça | `BAGUNCA` em `parametros.ts` e `src/sim/regras/bagunca.ts` |
+| O que cada nível melhora, quanto custa subir e quanto vale derrubar | `src/sim/porrada/nivel.ts` |
+| O que vai para a conta de cada um | `src/sim/regras/bagunca.ts` |
+| Faixa dos níveis 4 e 5 | `src/cena/modelos/faixa.ts` |
 | Ordem do ranking e desempate | `src/sim/placar.ts` |
 | Corpo e cores do Bapinho | `src/cena/modelos/`; `simples.ts` é o de longe, e muda junto |
 | Sombra: o que ela cobre e o que fica guardado | `src/cena/luzes.ts`, `sombra.ts` |
@@ -253,7 +256,7 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 2. Use as medidas de `medidas.ts` para as juntas baterem com as poses.
 3. Registre o modelo em `catalogo.ts`. `criarSimples`, a versão com menos lados para ver de longe, é opcional. Se for o novo padrão, mude `MODELO_PADRAO`.
 
-Simulação, poses, sangue e pontuação não mudam. `npm run modelo` fotografa todas as poses para conferir. O esqueleto é de peças rígidas: um modelo com deformação de malha ou animação própria pediria mudar também `personagens.ts`.
+Simulação, poses, sangue e níveis não mudam. `npm run modelo` fotografa todas as poses para conferir. O esqueleto é de peças rígidas: um modelo com deformação de malha ou animação própria pediria mudar também `personagens.ts`.
 
 ## Como as partes se encaixam
 

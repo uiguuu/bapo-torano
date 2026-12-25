@@ -38,6 +38,15 @@ Ficou por fazer:
 - Na rotina, dois carros às vezes se encostam na ultrapassagem e a confusão começa por ali. Sem desavença nenhuma, em 150 s, acontecia em 5 de 24 rodadas e agora em 6.
 - Linhas compridas: nenhuma acima de 160 colunas nos arquivos tocados. Ainda há em arquivos de `sim/regras` e `sim/porrada` que não foram tocados (`defesa`, `cadeia`, `contagio`, `cadeirada`, `roda`, `reacao`, `vizinhanca`), então o limite ainda não está em `arquitetura.test.ts`.
 
+## Como ficou a etapa 4
+
+- **Tabela:** `sim/porrada/nivel.ts`. Os degraus pedem 1, 2, 3 e 4 de experiência. Vítima de nível 1 vale 1; de 2 ou 3, vale 2; de 4 ou 5, vale 3.
+- **Além do plano:** a partir do nível 4 a pessoa também desvia quando está distraída (`atento`), e desviar vale contra voadora e agarrão. Era assim, de surpresa, que muitos dos melhores morriam.
+- **Medidas na ladeira, 168 rodadas:** alguém chega ao 5 em 105. Em 100 delas são de 1 a 3 pessoas. Em 63 ninguém chega. Morrem 13% dos que chegam ao 5 e 16% dos que param no 4; sem as habilidades eram 16% e 21%.
+- **Desempate:** maior nível, depois quem derrubou mais, depois quem atingiu mais gente, que já era o critério. Só com os dois primeiros, uma rodada em cada cinco terminava empatada.
+- **Ferramentas:** `testes/apoio/niveis.ts` conta níveis e mortes; `testes/apoio/duelo.ts` mede as lutas.
+- **Não é acidente bobo:** bater sozinho na parede e cair de um andar sem ninguém ter provocado. A lista do dono só tem tropeço, escorregão e escada.
+
 ## Os primeiros sinais, conferidos
 
 | Sinal | Resultado |
@@ -111,7 +120,7 @@ Os `if` de `bairro` só somem quando nenhum teste usar `new Mundo(n)`, que é o 
 
 **Testar:** 3a com ouro idêntico. 3b com medidas de equilíbrio, `presos-v7`, `degrau`, `resgate`, `transito` e `auditar-ladeira.ts`; regravar o ouro **uma vez**.
 
-## Etapa 4. Níveis
+## Etapa 4 (feita). Níveis
 
 **Tamanho:** 1 arquivo novo, ~7 em `sim`, ~7 em `ui` e `jogo`. **Risco:** médio, no equilíbrio, não no código.
 
