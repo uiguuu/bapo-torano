@@ -106,7 +106,7 @@ function baterNaParede(m: Mundo, p: Pessoa, b: Batida): void {
   m.contagem.pancadas++;
   const autor = empurradaPor(m, p);
   m.evento('bateu', p.id, -1, { x: p.x - b.nx * p.raio, y: p.y + 0.6, z: p.z - b.nz * p.raio, forca: b.forca, credito: autor });
-  for (const i of m.miudosPerto.perto(p.x, p.z)) {
+  for (let i = m.quantosMoveis; i < m.objetos.length; i++) {
     const g = m.objetos[i];
     if (g.estado === 'pe' && g.mesa < 0 && dist(g, p) < 1 && g.y - m.chao(g.x, g.z) > 0.5 && m.alcanca(p.x, p.z, g.x, g.z))
       derrubarGarrafa(m, g, angulo(b.nx, b.nz), autor);

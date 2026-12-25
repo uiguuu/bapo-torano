@@ -15,6 +15,6 @@ export function acharArma(m: Mundo, p: Pessoa, raio: number): Objeto | null {
     if (n < nota && m.alcanca(p.x, p.z, o.x, o.z)) { nota = n; melhor = o; }
   };
   for (const i of m.moveisPerto.perto(p.x, p.z)) considerar(m.objetos[i]);
-  for (const i of m.miudosPerto.perto(p.x, p.z)) considerar(m.objetos[i]);
+  for (let i = m.quantosMoveis; i < m.objetos.length; i++) considerar(m.objetos[i]); // fora do índice: são poucas, e isto roda pouco
   return melhor;
 }

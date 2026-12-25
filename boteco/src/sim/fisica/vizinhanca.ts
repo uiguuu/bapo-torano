@@ -1,4 +1,4 @@
-import type { Mundo } from '../mundo.ts';
+
 import type { Limite } from '../planta.ts';
 import { lim, type Ponto } from '../util.ts';
 
@@ -27,12 +27,12 @@ export class Vizinhanca {
   private coluna(x: number): number { return lim(Math.floor((x - this.limite.x0) / LADO), 0, this.colunas - 1); }
   private linha(z: number): number { return lim(Math.floor((z - this.limite.z0) / LADO), 0, this.linhas - 1); }
 
-  /** Anota onde estão as primeiras `quantos` coisas da lista, a partir de `desde`. */
-  anotar(coisas: readonly Ponto[], quantos = coisas.length, desde = 0): void {
+  /** Anota onde estão as primeiras `quantos` coisas da lista. */
+  anotar(coisas: readonly Ponto[], quantos = coisas.length): void {
     const { colunas, usadas, perto9 } = this;
     for (let i = 0; i < usadas.length; i++) usadas[i].length = 0;
     usadas.length = 0;
-    for (let i = desde; i < quantos; i++) {
+    for (let i = 0; i < quantos; i++) {
       const c = this.coluna(coisas[i].x), l = this.linha(coisas[i].z), c0 = c > 0 ? c - 1 : 0, c1 = c < colunas - 1 ? c + 1 : c,
         l1 = l < this.linhas - 1 ? l + 1 : l;
       for (let k = l > 0 ? l - 1 : 0; k <= l1; k++) for (let j = c0; j <= c1; j++) {
@@ -43,11 +43,4 @@ export class Vizinhanca {
 
   /** Índices de tudo que está a menos de LADO metros, e de mais alguns. */
   perto(x: number, z: number): readonly number[] { return this.perto9[this.linha(z) * this.colunas + this.coluna(x)]; }
-}
-
-/** Começo de passo: anota onde está cada um. Objeto que muda de mão no meio do passo só entra no lugar novo no passo seguinte. */
-export function anotarVizinhos(m: Mundo): void {
-  m.gentePerto.anotar(m.pessoas);
-  m.moveisPerto.anotar(m.objetos, m.quantosMoveis);
-  m.miudosPerto.anotar(m.objetos, m.objetos.length, m.quantosMoveis);
 }

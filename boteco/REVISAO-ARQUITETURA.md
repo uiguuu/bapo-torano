@@ -156,8 +156,9 @@ Os `if` de `bairro` só somem quando nenhum teste usar `new Mundo(n)`, que é o 
 **Como ficou.** De 72 comparações de tipo sobraram 2, na mesma linha de `cena/manequim.ts`, que escolhe a cadeira e a garrafa dos retratos. O halter tocou 4 arquivos do jogo (ficha, desenho, nome e receita da academia) e 1 das ferramentas de teste. Diferenças do plano:
 
 - A ficha não tem `rola`, `explode` nem "o que solta": nenhum objeto de hoje usa, nem o halter.
+- Garrafa continua fora do índice de vizinhança: anotá-la a cada passo custava mais do que procurar entre as poucas que existem.
 - "Apoio" virou parte de `vira`: só a mesa vira, e só nela se põem coisas em cima.
-- Encosto e faixa de pedestre continuam olhando todos os objetos: alcançam mais que os 2 m do índice.
+- `encosto` (roda de carro contra móvel) e `faixa` (o que está à frente do carro) continuam olhando todos os móveis: alcançam mais que os 2 m do índice.
 - Um lugar pode ter objetos soltos no chão (`soltos`, na obra e na planta). Sem isso o halter não teria onde ficar.
 - O limite de 160 colunas em `sim/regras`, `sim/porrada` e `sim/objetos` está em `arquitetura.test.ts`.
 

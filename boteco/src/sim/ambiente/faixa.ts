@@ -2,7 +2,6 @@ import { arco } from '../contas.ts';
 import { deitado, vivo } from '../estados.ts';
 import type { Via } from '../bairro/tipos.ts';
 import type { Mundo } from '../mundo.ts';
-import { FICHAS } from '../objetos/fichas.ts';
 import { DT, TRANSITO as C } from '../parametros.ts';
 import type { Pessoa } from '../tipos.ts';
 import { lim } from '../util.ts';
@@ -42,8 +41,8 @@ export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
       depois = Math.abs(z - pista) < NA_FRENTE || (p.z - pista) * (z - pista) < 0;
     if ((agora || (depois && !minhaVez(c))) && dx - p.raio < r.d) { r.d = dx - p.raio; r.quem = p; r.imovel = deitado(p); }
   }
-  for (const o of m.objetos) {
-    if (!FICHAS[o.tipo].movel || o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada') continue;
+  for (let i = 0; i < m.quantosMoveis; i++) {
+    const o = m.objetos[i]; if (o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada') continue;
     const dx = o.x - c.x - C.frente;
     if (dx > -0.6 && dx < 14 && Math.abs(o.z - pista) < C.raio + o.raio && dx - o.raio < r.d) {
       r.d = dx - o.raio; r.imovel = r.movel = true;
