@@ -69,7 +69,7 @@ export function encontrarCoisas(m: Mundo, r: Rodado): void {
     const o = m.objetos[i]; if (o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada' || Math.abs(o.y - r.y) > 0.8) continue;
     const dx = o.x - r.x, dz = o.z - r.z, rr = o.raio + RODAS.raioFixo, d = hyp(dx, dz) || 0.001; if (d >= rr) continue;
     const nx = dx / d, nz = dz / d, k = r.vx * nx + r.vz * nz;
-    if (o.tipo === 'mesa' && o.estado === 'pe' && k > RODAS.vira && valendo(m)) virarMesa(m, o, nx, nz, responsavel(r), k);
+    if (o.estado === 'pe' && k > RODAS.vira && valendo(m)) virarMesa(m, o, nx, nz, responsavel(r), k);
     const firme = o.ocupante >= 0 ? 1 : FICHAS[o.tipo].movel!.firme;
     r.x -= nx * (rr - d) * firme; r.z -= nz * (rr - d) * firme; if (o.ocupante < 0) { o.x += nx * (rr - d) * (1 - firme); o.z += nz * (rr - d) * (1 - firme); }
     if (k <= 0) continue;

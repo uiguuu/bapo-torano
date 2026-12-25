@@ -1,6 +1,7 @@
 import { calmo, consciente, hostil } from '../estados.ts';
 import { irPara } from '../fisica/locomocao.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT } from '../parametros.ts';
 import { empurrarContra } from '../rodas/arma.ts';
 import { sacar } from '../tiroteio/tiro.ts';
@@ -96,7 +97,7 @@ function empurrarDePeito(m: Mundo, p: Pessoa, q: Pessoa): void {
 function mesaNoCaminho(m: Mundo, p: Pessoa, q: Pessoa, d: number): Objeto | null {
   for (const i of m.moveisPerto.perto(p.x, p.z)) {
     const o = m.objetos[i];
-    if (o.tipo !== 'mesa' || o.estado !== 'pe' || dist(o, p) >= 1.15 || !m.alcanca(p.x, p.z, o.x, o.z)) continue;
+    if (!FICHAS[o.tipo].vira || o.estado !== 'pe' || dist(o, p) >= 1.15 || !m.alcanca(p.x, p.z, o.x, o.z)) continue;
     if (((o.x - p.x) * (q.x - p.x) + (o.z - p.z) * (q.z - p.z)) / (d * dist(o, p) || 1) > 0.6) return o;
   }
   return null;
@@ -119,7 +120,7 @@ export function apelar(m: Mundo, p: Pessoa, q: Pessoa, d: number, outros: number
     const mesa = mesaNoCaminho(m, p, q, d);
     if (mesa) {
       p.tVirar = m.t;
-      if (r.chance(0.2 + p.forca * 0.35)) { p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, PESO.mesa)); return true; }
+      if (r.chance(0.2 + p.forca * 0.35)) { p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, FICHAS[mesa.tipo].vira!.peso)); return true; }
     }
   }
   return false;

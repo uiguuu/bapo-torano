@@ -1,6 +1,7 @@
 import { ELENCO } from '../elenco.ts';
 import { povoar } from '../montagem.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { criarPessoa, type Vaga } from '../pessoa.ts';
 import type { Pessoa } from '../tipos.ts';
 import type { Bairro } from './tipos.ts';
@@ -46,13 +47,13 @@ export function povoarBairro(m: Mundo, b: Bairro, habitantes: number): Pessoa[] 
 function livre(m: Mundo, lista: Pessoa[], x: number, z: number): boolean {
   const F = 0.4;
   return !m.planta.fixosPerto(x, z).some((f) => x > f.x0 - F && x < f.x1 + F && z > f.z0 - F && z < f.z1 + F)
-    && !m.objetos.some((o) => o.tipo !== 'garrafa' && Math.abs(o.x - x) < o.raio + F && Math.abs(o.z - z) < o.raio + F)
+    && !m.objetos.some((o) => FICHAS[o.tipo].movel && Math.abs(o.x - x) < o.raio + F && Math.abs(o.z - z) < o.raio + F)
       && !lista.some((p) => Math.abs(p.x - x) < 0.6 && Math.abs(p.z - z) < 0.6);
 }
 
 function sentarNasMesas(m: Mundo, entra: (v: Pick<Vaga, 'x' | 'z' | 'dir'> & Partial<Vaga>) => Pessoa, cabe: () => boolean): void {
   for (let mesa = m.planta.saloes[0].mesas.length; mesa < m.planta.mesas.length; mesa++) {
-    const cadeiras = m.rng.embaralhar(m.objetos.filter((o) => o.tipo === 'cadeira' && o.mesa === mesa)).slice(0, m.planta.mesas[mesa].lugares);
+    const cadeiras = m.rng.embaralhar(m.objetos.filter((o) => FICHAS[o.tipo].assento && o.mesa === mesa)).slice(0, m.planta.mesas[mesa].lugares);
     for (const c of cadeiras) {
       if (!cabe()) return;
       const p = entra({ x: c.x, z: c.z, dir: c.rot, mesa, cadeira: c.id });

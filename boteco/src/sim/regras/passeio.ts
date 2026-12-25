@@ -1,5 +1,6 @@
 import type { Bairro } from '../bairro/tipos.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { BAIRRO } from '../parametros.ts';
 import type { Objeto, Pessoa } from '../tipos.ts';
 import { dist } from '../util.ts';
@@ -43,7 +44,7 @@ const centro = (b: Bairro, i: number) => { const g = b.regioes[i], a = g.areas[0
 /** Cadeira de pé, sem dono, em mesa de pé, com gente que não está brigando por perto. */
 function cadeiraLivre(m: Mundo, regiao: number, p: Pessoa): Objeto | null {
   const b = m.planta.bairro, livres = m.objetos.filter(
-    (c) => c.tipo === 'cadeira'
+    (c) => FICHAS[c.tipo].assento
       && c.estado === 'pe' && c.ocupante < 0 && c.reserva < 0 && m.objetos[c.mesa].estado === 'pe'
       && b.regiaoEm(c.x, c.z) === regiao
     && !m.pessoas.some((q) => q !== p && q.cadeira === c.id));

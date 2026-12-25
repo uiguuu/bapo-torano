@@ -1,5 +1,6 @@
 import { deitado, levado, noAr, vivo } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { EXPLOSAO } from '../parametros.ts';
 import { dist } from '../util.ts';
 import { violencia } from '../regras/combate.ts';
@@ -31,8 +32,9 @@ export function explodir(m: Mundo, x: number, z: number, autor: number, raio: nu
     const d = dist(o, { x, z });
     if (d > raio || o.estado === 'quebrada' || o.estado === 'mao' || !m.alcanca(x, z, o.x, o.z)) continue;
     const f = 1 - d / raio, dx = (o.x - x) / (d || 1), dz = (o.z - z) / (d || 1);
-    if (o.tipo === 'mesa') virarMesa(m, o, dx, dz, autor, 2 + f * 4);
-    else if (o.tipo === 'garrafa') { if (o.estado === 'pe') derrubarGarrafa(m, o, angulo(dx, dz), autor); }
+    const { vira, movel } = FICHAS[o.tipo];
+    if (vira) virarMesa(m, o, dx, dz, autor, 2 + f * 4);
+    else if (!movel) { if (o.estado === 'pe') derrubarGarrafa(m, o, angulo(dx, dz), autor); }
     else {
       if (o.ocupante >= 0) levantar(m, m.pessoas[o.ocupante]);
       if (o.reserva >= 0) { const q = m.pessoas[o.reserva]; if (q.quer === o.id) q.quer = -1; o.reserva = -1; }

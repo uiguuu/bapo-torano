@@ -3,6 +3,7 @@ import { deitado, emMarcha, levado, noAr, semControle } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { pessoaNoBotijao } from '../ambiente/botijoes.ts';
 import { vidroNoCaminho } from '../ambiente/vidros.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { CADEIA, CONTAGIO, DT, FISICA, LADEIRA } from '../parametros.ts';
 import { habilidade } from '../porrada/nivel.ts';
 import { alem } from '../regras/ritmo.ts';
@@ -105,9 +106,11 @@ function baterNaParede(m: Mundo, p: Pessoa, b: Batida): void {
   m.contagem.pancadas++;
   const autor = empurradaPor(m, p);
   m.evento('bateu', p.id, -1, { x: p.x - b.nx * p.raio, y: p.y + 0.6, z: p.z - b.nz * p.raio, forca: b.forca, credito: autor });
-  for (const g of m.objetos)
-    if (g.tipo === 'garrafa' && g.estado === 'pe' && g.mesa < 0 && g.y - m.chao(g.x, g.z) > 0.5 && dist(g, p) < 1 && m.alcanca(p.x, p.z, g.x, g.z))
+  for (const i of m.miudosPerto.perto(p.x, p.z)) {
+    const g = m.objetos[i];
+    if (g.estado === 'pe' && g.mesa < 0 && dist(g, p) < 1 && g.y - m.chao(g.x, g.z) > 0.5 && m.alcanca(p.x, p.z, g.x, g.z))
       derrubarGarrafa(m, g, angulo(b.nx, b.nz), autor);
+  }
   if (p.estado === 'voando') return; // o tombo ainda vem
   bater(m, p, autor, b.forca * 1.6, 0.9 + b.forca * 0.12, 'parede', null);
 }
@@ -120,7 +123,7 @@ function colidirMoveis(m: Mundo, p: Pessoa): void {
     const dx = o.x - p.x, dz = o.z - p.z, rr = o.raio + p.raio, d2 = dx * dx + dz * dz;
     if (d2 >= rr * rr) continue;
     const d = Math.sqrt(d2) || 0.001;
-    if (o.tipo === 'mesa') baterNaMesa(m, p, o, dx / d, dz / d, rr - d); else baterNaCadeira(m, p, o, dx / d, dz / d, rr - d);
+    if (i < m.quantosViram) baterNaMesa(m, p, o, dx / d, dz / d, rr - d); else baterNaCadeira(m, p, o, dx / d, dz / d, rr - d);
   }
 }
 
@@ -131,18 +134,18 @@ function baterNaMesa(m: Mundo, p: Pessoa, o: Objeto, nx: number, nz: number, s: 
   } else if (o.estado === 'pe' && v > 2.3 && p.tPreso > 0.25 && m.rng.chance(0.03)) {
     virarMesa(m, o, nx, nz, p.id, 1.2);
   }
-  const f = o.estado === 'pe' ? 0.12 : 0.2, forte = Math.max(k, v * 0.6);
+  const { cede, leva } = FICHAS[o.tipo].movel!, f = o.estado === 'pe' ? leva.pe : leva.caido, forte = Math.max(k, v * 0.6);
   if (forte > 0.4) { o.vx += nx * forte * f; o.vz += nz * forte * f; }
-  p.x -= nx * s * 0.92; p.z -= nz * s * 0.92; o.x += nx * s * 0.08; o.z += nz * s * 0.08;
+  p.x -= nx * s * (1 - cede); p.z -= nz * s * (1 - cede); o.x += nx * s * cede; o.z += nz * s * cede;
   if (k > 0) { p.kx -= nx * k * 0.8; p.kz -= nz * k * 0.8; }
 }
 
 function baterNaCadeira(m: Mundo, p: Pessoa, o: Objeto, nx: number, nz: number, s: number): void {
-  const forte = Math.max(p.kx * nx + p.kz * nz, p.vx * nx + p.vz * nz);
+  const forte = Math.max(p.kx * nx + p.kz * nz, p.vx * nx + p.vz * nz), { cede, leva } = FICHAS[o.tipo].movel!;
   if (o.estado === 'pe' && forte > 2.0) {
     const autor = empurradaPor(m, p); o.estado = 'caida'; o.tombDir = angulo(nx, nz);
     o.autor = autor >= 0 || semControle(p) ? autor : p.id; m.sujou = true;
   }
-  if (forte > 0.2) { o.vx += nx * forte * 0.35; o.vz += nz * forte * 0.35; }
-  p.x -= nx * s * 0.25; p.z -= nz * s * 0.25; o.x += nx * s * 0.75; o.z += nz * s * 0.75;
+  if (forte > 0.2) { const f = o.estado === 'pe' ? leva.pe : leva.caido; o.vx += nx * forte * f; o.vz += nz * forte * f; }
+  p.x -= nx * s * (1 - cede); p.z -= nz * s * (1 - cede); o.x += nx * s * cede; o.z += nz * s * cede;
 }

@@ -1,6 +1,7 @@
 import { cosseno, sen } from '../contas.ts';
 import { irPara } from '../fisica/locomocao.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { BAIRRO, DT } from '../parametros.ts';
 import { MESAS_POR_SALAO } from '../planta.ts';
 import { pegarRodas, rodasParaBuscar } from '../rodas/posse.ts';
@@ -29,7 +30,7 @@ function acharLugar(m: Mundo, p: Pessoa): Objeto | null {
   const daqui = m.salao(p).mesas.length; // cliente do bar não vai sentar na padaria
   for (const c of m.objetos) {
     if (c.mesa >= daqui) continue;
-    if (c.tipo !== 'cadeira' || (c.estado !== 'pe' && c.estado !== 'caida') || c.ocupante >= 0 || (c.reserva >= 0 && c.reserva !== p.id)) continue;
+    if (!FICHAS[c.tipo].assento || (c.estado !== 'pe' && c.estado !== 'caida') || c.ocupante >= 0 || (c.reserva >= 0 && c.reserva !== p.id)) continue;
     const n = dist(c, p) + (c.mesa === p.mesa ? -4 : 0) + (c.estado === 'caida' ? 1.5 : 0) + (m.objetos[c.mesa].estado !== 'pe' ? 1 : 0);
     if (n >= nota) continue;
     if (m.pessoas.some((q) => q !== p && q.cadeira === c.id && q.estado === 'andando' && q.aoChegar === 'sentar')) continue;
@@ -61,13 +62,13 @@ export function andar(m: Mundo, p: Pessoa): void {
   if (!chegou && p.tEstado < BAIRRO.paciencia) return;
   if (!chegou) return desistir(m, p);
   if (c) {
-    if (c.estado === 'caida') { p.quer = c.id; m.olhar(p, c.x, c.z); m.estado(p, 'arrumando', 0.6); return; }
+    if (c.estado === 'caida') { p.quer = c.id; m.olhar(p, c.x, c.z); m.estado(p, 'arrumando', FICHAS[c.tipo].arruma!.tempo); return; }
     return sentar(m, p, c);
   }
   if (p.aoChegar === 'arrumar') {
     const o = m.objetos[p.quer];
     if (!o || o.estado !== 'caida') return voltar(m, p);
-    m.olhar(p, o.x, o.z); m.estado(p, 'arrumando', o.tipo === 'mesa' ? 1.3 : 0.6); return;
+    m.olhar(p, o.x, o.z); m.estado(p, 'arrumando', FICHAS[o.tipo].arruma!.tempo); return;
   }
   if (p.aoChegar === 'rodas') { pegarRodas(m, p); p.passoRotina = 50; p.tRotina = 0.8; m.estado(p, 'parado'); return; }
   if (p.aoChegar === 'carro') { if (!embarcar(m, p)) desistir(m, p); return; }
@@ -91,7 +92,7 @@ export function arrumar(m: Mundo, p: Pessoa): void {
   if (o?.estado === 'caida') {
     o.estado = 'pe'; o.autor = -1; o.vx = o.vz = 0; o.reserva = -1; m.evento('arrumou', p.id, -1, { obj: o.id, objeto: o.tipo });
   }
-  if (o?.tipo === 'cadeira' && p.aoChegar === 'sentar' && o.estado === 'pe' && o.ocupante < 0) return sentar(m, p, o);
+  if (o && FICHAS[o.tipo].assento && p.aoChegar === 'sentar' && o.estado === 'pe' && o.ocupante < 0) return sentar(m, p, o);
   voltar(m, p);
 }
 
@@ -113,8 +114,7 @@ export function rotina(m: Mundo, p: Pessoa): void {
     else if (p.sentadoEm < 0) m.olhar(p, q.x, q.z);
   }
   p.tRotina -= DT;
-  if (p.tRotina > 0) return;
-  const calma = m.semViolenciaHa(p) > 4;
+  if (p.tRotina > 0) return; const calma = m.semViolenciaHa(p) > 4;
   p.tRotina = m.rng.entre(2.2, 6);
   if (m.sujou && calma && procurarBagunca(m, p)) return;
   const rodado = rodasParaBuscar(m, p); if (rodado) { mandar(m, p, rodado.x, rodado.z, rodado.dir, 'rodas'); p.rodas.quer = rodado.id; p.parada = -1; return; }
@@ -135,9 +135,9 @@ function procurarBagunca(m: Mundo, p: Pessoa): boolean {
   if (p.sentadoEm >= 0 || !(p.papel === 'garcom' || p.papel === 'dono' || m.rng.chance(0.35))) return false;
   let alvo: Objeto | null = null, md = 1e9;
   for (const o of m.objetos) {
-    if ((o.tipo !== 'mesa' && o.tipo !== 'cadeira') || o.estado !== 'caida' || (o.reserva >= 0 && o.reserva !== p.id)) continue;
+    const { arruma } = FICHAS[o.tipo]; if (!arruma || o.estado !== 'caida' || (o.reserva >= 0 && o.reserva !== p.id)) continue;
     if (m.planta.bairro.regiaoEm(o.x, o.z) !== p.regiao) continue; // cada um arruma onde está
-    const d = dist(o, p) - (o.tipo === 'mesa' ? 3 : 0);
+    const d = dist(o, p) - arruma.antes;
     if (d < md) { md = d; alvo = o; }
   }
   if (alvo) { p.quer = alvo.id; alvo.reserva = p.id; mandar(m, p, alvo.x, alvo.z, 0, 'arrumar'); return true; }

@@ -72,15 +72,16 @@ export function subirDegraus(m: Mundo): void {
 }
 
 const perderGarrafas = (m: Mundo, o: Objeto) => {
-  if (o.tipo === 'mesa')
-    for (const g of m.objetos)
-      if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor);
+  if (!FICHAS[o.tipo].vira) return; // a cadeira também sabe de que mesa é, mas nada fica em cima dela
+  for (let i = m.quantosMoveis; i < m.objetos.length; i++) {
+    const g = m.objetos[i]; if (g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor);
+  }
 };
 
 /** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. */
 export function acompanharMesas(m: Mundo): void {
-  for (const o of m.objetos) {
-    if (o.tipo !== 'garrafa' || o.estado !== 'pe' || o.mesa < 0) continue;
+  for (let i = m.quantosMoveis; i < m.objetos.length; i++) {
+    const o = m.objetos[i]; if (o.estado !== 'pe' || o.mesa < 0) continue;
     const mesa = m.objetos[o.mesa]; if (mesa.estado === 'pe') { o.x += mesa.x - mesa.px; o.y += mesa.y - mesa.py; o.z += mesa.z - mesa.pz; }
   }
 }
@@ -97,7 +98,7 @@ function separarMoveis(m: Mundo): void {
       if (j <= i) continue;
       const b = mv[j];
       if (b.estado === 'mao' || b.estado === 'voando') continue;
-      if (a.tipo === 'mesa' && b.tipo === 'cadeira' && a.vx === 0 && a.vz === 0 && b.vx === 0 && b.vz === 0 && a.x === a.px && b.x === b.px) continue;
+      if (i < m.quantosViram && a.vx === 0 && a.vz === 0 && b.vx === 0 && b.vz === 0 && a.x === a.px && b.x === b.px && FICHAS[b.tipo].assento) continue; // cadeira encostada na mesa
       const dx = b.x - a.x, dz = b.z - a.z, rr = (a.raio + b.raio) * 0.96, d2 = dx * dx + dz * dz;
       if (d2 >= rr * rr || d2 < 1e-9) continue;
       const d = Math.sqrt(d2), s = rr - d, nx = dx / d, nz = dz / d;
@@ -141,8 +142,8 @@ function acertarGente(m: Mundo, o: Objeto): boolean {
 }
 
 function acertarMesa(m: Mundo, o: Objeto): boolean {
-  for (const mesa of m.objetos) {
-    if (mesa.tipo !== 'mesa') break;
+  for (let i = 0; i < m.quantosViram; i++) {
+    const mesa = m.objetos[i];
     // Mesa virada também serve de barricada.
     if (o.y - mesa.y > 0.95 || hyp(mesa.x - o.x, mesa.z - o.z) > mesa.raio + 0.12) continue;
     o.ativo = false;

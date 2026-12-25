@@ -1,7 +1,7 @@
 import { type Ajustes, AJUSTES_PADRAO, DT } from './parametros.ts';
 import { povoarBairro } from './bairro/povoar.ts';
 import { montarMoveis } from './montagem.ts';
-import { quantosMoveis } from './objetos/lista.ts';
+import { quantosMoveis, quantosViram } from './objetos/lista.ts';
 import type { Limite, Planta, Salao } from './planta.ts';
 import { Grade } from './rota.ts';
 import { Rng } from './rng.ts';
@@ -57,7 +57,8 @@ export class Mundo {
   readonly grade: Grade;
   /** Índices por região: pessoas, móveis e o que fica em cima dos móveis. Refeitos no começo de cada passo. */
   readonly gentePerto: Vizinhanca; readonly moveisPerto: Vizinhanca; readonly miudosPerto: Vizinhanca;
-  /** Os móveis são os primeiros da lista de objetos. Ver objetos/lista.ts. */
+  /** Os que viram são os primeiros da lista de objetos, depois vêm os outros móveis. Ver objetos/lista.ts. */
+  readonly quantosViram: number;
   readonly quantosMoveis: number;
   t = 0;
   tick = 0;
@@ -118,7 +119,7 @@ export class Mundo {
       : [];
     this.rng = new Rng(this.semente);
     this.objetos = montarMoveis(this.planta);
-    this.quantosMoveis = quantosMoveis(this.objetos);
+    this.quantosViram = quantosViram(this.objetos); this.quantosMoveis = quantosMoveis(this.objetos);
     this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite); this.miudosPerto = new Vizinhanca(this.planta.limite);
     this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);

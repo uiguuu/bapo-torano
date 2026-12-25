@@ -30,8 +30,8 @@ function atropelar(m: Mundo, p: Pessoa): void {
 }
 
 function cairNaMesa(m: Mundo, p: Pessoa): void {
-  for (const o of m.objetos) {
-    if (o.tipo !== 'mesa') return;
+  for (let i = 0; i < m.quantosViram; i++) {
+    const o = m.objetos[i];
     if (o.estado !== 'pe' || p.y - o.y > 0.85 || dist(o, p) > o.raio + p.raio) continue;
     virarMesa(m, o, p.kx, p.kz, p.empurradoPor, hyp(p.kx, p.kz) * 0.7);
     p.kx *= 0.6; p.kz *= 0.6;

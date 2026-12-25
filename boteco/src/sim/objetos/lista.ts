@@ -10,4 +10,5 @@ function quantosAntes(objetos: readonly Objeto[], doGrupo: (f: Ficha) => boolean
   return fim < 0 ? objetos.length : fim;
 }
 
+export const quantosViram = (objetos: readonly Objeto[]): number => quantosAntes(objetos, (f) => f.vira !== null);
 export const quantosMoveis = (objetos: readonly Objeto[]): number => quantosAntes(objetos, (f) => f.movel !== null);

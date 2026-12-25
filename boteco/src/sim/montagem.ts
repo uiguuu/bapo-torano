@@ -42,7 +42,7 @@ export function povoar(m: Mundo, s: Salao, salao: number, n: number, lista: Pess
   const lugares: { mesa: number; cadeira: number }[] = [];
   s.mesas.forEach((mesa, i) => {
     const id = salao * MESAS_POR_SALAO + i;
-    const cadeiras = r.embaralhar(m.objetos.filter((o) => o.tipo === 'cadeira' && o.mesa === id)).slice(0, mesa.lugares);
+    const cadeiras = r.embaralhar(m.objetos.filter((o) => FICHAS[o.tipo].assento && o.mesa === id)).slice(0, mesa.lugares);
     for (const c of cadeiras) lugares.push({ mesa: id, cadeira: c.id });
   });
   const clientes = r.embaralhar(fichas.map((_, i) => i).filter((i) => !fichas[i].papel));
