@@ -21,6 +21,10 @@ export const FALAS: Readonly<Record<TipoObjeto, Falas>> = {
     motivo: 'levou uma cadeirada', levou: 'uma cadeirada de',
     morte: ['Cadeirada de', 'Cadeirada'], tropeco: 'Tropeçou na cadeira largada por',
   },
+  halter: {
+    motivo: 'foi atingido por um halter', levou: 'um halter arremessado por',
+    morte: ['Halter arremessado por', 'Atingido por um halter'], tropeco: 'Tropeçou no halter largado por',
+  },
   garrafa: {
     motivo: 'levou uma garrafada', levou: 'uma garrafada de',
     morte: ['Garrafada de', 'Garrafada'], tropeco: null,

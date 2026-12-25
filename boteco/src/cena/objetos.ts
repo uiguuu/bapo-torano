@@ -38,6 +38,15 @@ function geoGarrafa(cor: string, rot: string, leve: boolean): T.BufferGeometry {
     .tubo(cor, 0.022, 0.024, 0.09, 0, 0.36, 0, 0, 0, 0, 10).tubo('#f7d25a', 0.028, 0.028, 0.025, 0, 0.41, 0, 0, 0, 0, 10)
     .tubo(rot, 0.061, 0.063, 0.1, 0, 0.13, 0, 0, 0, 0, 12).geometria();
 }
+/** Deitado no chão, com a barra de lado. */
+function geoHalter(leve: boolean): T.BufferGeometry {
+  const m = new Molde(leve).tubo('#c3ccd2', 0.028, 0.028, 0.3, 0, 0.1, 0, 0, 0, Math.PI / 2, 8);
+  for (const x of [-1, 1]) {
+    m.tubo('#2b2f36', 0.105, 0.105, 0.12, x * 0.16, 0.1, 0, 0, 0, Math.PI / 2, 6);
+    m.tubo('#59616b', 0.06, 0.06, 0.02, x * 0.228, 0.1, 0, 0, 0, Math.PI / 2, 6);
+  }
+  return m.geometria();
+}
 
 export const DESENHOS: Readonly<Record<TipoObjeto, Desenho>> = {
   mesa: {
@@ -49,6 +58,10 @@ export const DESENHOS: Readonly<Record<TipoObjeto, Desenho>> = {
     formas: (l) => [geoCadeira('#f5f0e2', l), geoCadeira('#f3b92f', l), geoCadeira('#d9422f', l)],
     variante: (o) => (o.mesa + 1) % 3,
     meio: 0.4, tombado: 0.25, deita: 1, segura: 'duas-maos', lascas: true, onda: 0.7, sombra: 1.2,
+  },
+  halter: {
+    formas: (l) => [geoHalter(l)], variante: () => 0,
+    meio: 0.1, tombado: 0.1, deita: 0, segura: 'duas-maos', lascas: false, onda: 0.8, sombra: 0.7,
   },
   garrafa: {
     formas: (l) => [geoGarrafa('#7a4318', '#fff1c9', l), geoGarrafa('#2f7d47', '#ffffff', l)],

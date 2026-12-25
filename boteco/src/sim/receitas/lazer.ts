@@ -1,6 +1,7 @@
 import { BEBER, COMPRAR, defronte, type Feito, naFrente, seixo, SUAR, VER } from './comida.ts';
 import { DE_COSTAS, type Obreiro, PARA_NOBRE, ret } from './obreiro.ts';
 import type { Gesto } from '../tipos.ts';
+import { dist } from '../util.ts';
 
 const REZAR: readonly Gesto[] = ['nada', 'nada', 'falar'], TOCAR: readonly Gesto[] = ['vibrar', 'vibrar', 'rir'];
 
@@ -118,5 +119,19 @@ export function academia(o: Obreiro): Feito {
       o.tapete('colchonete', t); o.parada(x + 0.37, z + 0.9, r.um([0, Math.PI]), SUAR);
     }
   }
-  o.posto(C / 2, F * 0.55, DE_COSTAS); return { equipe: 1, estilo: luta ? 'com tatame' : 'só ferro' };
+  o.posto(C / 2, F * 0.55, DE_COSTAS); espalharHalteres(o); return { equipe: 1, estilo: luta ? 'com tatame' : 'só ferro' };
+}
+
+/** Quantos halteres ficam largados no chão, em volta de cada aparelho de peso. */
+const LARGADOS: Readonly<Record<string, number>> = { halteres: 2, supino: 1, cavalete: 1 };
+/** Sorteados por último, para o resto do lugar ser o mesmo com ou sem eles. */
+function espalharHalteres(o: Obreiro): void {
+  for (const p of [...o.pecas]) {
+    let falta = LARGADOS[p.nome] ?? 0;
+    for (let i = 0; i < 12 && falta > 0; i++) {
+      const x = o.r.entre(p.x0 - 0.8, p.x1 + 0.8), z = o.r.entre(p.z0 - 0.8, p.z1 + 0.8);
+      if (!o.cabe(ret(x - 0.32, x + 0.32, z - 0.32, z + 0.32)) || [...o.paradas, ...o.postos, ...o.soltos].some((q) => dist(q, { x, z }) < 0.6)) continue;
+      o.soltos.push({ tipo: 'halter', x, z }); falta--;
+    }
+  }
 }

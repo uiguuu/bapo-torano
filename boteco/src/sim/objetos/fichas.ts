@@ -2,7 +2,7 @@
  * O que cada tipo de objeto é, em números. As regras leem a ficha e nunca o nome do tipo: um objeto novo é uma ficha nova.
  * null quer dizer "não dá". O desenho fica em cena/objetos.ts e o nome na tela em ui/objetos.ts.
  */
-export type TipoObjeto = 'mesa' | 'cadeira' | 'garrafa';
+export type TipoObjeto = 'mesa' | 'cadeira' | 'halter' | 'garrafa';
 
 /** O que fica no chão, ocupa lugar e desliza quando empurrado. */
 export interface Movel {
@@ -77,6 +77,15 @@ export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
     arremesso: { velocidade: 6.6, giro: [7, 13], dano: 27, empurrao: 5, raio: 0.24, tranco: 2.6 },
     bate: true, escudo: true,
     quebra: null, queima: true, tropeca: 'caido', trauma: 0.9,
+  },
+  halter: {
+    raio: 0.18, altura: { pe: 0.2, caido: 0.2 }, massa: 0.8, noBotijao: 1,
+    movel: { atrito: 9, firme: 0.9, agua: 0.04, cede: 0.15, leva: { pe: 0.06, caido: 0.06 }, fecha: false, folga: 0.12 },
+    vira: null, assento: false, arruma: null,
+    pega: { alcance: 0.6, atras: 0.1, forca: 0.6, peso: 0.6 },
+    arremesso: { velocidade: 5.6, giro: [2, 5], dano: 36, empurrao: 4.4, raio: 0.16, tranco: 3 },
+    bate: false, escudo: false,
+    quebra: null, queima: false, tropeca: 'sempre', trauma: 1.3,
   },
   garrafa: {
     raio: 0.09, altura: { pe: 0.4, caido: 0.4 }, massa: 0.12, noBotijao: 0.45,

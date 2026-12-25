@@ -7,7 +7,7 @@ import { INICIO, juntar } from '../../src/ui/textos.ts';
 /** Uma linha por acontecimento: quem, em quem, com o quê, onde, por quê e quem leva o crédito. */
 export const lugarDe = (m: Mundo, regiao: number): string => m.planta.bairro.regioes[regiao].nome;
 
-const COISA = { cadeira: 'a cadeira', garrafa: 'a garrafa', mesa: 'a mesa' } as const;
+const COISA = { cadeira: 'a cadeira', halter: 'o halter', garrafa: 'a garrafa', mesa: 'a mesa' } as const;
 const COM_RODAS = { cadeira: 'a cadeira de rodas', carrinho: 'o carrinho' } as const;
 /** Acidentes: o crédito aparece quando não é da própria pessoa. */
 const COM_CREDITO: ReadonlySet<TipoEvento> = new Set<TipoEvento>(['morreu', 'atropelou', 'queda-alta', 'despencou', 'rolou', 'caiu-no-carro', 'capotou', 'colidiu', 'cuspido', 'vidro', 'explodiu', 'vazou', 'caiu', 'desmaiou', 'mesa-virou', 'rodas-atropelou', 'rodas-bateu', 'rodas-tombou', 'incendio', 'queimou', 'mangueira-solta']);
