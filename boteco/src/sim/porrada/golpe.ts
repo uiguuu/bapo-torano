@@ -114,7 +114,7 @@ function abrirEspaco(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number): vo
 export function esquivar(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number, desvia: number): boolean {
   if (semControle(v) || deitado(v) || noAr(v) || v.sentadoEm >= 0 || v.rodas.em >= 0 || v.item >= 0 || v.carregando >= 0) return false;
   const h = habilidade(v); if (m.t - v.tEsquiva < PORRADA.folga * h.folga) return false;
-  if (!hostil(v) && v.estado !== 'reagindo' && v.estado !== 'ofegante') return false; // quem está distraído não vê
+  if (!h.atento && !hostil(v) && v.estado !== 'reagindo' && v.estado !== 'ofegante') return false; // quem está distraído não vê
   if (
     v.estado === 'preparando'
       || Math.abs(difAng(angulo(p.x - v.x, p.z - v.z), v.dir)) > 1.1
