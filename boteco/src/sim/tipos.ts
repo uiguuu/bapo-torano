@@ -97,7 +97,7 @@ export interface Pessoa {
   aoChegar: 'sentar' | 'esperar' | 'incidente' | 'arrumar' | 'ficar' | 'rodas' | 'carro';
   /** Cadeira de rodas e carrinho. */
   rodas: Vinculo;
-  /** Carro em que está ou para onde vai. Só na versão 7. */
+  /** Carro em que está ou para onde vai. */
   carona: Carona;
   olhando: number;
   // objeto

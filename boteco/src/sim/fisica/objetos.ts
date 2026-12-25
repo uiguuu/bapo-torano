@@ -157,7 +157,7 @@ function acertarFixo(m: Mundo, o: Objeto): boolean {
       const f = fixo.nome === 'balcao' ? 1.6 : 0.8;
       o.y = fixo.h; o.vy = 1.2; o.vx += f * (fixo.cai?.x ?? 0); o.vz += f * (fixo.cai?.z ?? 1); bateu = true;
       // Em cima de um muro na borda, o empurrão para fora e a borda se anulavam, e a cadeira quicava para sempre sem deixar a rodada acabar. Desde a versão 7 ela desce para dentro do mapa.
-      if (m.motoristas && o.tVoo > 4) { const dx = (l.x0 + l.x1) / 2 - o.x, dz = (l.z0 + l.z1) / 2 - o.z, d = hyp(dx, dz) || 1; o.vx = (dx / d) * 2; o.vz = (dz / d) * 2; }
+      if (o.tVoo > 4) { const dx = (l.x0 + l.x1) / 2 - o.x, dz = (l.z0 + l.z1) / 2 - o.z, d = hyp(dx, dz) || 1; o.vx = (dx / d) * 2; o.vz = (dz / d) * 2; }
     } else { colidirFixos(m.planta, o, alturaDe(m, o)); bateu = o.x !== xa || o.z !== za; }
   }
   if (o.x < l.x0 + o.raio || o.x > l.x1 - o.raio || o.z < l.z0 + o.raio || o.z > l.z1 - o.raio) { colidirFixos(m.planta, o); bateu = true; }

@@ -15,7 +15,7 @@ const FUGA = { ate: 7.5, vontade: 0.5, junto: 0.6, rodando: 5 } as const;
 /** Onde cabem mais carros, cada um pesa menos na conta. */
 const andando = (m: Mundo) => Math.floor(m.carros.reduce((n, c) => n + (c.tipo === 'comum' && c.lugares[0] >= 0 ? 1 : 0), 0) / (viaDe(m).folga ?? 1));
 /** Tem as pernas e as mãos livres para isso. Quem trabalha não larga o posto, e quem cuida de rodas não larga as rodas. */
-const pode = (m: Mundo, p: Pessoa) => m.motoristas && p.carona.quer < 0 && p.carona.em < 0 && p.sentadoEm < 0 && p.papel !== 'atendente' && p.papel !== 'bombeiro' && p.papel !== 'dono' && p.papel !== 'garcom' && p.rodas.em < 0 && p.rodas.empurra < 0 && p.rodas.dona < 0;
+const pode = (m: Mundo, p: Pessoa) => p.carona.quer < 0 && p.carona.em < 0 && p.sentadoEm < 0 && p.papel !== 'atendente' && p.papel !== 'bombeiro' && p.papel !== 'dono' && p.papel !== 'garcom' && p.rodas.em < 0 && p.rodas.empurra < 0 && p.rodas.dona < 0;
 
 function guardar(m: Mundo, p: Pessoa, c: Carro, lugar: number): Ponto | null {
   const q = aoLado(m, c, p); if (!q) return null;

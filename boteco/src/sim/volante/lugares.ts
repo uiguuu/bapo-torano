@@ -25,7 +25,7 @@ export const BANCO = 0.34, PORTA = { entra: 0.55, sai: 0.5, pressa: 0.32 } as co
 /** Vagas do lado de lá da rua, entre os carros que nunca saem do lugar e longe da faixa e dos botijões. Os x são o meio do carro, com espaço na frente e atrás para entrar e sair de bico. */
 export const VAGAS = { z: 11.4, x: [-17.8, -2, 3.9, 17.6] as readonly number[] } as const;
 export const vagasDe = (v: Via) => (v.vagas ? { z: VAGAS.z + (v.dz ?? 0), x: v.vagas } : VAGAS);
-/** Carros a mais que a via da versão 6, porque alguns ficam parados à espera de motorista. */
+/** Carros além dos que a via pede, porque alguns ficam parados à espera de motorista. */
 export const CARROS_A_MAIS = 1;
 
 export function noCarro(c: Carro, f: number, l: number): Ponto { const s = sen(c.dir), k = cosseno(c.dir); return { x: c.x + s * f - k * l, z: c.z + k * f + s * l }; }

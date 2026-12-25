@@ -65,13 +65,13 @@ export function capotar(m: Mundo, c: Carro, forca: number, lado: number): void {
   m.contagem.capotagens++; m.evento('capotou', c.autor, -1, { x: c.x, y: c.y + 1, z: c.z, forca, credito: c.autor });
 }
 
-/** Com motoristas há sempre carros parados perto uns dos outros. Só estoura junto o que está colado, senão a rua inteira iria em cadeia. */
+/** Há sempre carros parados perto uns dos outros. Só estoura junto o que está colado, senão a rua inteira iria em cadeia. */
 const ESTACIONADO = 0.5;
 /** Explosão ao lado: joga o carro e, de perto, vira. */
 export function sacudir(m: Mundo, c: Carro, dx: number, dz: number, f: number, autor: number): void {
   if (c.estado === 'fora' || c.estado === 'queimado') return;
   const d = hyp(dx, dz) || 1;
-  if (c.estado === 'parado') { if (m.motoristas) c.dano += f * 30; if (c.tEstoura === Infinity && f > (m.motoristas ? ESTACIONADO : 0.35)) c.tEstoura = m.t + 0.8; return; }
+  if (c.estado === 'parado') { c.dano += f * 30; if (c.tEstoura === Infinity && f > ESTACIONADO) c.tEstoura = m.t + 0.8; return; }
   perderControle(m, c, autor, 0.6, dx / d, dz / d, f * 6);
   c.dano += f * 30; if (f > 0.45) capotar(m, c, 4, dz);
 }

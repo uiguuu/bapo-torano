@@ -5,7 +5,6 @@ import { malha, Molde } from '../malha.ts';
 import { marcarDono } from '../pixel/dono.ts';
 import { alturaDoEixo, MEIO, motor, pesar, situar } from './assento.ts';
 import { conversivel } from './conversivel.ts';
-import { carro } from './objetos.ts';
 
 /** Cada vaga da fila tem a sua lataria, para dar para seguir um carro no meio dos outros. O do quarteirão é sempre o primeiro. */
 const LATARIA: readonly [string, boolean][] = [['#3f6fc0', false], ['#d8432f', false], ['#e0a02c', true], ['#4f9a6a', false], ['#8a5fbf', false]];
@@ -36,8 +35,8 @@ class CarroNaRua {
   private estourou = -99; private antes: Carro['estado'] = 'fora';
   private mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 
-  constructor(i: number, tipo: Carro['tipo'] = 'comum', aberto = false) {
-    const m = new Molde(), [cor, perua] = LATARIA[i % LATARIA.length]; if (tipo === 'bombeiros') viatura(m); else if (aberto) conversivel(m, cor, perua); else carro(m, 0, 0, 3.6, 1.6, 1.36, cor, perua);
+  constructor(i: number, tipo: Carro['tipo']) {
+    const m = new Molde(), [cor, perua] = LATARIA[i % LATARIA.length]; if (tipo === 'bombeiros') viatura(m); else conversivel(m, cor, perua);
     if (tipo === 'bombeiros') for (const s of [0, 1]) { const luz = new T.Mesh(new T.BoxGeometry(0.2, 0.14, 0.42), new T.MeshBasicMaterial()); luz.position.set(1.2, 1.79 - MEIO, s ? 0.3 : -0.3); this.luzes.push(luz); this.corpo.add(luz); }
     const g = m.geometria(); g.translate(0, -MEIO, 0);
     const m3 = malha(g, this.mat); marcarDono(m3, 1900 + i); this.corpo.add(m3); this.grupo.add(this.corpo); this.grupo.visible = false;
@@ -58,17 +57,14 @@ class CarroNaRua {
     this.luzes.forEach((l, i) => l.material.color.set(c.estado === 'queimado' ? '#3a3230' : (Math.floor(m.t * 5) + i) % 2 ? '#ff3b2f' : '#ffe2d8'));
     this.mat.color.set(c.estado === 'queimado' ? '#4a403c' : '#ffffff');
   }
-  descartar(): void { this.grupo.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); this.mat.dispose(); this.luzes.forEach((l) => l.material.dispose()); this.grupo.removeFromParent(); }
 }
 
 /** Um desenho para cada carro da rodada. */
 export class CarrosNaRua {
   readonly grupo = new T.Group();
-  private carros: CarroNaRua[] = []; private abertos = false;
+  private carros: CarroNaRua[] = [];
   atualizar(m: Mundo, k: number): void {
-    // Com moradores ao volante os carros não têm capota; e a viatura muda de lugar na fila conforme quantos carros há.
-    if (this.abertos !== m.motoristas) { this.carros.forEach((c) => c.descartar()); this.carros = []; this.abertos = m.motoristas; }
-    while (this.carros.length < m.carros.length) { const i = this.carros.length, c = new CarroNaRua(i, m.carros[i].tipo, m.motoristas); this.carros.push(c); this.grupo.add(c.grupo); }
+    while (this.carros.length < m.carros.length) { const i = this.carros.length, c = new CarroNaRua(i, m.carros[i].tipo); this.carros.push(c); this.grupo.add(c.grupo); }
     this.carros.forEach((c, i) => c.atualizar(m, m.carros[i], k));
   }
 }

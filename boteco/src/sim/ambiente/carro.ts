@@ -46,7 +46,7 @@ export interface Carro {
   noTeto: Record<number, number>;
   /** Explosão que acabou de pegar o carro, resolvida no passo seguinte. */
   abalo: { dx: number; dz: number; f: number; autor: number } | null;
-  // Daqui para baixo, só com moradores ao volante. Sem eles, nada disto muda.
+  // Daqui para baixo, o que diz respeito a quem está dentro.
   /** Quem está ou guardou cada banco; o primeiro é o do motorista. -1 é vazio. */
   lugares: number[];
   /** Vaga em que está parado e vaga para onde vai, ou -1. */
@@ -63,7 +63,7 @@ export interface Carro {
 
 const novoCarro = (m: Mundo, pista: number, id: number): Carro => ({ id, tipo: 'comum', parar: Infinity, estado: 'fora', x: -99, y: 0, z: pista, px: -99, py: 0, pz: pista, dir: Math.PI / 2, pdir: Math.PI / 2, vx: 0, vz: 0, giro: 0, tomb: 0, ptomb: 0, vtomb: 0, dano: 0, faixa: pista, autor: -1, tProximo: m.rng.entre(5, 14), tSolto: -1, tBloqueado: 0, tBuzina: -9, tBatida: -9, tEstoura: Infinity, tocou: {}, noTeto: {}, abalo: null, lugares: [-1, -1, -1, -1], vaga: -1, destino: -1, voltas: 0, manobra: false, chegou: false, fuga: false, tMotorista: -9, danoVisto: 0, rolou: false });
 
-export const novosCarros = (m: Mundo): Carro[] => viasDe(m).flatMap((v) => Array.from({ length: v.carros + (m.motoristas ? CARROS_A_MAIS : 0) }, () => v.pista)).map((pista, i) => novoCarro(m, pista, i));
+export const novosCarros = (m: Mundo): Carro[] => viasDe(m).flatMap((v) => Array.from({ length: v.carros + CARROS_A_MAIS }, () => v.pista)).map((pista, i) => novoCarro(m, pista, i));
 
 const FAISCA = { dano: 0.4, chance: 0.6 } as const;
 /** De onde sai a mangueira, em metros atrás do meio do carro. */
@@ -87,7 +87,7 @@ export function cuidarDosCarros(m: Mundo): void {
 
 function cuidarDoCarro(m: Mundo, c: Carro): void {
   c.px = c.x; c.py = c.y; c.pz = c.z; c.pdir = c.dir; c.ptomb = c.tomb;
-  const antes = c.estado, guiado = m.motoristas && c.tipo === 'comum';
+  const antes = c.estado, guiado = c.tipo === 'comum';
   if (c.estado === 'fora') { if ((guiado ? !!motorista(m, c) : m.fase !== 'fim') && m.t >= c.tProximo) entrar(m, c); if (guiado) cuidarDoVolante(m, c, antes); return; }
   if (c.abalo) { const a = c.abalo; c.abalo = null; sacudir(m, c, a.dx, a.dz, a.f, a.autor); }
   if (guiado && c.estado === 'andando') { if (motorista(m, c)) conduzir(m, c); else perderControle(m, c, c.autor, 0.8, 0, 0, 0.6); } // sem ninguém ao volante, segue no embalo
@@ -101,7 +101,7 @@ function cuidarDoCarro(m: Mundo, c: Carro): void {
 
 function entrar(m: Mundo, c: Carro): void {
   const x = m.planta.limite.x0 - C.margem, via = viaDe(m, c), { velocidade } = via, y = m.chao(x, via.pista);
-  const cheia = (z: number) => m.carros.some((o) => o !== c && o.estado !== 'fora' && o.x < x + ENTRADA && (!m.motoristas || Math.abs(o.z - z) < 1.75)), pista = cheia(via.pista) && m.motoristas && via.contorno !== undefined ? via.contorno : via.pista;
+  const cheia = (z: number) => m.carros.some((o) => o !== c && o.estado !== 'fora' && o.x < x + ENTRADA && Math.abs(o.z - z) < 1.75), pista = cheia(via.pista) && via.contorno !== undefined ? via.contorno : via.pista;
   if (cheia(pista)) { c.tProximo = m.t + 1; return; } // a rua está parada até aqui
   Object.assign(c, { estado: 'andando', x, px: x, y, py: y, z: pista, pz: pista, faixa: pista, dano: 0, tEstoura: Infinity, tomb: 0, ptomb: 0, vtomb: 0, giro: 0, dir: Math.PI / 2, pdir: Math.PI / 2, vx: velocidade, vz: 0, tBloqueado: 0, autor: -1, tocou: {}, noTeto: {} });
 }
@@ -119,7 +119,7 @@ function dirigir(m: Mundo, c: Carro): void {
   if (m.fase === 'confusao' && quem && c.vx > C.desvia && d < (c.vx * c.vx) / (2 * C.freio) - 0.5) { perderControle(m, c, empurradaPor(m, quem), 0.8, 0, -Math.sign(quem.z - c.z) || 1, 1.3); return; }
   if (antes > 3 && antes - c.vx > C.freio * DT * 0.9 && m.t - c.tBuzina > 5) { c.tBuzina = m.t; m.evento('freou', -1, -1, { x: c.x, y: c.y + 0.3, z: c.z, forca: antes }); }
   if (c.vx < 3) { c.tBloqueado += DT; if (c.vx < 0.2 && d < 2 && c.tBloqueado > 2.5 && m.t - c.tBuzina > 6) { c.tBuzina = m.t; m.evento('buzinou', -1, -1, { x: c.x, y: c.y + 1, z: c.z }); } } else c.tBloqueado = 0;
-  if (c.x > m.planta.limite.x1 + C.margem) { c.estado = 'fora'; c.x = c.px = -99; if (m.motoristas && c.tipo === 'comum') darAVolta(m, c); else c.tProximo = m.t + m.rng.entre(...intervalo); return; }
+  if (c.x > m.planta.limite.x1 + C.margem) { c.estado = 'fora'; c.x = c.px = -99; if (c.tipo === 'comum') darAVolta(m, c); else c.tProximo = m.t + m.rng.entre(...intervalo); return; }
   // Quem passeia espera na beirada quando o carro não consegue mais parar.
   const naFila = m.carros.length > 1 && c.vx < 0.5 && !quem && !l.movel && d < 2; // preso atrás de outro carro, deixa passar
   const parar = naFila ? -99 : minhaVez(c) ? 5 : c.vx < 0.5 ? -99 : (c.vx * c.vx) / (2 * C.freio * 0.8) + 0.8;
@@ -154,7 +154,7 @@ function derrapar(m: Mundo, c: Carro): void {
 }
 
 function queimar(m: Mundo, c: Carro): void {
-  if (m.t >= c.tEstoura) { c.estado = 'queimado'; c.tEstoura = Infinity; if (m.motoristas) estourarOcupantes(m, c); explodir(m, c.x, c.z, c.autor, C.explosao, 'carro'); return; }
+  if (m.t >= c.tEstoura) { c.estado = 'queimado'; c.tEstoura = Infinity; estourarOcupantes(m, c); explodir(m, c.x, c.z, c.autor, C.explosao, 'carro'); return; }
   if (m.tick % 15 !== 0) return;
   for (const p of m.pessoas) if (vivo(p) && !noAr(p) && (calmo(p) || p.estado === 'discutindo') && dist(p, c) < C.explosao + 1 && m.planta.enxerga(p.x, p.z, c.x, c.z) && m.rng.chance(C.fuga * DT * 15)) fugirDoPerigo(m, p, c);
 }

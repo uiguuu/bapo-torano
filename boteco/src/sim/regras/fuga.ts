@@ -14,7 +14,7 @@ export function fugir(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
   levantar(m, p); largar(m, p);
   p.tFuga = 0;
   tomarRumo(m, p, de, ponto);
-  if (m.motoristas) { const porta = carroParaFugir(m, p, ponto ?? m.pessoas[de]); if (porta) { p.destX = porta.x; p.destZ = porta.z; } }
+  const porta = carroParaFugir(m, p, ponto ?? m.pessoas[de]); if (porta) { p.destX = porta.x; p.destZ = porta.z; }
   m.contagem.fugas++;
   m.evento('fugiu', p.id, de);
 }

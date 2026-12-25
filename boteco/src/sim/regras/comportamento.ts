@@ -25,7 +25,7 @@ export function agir(m: Mundo, p: Pessoa): void {
   if (p.gesto !== 'nada') { p.tGesto -= DT; if (p.tGesto <= 0) p.gesto = 'nada'; }
   if (p.tAbaixar > 0 && m.t >= p.tAbaixar) abaixar(m, p);
   if (p.tDefender > 0 && m.t >= p.tDefender) { if (semControle(p)) p.tDefender = -1; else erguerEscudo(m, p); }
-  if (m.motoristas && hostil(p) && m.pessoas[p.alvo].estado === 'embarcado') return desistir(m, p, 'desistiu'); // foi embora de carro
+  if (hostil(p) && m.pessoas[p.alvo].estado === 'embarcado') return desistir(m, p, 'desistiu'); // foi embora de carro
   if (sofrerAcidente(m, p) || brigar(m, p)) return;
 
   const alvo = p.alvo >= 0 ? m.pessoas[p.alvo] : null, acabou = p.tEstado >= p.dur;

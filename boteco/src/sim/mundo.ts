@@ -52,8 +52,6 @@ export class Mundo {
   readonly ajustes: Readonly<Ajustes>;
   readonly planta: Planta;
   readonly incidentes: boolean;
-  /** Moradores ao volante, da versão 7. */
-  readonly motoristas: boolean;
   readonly rng: Rng;
   readonly grade: Grade;
   /** Índices de pessoas e de mesas e cadeiras por região. Refeitos a cada passo. */
@@ -106,7 +104,6 @@ export class Mundo {
     this.incidentes = opcoes.incidentes ?? true;
     this.ajustes = { ...AJUSTES_PADRAO, ...opcoes.ajustes };
     this.planta = opcoes.planta ?? BOTECO;
-    this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
     const regioes = this.planta.bairro?.regioes ?? this.planta.saloes;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
     this.vidrosTodos = new Celulas(this.planta.vidros.map((v, i) => ({ i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO })), this.planta.limite, 2);
@@ -122,8 +119,7 @@ export class Mundo {
     this.grade = new Grade(this.planta);
     this.atualizarGrade();
     this.direcoes = this.planta.origens.map((i) => novaDirecao(this, i));
-    if (this.planta.bairro && this.ajustes.transito >= 0.5) this.carros = novosCarros(this);
-    if (this.motoristas) ocuparCarros(this);
+    if (this.planta.bairro && this.ajustes.transito >= 0.5) { this.carros = novosCarros(this); ocuparCarros(this); }
     this.ensaio = this.planta.relevo ? opcoes.ensaio ?? null : null;
     if (this.ensaio) prepararEnsaio(this, this.ensaio);
     if (this.planta.relevo && this.ajustes.tiroteio >= 0.5) armar(this);

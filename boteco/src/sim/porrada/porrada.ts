@@ -39,8 +39,8 @@ export function brigar(m: Mundo, p: Pessoa): boolean {
       if (alvo && consciente(alvo) && ehGolpe(p.acao) && m.rng.chance(JEITOS[p.temperamento].recua)) { recuar(m, p); return true; }
       return false;
     case 'cambaleando': case 'caido': return p.tEstado >= p.dur && revidar(m, p);
-    // Desde a versão 7, quem segura decide primeiro. Antes, quem estava preso podia revidar no mesmo passo e era agarrado de novo, até 9 s sem sair do lugar.
-    case 'segurado': return p.tEstado >= p.dur + (m.motoristas ? 0.1 : 0) && revidar(m, p);
+    // Quem segura decide primeiro. Se quem está preso revidasse no mesmo passo, seria agarrado de novo, até 9 s sem sair do lugar.
+    case 'segurado': return p.tEstado >= p.dur + 0.1 && revidar(m, p);
     default: return false;
   }
 }

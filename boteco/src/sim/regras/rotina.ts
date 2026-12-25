@@ -116,7 +116,7 @@ export function rotina(m: Mundo, p: Pessoa): void {
   p.tRotina = m.rng.entre(2.2, 6);
   if (m.sujou && calma && procurarBagunca(m, p)) return;
   const rodado = rodasParaBuscar(m, p); if (rodado) { mandar(m, p, rodado.x, rodado.z, rodado.dir, 'rodas'); p.rodas.quer = rodado.id; p.parada = -1; return; }
-  const porta = m.motoristas ? carroParaPassear(m, p) : null; if (porta) { mandar(m, p, porta.x, porta.z, 0, 'carro'); p.parada = -1; return; }
+  const porta = carroParaPassear(m, p); if (porta) { mandar(m, p, porta.x, porta.z, 0, 'carro'); p.parada = -1; return; }
   switch (p.papel) {
     case 'cliente': return comoCliente(m, p, calma);
     case 'balcao': return noBalcao(m, p, calma);
