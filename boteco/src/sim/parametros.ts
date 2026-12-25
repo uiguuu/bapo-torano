@@ -93,7 +93,6 @@ export const BRIGA = {
   alcance: 0.98,
   /** Acima disto no mesmo salão, os outros pensam duas vezes antes de entrar. */
   lotacao: 8,
-  chanceEmpurrao: 0.2,
 } as const;
 
 /** Uma pessoa empurrada derruba a próxima. */

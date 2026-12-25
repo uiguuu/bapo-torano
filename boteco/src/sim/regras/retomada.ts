@@ -24,7 +24,7 @@ export function acordar(m: Mundo, p: Pessoa): void {
   let culpado = -1, maior = 0;
   for (const [id, g] of p.rancor) if (g > maior && consciente(m.pessoas[id])) { maior = g; culpado = id; }
   p.estado = 'parado';
-  if (culpado >= 0 && p.apagoes < 2 && m.rng.chance(p.pavio * (m.briga ? 0.4 : 0.75) * lim(p.disposicao + 0.35, 0, 1))) {
+  if (culpado >= 0 && p.apagoes < 2 && m.rng.chance(p.pavio * 0.4 * lim(p.disposicao + 0.35, 0, 1))) {
     p.ofensa = { culpado, causa: 'golpe', g: 0.6 };
     return reagir(m, p);
   }

@@ -75,5 +75,5 @@ export function decidir(m: Mundo, p: Pessoa): void {
   p.alvo = o.culpado;
   p.tPerseguindo = 0;
   m.evento('comprou', p.id, o.culpado, { causa: o.causa });
-  m.estado(p, escolha === 'satisfacao' ? 'discutindo' : 'perseguindo', m.rng.entre(1.8, 3.2) * (m.briga && m.tPrimeiroGolpe >= 0 ? 0.32 : 1));
+  m.estado(p, escolha === 'satisfacao' ? 'discutindo' : 'perseguindo', m.rng.entre(1.8, 3.2) * (m.tPrimeiroGolpe >= 0 ? 0.32 : 1));
 }

@@ -96,13 +96,13 @@ export class Personagens {
   amassar(id: number, forca: number, golpe?: Acao): void { const b = this.bonecos[id]; b.velAmassa -= forca * 5; b.levou = true; if (golpe) sacudir(b.tranco, golpe, forca); }
 
   atualizar(m: Mundo, k: number, dt: number, vista?: Vista): void {
-    const l = vista?.pequenos ? this.simples : this.inteiro, { copo, taco, trabuco } = this.coisas, comCor = m.mortes.length > 0 || (m.briga && m.contagem.golpes > 0);
+    const l = vista?.pequenos ? this.simples : this.inteiro, { copo, taco, trabuco } = this.coisas, comCor = m.mortes.length > 0 || m.contagem.golpes > 0;
     for (const lote of this.lotes) lote.limpar();
     for (let i = 0; i < m.pessoas.length; i++) {
       const p = m.pessoas[i], b = this.bonecos[i]; b.parado += dt; b.refeito = false;
       if ((vista && !vista.ve(p.x, p.y, p.z)) || dandoAVolta(m, p)) { b.naTela = false; continue; }
       if (this.precisa(p, b, i, dt)) this.refazer(m, p, b, k);
-      const { onde } = b, cor = comCor && !vivo(p) ? PALIDO : comCor && m.briga ? corDaBriga(p, b.tranco) : VIVO;
+      const { onde } = b, cor = comCor && !vivo(p) ? PALIDO : comCor ? corDaBriga(p, b.tranco) : VIVO;
       l.cabeca.copiar(onde, CABECA, cor); l.tronco.copiar(onde, TRONCO, cor);
       (!vivo(p) ? l.olhosMortos : b.olhosAbertos ? l.olhosAbertos : l.olhosFechados).copiar(onde, CABECA);
       l.bracoE.copiar(onde, BRACO_E, cor); l.bracoD.copiar(onde, BRACO_D, cor);

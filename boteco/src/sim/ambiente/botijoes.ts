@@ -30,9 +30,9 @@ export function botijaoNoCaminho(m: Mundo, c: { x: number; z: number; raio: numb
   }
   return tocou;
 }
-/** Na briga da versão 6 há muito mais empurrão no ar: um corpo amortece a pancada no botijão, senão a rodada viraria uma fila de explosões. */
+/** Há muito empurrão no ar: um corpo amortece a pancada no botijão, senão a rodada viraria uma fila de explosões. */
 const AMORTECE = 0.62;
-export const pessoaNoBotijao = (m: Mundo, p: Pessoa) => { if (!m.botijoes.length) return; const k = m.briga ? AMORTECE : 1; botijaoNoCaminho(m, p, p.y, p.kx * k, p.kz * k, empurradaPor(m, p)); };
+export const pessoaNoBotijao = (m: Mundo, p: Pessoa) => { if (!m.botijoes.length) return; botijaoNoCaminho(m, p, p.y, p.kx * AMORTECE, p.kz * AMORTECE, empurradaPor(m, p)); };
 export function objetoNoBotijao(m: Mundo, o: Objeto): boolean {
   if (!m.botijoes.length || !botijaoNoCaminho(m, o, o.y, o.vx * (o.tipo === 'garrafa' ? 0.45 : 1), o.vz * (o.tipo === 'garrafa' ? 0.45 : 1), o.autor)) return false;
   o.vx *= -0.3; o.vz *= -0.3;

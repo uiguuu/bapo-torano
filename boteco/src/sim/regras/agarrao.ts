@@ -25,7 +25,7 @@ export function tentarAgarrar(m: Mundo, p: Pessoa, q: Pessoa): boolean {
 export function agarrar(m: Mundo, p: Pessoa, q: Pessoa | null): boolean {
   const { alcancar, erguer } = temposDoAgarrao(m);
   if (p.carregando < 0) {
-    if (!q || (deitado(q) && !(m.briga && q.estado === 'caido')) || noAr(q)) return false; // na briga da versão 6 dá para levantar quem caiu
+    if (!q || (deitado(q) && q.estado !== 'caido') || noAr(q)) return false; // dá para levantar quem caiu
     m.olhar(p, q.x, q.z);
     if (p.tEstado >= alcancar) pegarPessoa(m, p, q);
     return true;

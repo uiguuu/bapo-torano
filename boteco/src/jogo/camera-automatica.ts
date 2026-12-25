@@ -111,12 +111,12 @@ export class CameraAutomatica {
 
   private escolher(m: Mundo): Plano | null {
     let melhor: Plano | null = null; const a = this.atual, pesa = this.modo.porMetro;
-    for (const c of [...this.quentes, ...this.grupos(m)]) { const valor = this.valor(m, c) - (pesa && a ? Math.min(MAIS_LONGE, Math.hypot(c.x - a.x, c.z - a.z)) * pesa : 0); if (valor > 1 && (!melhor || valor > melhor.valor)) melhor = { x: c.x, y: c.y, z: c.z, altura: m.briga ? 7 : 9, valor }; }
+    for (const c of [...this.quentes, ...this.grupos(m)]) { const valor = this.valor(m, c) - (pesa && a ? Math.min(MAIS_LONGE, Math.hypot(c.x - a.x, c.z - a.z)) * pesa : 0); if (valor > 1 && (!melhor || valor > melhor.valor)) melhor = { x: c.x, y: c.y, z: c.z, altura: 7, valor }; }
     if (!melhor) return null;
     // Enquadra o miolo do que está acontecendo, com espaço em volta.
     let x = 0, y = 0, z = 0, peso = 0, longe = 0; const perto = [...this.quentes, ...this.grupos(m).map((g) => ({ ...g, calor: g.n * 0.5 }))].filter((q) => Math.hypot(q.x - melhor!.x, q.z - melhor!.z) < CENA);
     for (const q of perto) { x += q.x * q.calor; y += q.y * q.calor; z += q.z * q.calor; peso += q.calor; }
     x /= peso; y /= peso; z /= peso; for (const q of perto) longe = Math.max(longe, Math.hypot(q.x - x, q.z - z));
-    return { x, y, z, altura: m.briga ? 6.6 + longe * 1.1 : 8.5 + longe * 1.4, valor: melhor.valor };
+    return { x, y, z, altura: 6.6 + longe * 1.1, valor: melhor.valor };
   }
 }

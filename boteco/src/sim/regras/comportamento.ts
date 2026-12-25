@@ -8,8 +8,8 @@ import type { Pessoa } from '../tipos.ts';
 import { dist } from '../util.ts';
 import { sofrerAcidente } from './acidentes.ts';
 import { agarrar } from './agarrao.ts';
-import { continuar, desistir, discutir, perseguir, proximoRancor } from './briga.ts';
-import { arremessar, golpear } from './combate.ts';
+import { continuar, desistir, discutir, proximoRancor } from './briga.ts';
+import { arremessar } from './combate.ts';
 import { largar, levantar } from './corpo.ts';
 import { erguerEscudo } from './defesa.ts';
 import { correr } from './fuga.ts';
@@ -40,8 +40,7 @@ export function agir(m: Mundo, p: Pessoa): void {
       if (acabou) decidir(m, p);
       return;
     case 'discutindo': return discutir(m, p, alvo!);
-    case 'perseguindo': return perseguir(m, p, alvo!);
-    case 'preparando': return preparar(m, p, alvo!);
+    case 'preparando': return mirarTiro(m, p, alvo!);
     case 'golpeando': if (acabou) continuar(m, p); return;
     case 'virando-mesa': return tombarMesa(m, p);
     case 'buscando': return buscar(m, p, alvo);
@@ -72,11 +71,12 @@ function abaixar(m: Mundo, p: Pessoa): void {
   largar(m, p); m.estado(p, 'abaixado', 0.55); m.evento('abaixou', p.id);
 }
 
-function preparar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
+/** Dos golpes quem cuida é brigar: aqui só chega quem sacou uma arma. */
+function mirarTiro(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   if (!consciente(alvo)) return continuar(m, p);
   m.olhar(p, alvo.x, alvo.z);
   if (p.tEstado < p.dur) return;
-  if (p.acao === 'tiro') atirar(m, p, alvo); else golpear(m, p, alvo);
+  atirar(m, p, alvo);
   if (p.estado === 'preparando') { p.tPerseguindo = 0; m.estado(p, 'golpeando', recuperar(m, m.rng.entre(0.5, 0.85))); }
 }
 

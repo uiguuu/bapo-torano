@@ -50,7 +50,7 @@ function rolar(m: Mundo, p: Pessoa): void {
   if (p.rola === 0) {
     if (v < LADEIRA.embalo || p.kx * s.x + p.kz * s.z > 0) return; // parado ou subindo: o degrau segura
     p.rola = 0.01; m.contagem.rolaram++;
-    m.evento('rolou', p.id, empurradaPor(m, p), { y: p.y + 0.3, credito: empurradaPor(m, p), forca: v }); if (m.briga) espiar(m, p);
+    m.evento('rolou', p.id, empurradaPor(m, p), { y: p.y + 0.3, credito: empurradaPor(m, p), forca: v }); espiar(m, p);
   }
   const antes = p.rola, autor = empurradaPor(m, p), g = FISICA.gravidade * m.ajustes.gravidade * LADEIRA.puxa;
   p.kx -= s.x * g * DT; p.kz -= s.z * g * DT; p.rola += (v / p.raio) * DT;

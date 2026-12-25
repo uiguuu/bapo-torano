@@ -57,8 +57,8 @@ export class Mundo {
   readonly planta: Planta;
   readonly incidentes: boolean;
   readonly rotas: Rotas;
-  /** A briga e a propagação da versão 6. Só existem onde há relevo; nos mapas antigos nunca ligam. */
-  readonly briga: boolean; readonly espalha: boolean;
+  /** A propagação da versão 6. */
+  readonly espalha: boolean;
   /** Moradores ao volante, da versão 7. */
   readonly motoristas: boolean;
   readonly rng: Rng;
@@ -114,7 +114,7 @@ export class Mundo {
     this.ajustes = { ...AJUSTES_PADRAO, ...opcoes.ajustes };
     this.planta = opcoes.planta ?? BOTECO;
     this.rotas = opcoes.rotas ?? 'natural';
-    this.briga = !!this.planta.relevo && this.ajustes.briga >= 0.5; this.espalha = !!this.planta.relevo && this.ajustes.espalha >= 0.5; this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
+    this.espalha = !!this.planta.relevo && this.ajustes.espalha >= 0.5; this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
     const regioes = this.planta.bairro?.regioes ?? this.planta.saloes;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
     this.vidrosTodos = new Celulas(this.planta.vidros.map((v, i) => ({ i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO })), this.planta.limite, 2);

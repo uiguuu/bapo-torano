@@ -19,7 +19,7 @@ export function machucar(m: Mundo, v: Pessoa, dano: number, causa: CausaDano, au
   dano *= m.ajustes.fragilidade;
   const antes = v.vida, real = Math.min(dano, antes);
   v.vida -= dano;
-  v.trauma += dano * LETALIDADE.peso[causa] * (m.briga && causa === 'golpe' ? PORRADA.traumaLeve : 1);
+  v.trauma += dano * LETALIDADE.peso[causa] * (causa === 'golpe' ? PORRADA.traumaLeve : 1);
   if (autor >= 0 && autor !== v.id) v.feridas.set(autor, (v.feridas.get(autor) ?? 0) + real);
   creditarDano(m, autor, v.id, real);
   m.evento('ferido', v.id, autor, { forca: dano, dano: causa, credito: autor });

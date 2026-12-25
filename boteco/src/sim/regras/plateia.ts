@@ -38,8 +38,8 @@ export function apaziguar(m: Mundo, p: Pessoa): void {
     if (p.tPerseguindo >= 2.1) { resolverAbraco(m, p, q); voltar(m, p); }
     return;
   }
-  if (m.briga && p.tEstado > 4.5 && p.tPerseguindo === 0) return voltar(m, p); // não conseguiu entrar no meio: desiste em vez de ficar empurrando
-  if (dist(p, q) < (m.briga ? 1.1 : 0.85) && m.alcanca(p.x, p.z, q.x, q.z)) { largar(m, q); p.vx = p.vz = 0; p.tPerseguindo = 0; m.estado(q, 'segurado', 2.1); m.olhar(q, p.x, p.z); return; }
+  if (p.tEstado > 4.5 && p.tPerseguindo === 0) return voltar(m, p); // não conseguiu entrar no meio: desiste em vez de ficar empurrando
+  if (dist(p, q) < 1.1 && m.alcanca(p.x, p.z, q.x, q.z)) { largar(m, q); p.vx = p.vz = 0; p.tPerseguindo = 0; m.estado(q, 'segurado', 2.1); m.olhar(q, p.x, p.z); return; }
   irPara(m, p, q.x, q.z, 2.5, 0.75);
 }
 

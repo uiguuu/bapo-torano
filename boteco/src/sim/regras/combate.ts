@@ -38,32 +38,6 @@ export function ferir(m: Mundo, v: Pessoa, autor: number, dano: number, dx: numb
   if (culpado >= 0) ofender(m, v, culpado, causa, gravidade);
 }
 
-/** Golpe corpo a corpo. Pode errar e pode pegar outra pessoa que estava na frente. */
-export function golpear(m: Mundo, p: Pessoa, alvo: Pessoa): void {
-  const r = m.rng, fx = sen(p.dir), fz = cosseno(p.dir), empurrao = p.acao === 'empurrao';
-  const v = quemEstaNaFrente(m, p, alvo, fx, fz);
-  p.folego = Math.max(0, p.folego - 7);
-  cansar(m, p, 0.05);
-  p.vx += fx * 1.4; p.vz += fz * 1.4; // o corpo vai junto com o braço
-  if (!v || (v === alvo && !semControle(alvo) && r.chance(0.07 + alvo.agilidade * 0.16))) {
-    m.contagem.errados++;
-    m.evento('errou', p.id, alvo.id);
-    violencia(m, p.x, p.z, p.id, alvo.id);
-    return;
-  }
-  m.direcaoDe(p).golpes++;
-  if (estaProtegido(m, v, p)) return aparar(m, v, p);
-  m.contagem.golpes++;
-  const forte = !empurrao && r.chance(0.18 + p.forca * 0.15);
-  const dano = empurrao ? 4 : (11 + p.forca * 11) * (forte ? 1.45 : 1) * r.entre(0.85, 1.15);
-  const forca = empurrao ? 5.4 + p.forca * 1.4 : (3.1 + p.forca * 1.7) * (forte ? 1.5 : 1);
-  const causa = empurrao ? 'empurrao' : 'golpe';
-  m.evento('golpe', p.id, v.id, { c: alvo.id, x: v.x - fx * 0.3, y: v.y + (alturaCorpo(v) - v.y) * 0.65, z: v.z - fz * 0.3, forca: empurrao ? 0.4 : forte ? 1 : 0.7, causa, credito: p.id });
-  m.envolver(p.id, 'deu', v.id, p.causa);
-  m.envolver(v.id, 'recebeu', p.id, causa);
-  ferir(m, v, p.id, dano, fx, fz, forca, causa, v === alvo ? 0.5 : 0.62);
-}
-
 export function quemEstaNaFrente(m: Mundo, p: Pessoa, alvo: Pessoa, fx: number, fz: number, alcance: number = BRIGA.alcance): Pessoa | null {
   let melhor: Pessoa | null = null, md = 9;
   for (const q of m.pessoas) {

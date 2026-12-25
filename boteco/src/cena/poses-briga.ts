@@ -6,11 +6,10 @@ import { bracos, erguer, espelhar, pernas } from './juntas.ts';
 import type { Pose } from './poses.ts';
 
 /**
- * O corpo na briga da versão 6. Cada golpe tem uma silhueta que se reconhece de longe: recuo curto, membro esticado no contato e o peso passando do ponto.
+ * O corpo na briga. Cada golpe tem uma silhueta que se reconhece de longe: recuo curto, membro esticado no contato e o peso passando do ponto.
  * Devolve false quando a pessoa não está em nada disto; aí valem as poses de sempre.
  */
 export function posarBriga(m: Mundo, p: Pessoa, o: Pose, t: number, s: number): boolean {
-  if (!m.briga) return false;
   switch (p.estado) {
     case 'rondando': guarda(m, p, o); return true;
     case 'esquivando': // o tronco sai da linha do golpe e as mãos sobem

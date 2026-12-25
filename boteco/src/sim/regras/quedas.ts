@@ -12,7 +12,7 @@ import { cambalear } from './ritmo.ts';
 
 /** Levou uma pancada e continua consciente: cambaleia ou vai para o chão. */
 export function sentirPancada(m: Mundo, v: Pessoa, dano: number, forca: number, autor: number): void {
-  if (m.briga && noAr(v)) { if (v.estado === 'carregado') soltarPessoa(m, m.pessoas[v.carregadoPor]); return; } // atingido no ar: cai de onde está
+  if (noAr(v)) { if (v.estado === 'carregado') soltarPessoa(m, m.pessoas[v.carregadoPor]); return; } // atingido no ar: cai de onde está
   const cai = lim((forca - 2.6) * 0.2 + (dano - 14) * 0.02 + (v.vida < 35 ? 0.2 : 0) - v.forca * 0.12, 0.02, 0.85);
   if (m.rng.chance(cai)) cairNoChao(m, v, m.rng.entre(1.0, 1.8), autor);
   else { m.estado(v, 'cambaleando', cambalear(m, v, 0.4 + forca * 0.05)); v.tCambaleou = m.t; }
