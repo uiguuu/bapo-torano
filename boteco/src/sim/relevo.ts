@@ -26,8 +26,13 @@ const PLANO: Ponto = { x: 0, z: 0 };
 /** Vale o primeiro piso da lista que contém o ponto. O último serve para tudo que sobrar. */
 export function criarRelevo(pisos: readonly Piso[], limite: Limite = { x0: -30, x1: 30, z0: -30, z1: 30 }): Relevo {
   const perto = new Celulas(pisos, limite, 1);
-  const em = (x: number, z: number) => { for (const p of perto.em(x, z)) if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1) return p; return pisos[pisos.length - 1]; };
-  const subidas = new Map(pisos.map((p) => { const s = p.ate === undefined ? 0 : (p.ate - p.y) / (p.eixo === 'x' ? p.x1 - p.x0 : p.z1 - p.z0); return [p, p.eixo === 'x' ? { x: s, z: 0 } : { x: 0, z: s }]; }));
+  const em = (x: number, z: number) => {
+    for (const p of perto.em(x, z)) if (x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1) return p; return pisos[pisos.length - 1];
+  };
+  const subidas = new Map(pisos.map((p) => {
+    const s = p.ate === undefined ? 0 : (p.ate - p.y) / (p.eixo === 'x' ? p.x1 - p.x0 : p.z1 - p.z0);
+    return [p, p.eixo === 'x' ? { x: s, z: 0 } : { x: 0, z: s }];
+  }));
   return {
     pisos,
     altura: (x, z) => {

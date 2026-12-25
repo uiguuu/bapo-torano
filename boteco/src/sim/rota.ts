@@ -1,23 +1,13 @@
-import type { Bairro } from './bairro/tipos.ts';
 import { Busca } from './busca.ts';
 import { BAIRRO, LADEIRA } from './parametros.ts';
 import type { Botijao } from './ambiente/botijoes.ts';
+import { FOLGA, LADO as C, marcarFixos, pesarChao } from './malha.ts';
 import type { Limite, Planta } from './planta.ts';
 import type { Objeto } from './tipos.ts';
 import { hyp } from './util.ts';
 
-const C = 0.25; // lado da célula
-const FOLGA = 0.24;
 const GRANDE = 60000; // a partir de tantas células, a busca é a de mapa grande
 const VIZ: [number, number, number][] = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
-
-function pesarChao(b: Bairro, lim: Limite, nx: number, n: number): Float32Array {
-  const dentro = (a: Limite, x: number, z: number) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1;
-  return Float32Array.from({ length: n }, (_, i) => {
-    const x = lim.x0 + ((i % nx) + 0.5) * C, z = lim.z0 + (Math.floor(i / nx) + 0.5) * C;
-    return b.ruas.some((r) => dentro(r, x, z)) && !b.faixas.some((f) => dentro(f, x, z)) ? BAIRRO.pesoDaRua : 1;
-  });
-}
 
 /** Malha de caminhos. Mesas bloqueiam, cadeiras custam mais caro. */
 export class Grade {
@@ -46,22 +36,22 @@ export class Grade {
     const nx = (this.nx = Math.ceil((lim.x1 - lim.x0) / C)), nz = (this.nz = Math.ceil((lim.z1 - lim.z0) / C)), N = nx * nz;
     this.fixo = new Uint8Array(N); this.custo = new Float32Array(N); this.g = new Float32Array(N);
     this.de = new Int32Array(N); this.marca = new Int32Array(N); this.fechado = new Int32Array(N);
-    for (const r of planta.fixos) for (let k = Math.max(0, Math.floor((r.z0 - FOLGA - lim.z0) / C) - 1); k <= Math.min(nz - 1, Math.floor((r.z1 + FOLGA - lim.z0) / C) + 1); k++)
-      for (let i = Math.max(0, Math.floor((r.x0 - FOLGA - lim.x0) / C) - 1); i <= Math.min(nx - 1, Math.floor((r.x1 + FOLGA - lim.x0) / C) + 1); i++) {
-        const x = lim.x0 + (i + 0.5) * C, z = lim.z0 + (k + 0.5) * C;
-        if (x > r.x0 - FOLGA && x < r.x1 + FOLGA && z > r.z0 - FOLGA && z < r.z1 + FOLGA) this.fixo[k * nx + i] = 1;
-      }
+    marcarFixos(this.fixo, planta.fixos, lim, nx, nz);
     this.vago = Float32Array.from(this.fixo, (f) => (f ? 0 : 1));
     this.chao = pesarChao(planta.bairro, lim, nx, N);
     if (N > GRANDE) this.longa = new Busca(nx, nz);
-    this.degrau = Uint8Array.from({ length: N }, (_, i) => { const s = planta.relevo.inclinacao(lim.x0 + ((i % nx) + 0.5) * C, lim.z0 + (Math.floor(i / nx) + 0.5) * C); return hyp(s.x, s.z) >= LADEIRA.ingreme ? 1 : 0; });
+    this.degrau = Uint8Array.from({ length: N }, (_, i) => {
+      const s = planta.relevo.inclinacao(lim.x0 + ((i % nx) + 0.5) * C, lim.z0 + (Math.floor(i / nx) + 0.5) * C);
+      return hyp(s.x, s.z) >= LADEIRA.ingreme ? 1 : 0;
+    });
   }
 
   /** Fecha as células em volta de um retângulo. */
   private fechar(r: Limite): void {
     const { lim, nx, nz } = this, F = FOLGA + 0.02;
     for (let k = Math.max(0, Math.floor((r.z0 - F - lim.z0) / C)); k <= Math.min(nz - 1, Math.floor((r.z1 + F - lim.z0) / C)); k++)
-      for (let i = Math.max(0, Math.floor((r.x0 - F - lim.x0) / C)); i <= Math.min(nx - 1, Math.floor((r.x1 + F - lim.x0) / C)); i++) this.custo[k * nx + i] = 0;
+      for (let i = Math.max(0, Math.floor((r.x0 - F - lim.x0) / C)); i <= Math.min(nx - 1, Math.floor((r.x1 + F - lim.x0) / C)); i++)
+        this.custo[k * nx + i] = 0;
   }
 
   atualizar(objetos: Objeto[], vidros: readonly Limite[] = [], botijoes: readonly Botijao[] = [], outros: readonly Limite[] = []): void {

@@ -37,7 +37,10 @@ function despencar(m: Mundo, p: Pessoa): void {
 
 /** Quem está por perto acompanha o tombo com a cabeça; uns levam as mãos à cabeça, outros caem na risada. */
 function espiar(m: Mundo, p: Pessoa): void {
-  for (const q of m.pessoas) if (q !== p && calmo(q) && hyp(q.x - p.x, q.z - p.z) < 5.5 && m.planta.enxerga(q.x, q.z, p.x, p.z)) { q.olhando = p.id; q.gesto = q.id % 3 ? 'rir' : 'vibrar'; q.tGesto = 1.8; }
+  for (const q of m.pessoas)
+    if (q !== p && calmo(q) && hyp(q.x - p.x, q.z - p.z) < 5.5 && m.planta.enxerga(q.x, q.z, p.x, p.z)) {
+      q.olhando = p.id; q.gesto = q.id % 3 ? 'rir' : 'vibrar'; q.tGesto = 1.8;
+    }
 }
 
 /** Corpo no chão de um piso íngreme, com algum embalo, ganha velocidade e vai batendo degrau por degrau. */
@@ -56,5 +59,7 @@ function rolar(m: Mundo, p: Pessoa): void {
   p.kx -= s.x * g * DT; p.kz -= s.z * g * DT; p.rola += (v / p.raio) * DT;
   p.tEmpurrao = m.t; p.empurradoPor = autor; // a queda inteira é de quem começou
   if (p.estado === 'caido') p.dur = Math.max(p.dur, p.tEstado + LADEIRA.tonto);
-  if (Math.floor(p.rola / LADEIRA.pancada) > Math.floor(antes / LADEIRA.pancada)) { m.evento('degrau', p.id, -1, { y: p.y + 0.2, forca: v }); machucar(m, p, LADEIRA.dano * m.ajustes.forca, 'escada', autor); }
+  if (Math.floor(p.rola / LADEIRA.pancada) > Math.floor(antes / LADEIRA.pancada)) {
+    m.evento('degrau', p.id, -1, { y: p.y + 0.2, forca: v }); machucar(m, p, LADEIRA.dano * m.ajustes.forca, 'escada', autor);
+  }
 }

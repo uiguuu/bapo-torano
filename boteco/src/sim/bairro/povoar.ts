@@ -24,7 +24,11 @@ export function povoarBairro(m: Mundo, b: Bairro, habitantes: number): Pessoa[] 
   };
   const cabe = () => lista.length < habitantes;
 
-  b.equipes.forEach((e, i) => { for (let k = 0; k < e.quantos && cabe(); k++) { const q = e.postos[k]; entra({ ...q, papel: 'atendente', salao: -2 - i }).grupo = -2_000_000 - i; } });
+  b.equipes.forEach((e, i) => {
+    for (let k = 0; k < e.quantos && cabe(); k++) {
+      const q = e.postos[k]; entra({ ...q, papel: 'atendente', salao: -2 - i }).grupo = -2_000_000 - i;
+    }
+  });
   sentarNasMesas(m, entra, cabe);
 
   const vagas = r.embaralhar(b.paradas.map((_, i) => i)), andando = Math.round((habitantes - lista.length) * PASSANDO);
@@ -42,7 +46,8 @@ export function povoarBairro(m: Mundo, b: Bairro, habitantes: number): Pessoa[] 
 function livre(m: Mundo, lista: Pessoa[], x: number, z: number): boolean {
   const F = 0.4;
   return !m.planta.fixosPerto(x, z).some((f) => x > f.x0 - F && x < f.x1 + F && z > f.z0 - F && z < f.z1 + F)
-    && !m.objetos.some((o) => o.tipo !== 'garrafa' && Math.abs(o.x - x) < o.raio + F && Math.abs(o.z - z) < o.raio + F) && !lista.some((p) => Math.abs(p.x - x) < 0.6 && Math.abs(p.z - z) < 0.6);
+    && !m.objetos.some((o) => o.tipo !== 'garrafa' && Math.abs(o.x - x) < o.raio + F && Math.abs(o.z - z) < o.raio + F)
+      && !lista.some((p) => Math.abs(p.x - x) < 0.6 && Math.abs(p.z - z) < 0.6);
 }
 
 function sentarNasMesas(m: Mundo, entra: (v: Pick<Vaga, 'x' | 'z' | 'dir'> & Partial<Vaga>) => Pessoa, cabe: () => boolean): void {
@@ -60,7 +65,13 @@ function sentarNasMesas(m: Mundo, entra: (v: Pick<Vaga, 'x' | 'z' | 'dir'> & Par
 function juntarAmigos(m: Mundo, b: Bairro, lista: Pessoa[]): void {
   for (const p of lista) {
     if (p.parada < 0) continue;
-    const q = b.paradas[p.parada], amigo = lista.find((o) => o.id < p.id && o.parada >= 0 && b.paradas[o.parada].regiao === q.regiao && Math.abs(o.x - p.x) < 1.3 && Math.abs(o.z - p.z) < 1.3 && m.planta.enxerga(o.x, o.z, p.x, p.z) && q.gestos === b.paradas[o.parada].gestos && q.gestos.includes('rir'));
+    const q = b.paradas[p.parada],
+      amigo = lista.find(
+        (o) => o.id < p.id
+          && o.parada >= 0 && b.paradas[o.parada].regiao === q.regiao && Math.abs(o.x - p.x) < 1.3
+          && Math.abs(o.z - p.z) < 1.3 && m.planta.enxerga(o.x, o.z, p.x, p.z)
+          && q.gestos === b.paradas[o.parada].gestos && q.gestos.includes('rir')
+      );
     if (amigo) p.grupo = amigo.grupo;
   }
 }

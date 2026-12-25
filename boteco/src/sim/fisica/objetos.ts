@@ -53,7 +53,10 @@ function escorrer(m: Mundo, o: Objeto): void {
 /** Acompanha o chão, ou cai se passou da beirada. */
 function assentar(m: Mundo, o: Objeto): void {
   const h = m.chao(o.x, o.z);
-  if (o.y > h + DEGRAU) { o.estado = 'voando'; o.ativo = false; o.pretendido = -1; o.tVoo = 0; o.vy = 0; o.giro = 3; m.sujou = true; perderGarrafas(m, o); return; }
+  if (o.y > h + DEGRAU) {
+    o.estado = 'voando'; o.ativo = false; o.pretendido = -1; o.tVoo = 0; o.vy = 0; o.giro = 3; m.sujou = true;
+    perderGarrafas(m, o); return;
+  }
   if (h > o.y + DEGRAU) { o.x = o.px; o.z = o.pz; o.vx = o.vz = 0; return; }
   o.y = h;
 }
@@ -66,7 +69,11 @@ export function subirDegraus(m: Mundo): void {
   }
 }
 
-const perderGarrafas = (m: Mundo, o: Objeto) => { if (o.tipo === 'mesa') for (const g of m.objetos) if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor); };
+const perderGarrafas = (m: Mundo, o: Objeto) => {
+  if (o.tipo === 'mesa')
+    for (const g of m.objetos)
+      if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor);
+};
 
 /** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. */
 export function acompanharMesas(m: Mundo): void {

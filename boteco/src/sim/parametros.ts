@@ -37,10 +37,14 @@ export interface Ajustes {
   /** Só na ladeira: alguns moradores armados. De 0,5 para cima, ligado. */
   tiroteio: number;
 }
-export const AJUSTES_PADRAO: Readonly<Ajustes> = { agressividade: 1, coragem: 1, forca: 1, arremesso: 1, agarrao: 1, gravidade: 1, desmaio: 1, letalidade: 1, preparo: 1, contagio: 1, teimosia: 1, fragilidade: 1, perigos: 0, transito: 0, tiroteio: 0 };
+export const AJUSTES_PADRAO: Readonly<Ajustes> = {
+  agressividade: 1, coragem: 1, forca: 1, arremesso: 1, agarrao: 1, gravidade: 1, desmaio: 1, letalidade: 1, preparo: 1,
+  contagio: 1, teimosia: 1, fragilidade: 1, perigos: 0, transito: 0, tiroteio: 0
+};
 /** Faixa aceita por ajuste. O painel e o endereço da página usam os mesmos limites. */
 export const LIMITES_AJUSTE: Readonly<Record<keyof Ajustes, readonly [min: number, max: number]>> = {
-  agressividade: [0.2, 2.5], coragem: [0.2, 2.5], forca: [0.4, 2.5], arremesso: [0, 3], agarrao: [0, 5], gravidade: [0.2, 2], desmaio: [0.2, 3], letalidade: [0, 3],
+  agressividade: [0.2, 2.5], coragem: [0.2, 2.5], forca: [0.4, 2.5], arremesso: [0, 3], agarrao: [0, 5],
+  gravidade: [0.2, 2], desmaio: [0.2, 3], letalidade: [0, 3],
   preparo: [0.2, 1.5], contagio: [0, 4], teimosia: [0.4, 4], fragilidade: [0.4, 3], perigos: [0, 1], transito: [0, 1], tiroteio: [0, 1],
 };
 
@@ -175,7 +179,11 @@ export const ESCUDO = { alcance: 0.95, chance: 0.4, porCoragem: 0.35, antecedenc
 export const LETALIDADE = {
   traumaFatal: 88, sobraFatal: 14,
   /** Quanto de cada dano vira trauma. Soco conta menos; queda do alto e cabeça na parede contam mais. */
-  peso: { golpe: 0.6, empurrao: 0.4, esbarrao: 0.4, tropeco: 0.7, escorregao: 0.7, cadeira: 0.9, mesa: 1.2, garrafa: 1.2, arremessado: 1.4, parede: 1.5, vidro: 1.1, explosao: 1.2, atropelado: 1.2, escada: 0.9, rodas: 0.9, fogo: 0.8, tiro: 1, batida: 1 } satisfies Record<CausaDano, number>,
+  peso: {
+    golpe: 0.6, empurrao: 0.4, esbarrao: 0.4, tropeco: 0.7, escorregao: 0.7, cadeira: 0.9, mesa: 1.2, garrafa: 1.2,
+    arremessado: 1.4, parede: 1.5, vidro: 1.1, explosao: 1.2, atropelado: 1.2, escada: 0.9, rodas: 0.9, fogo: 0.8,
+    tiro: 1, batida: 1
+  } satisfies Record<CausaDano, number>,
   pesadas: new Set<CausaDano>(['cadeira', 'garrafa', 'mesa', 'parede', 'arremessado', 'explosao', 'atropelado']),
 } as const;
 

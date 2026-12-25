@@ -36,7 +36,10 @@ export interface Via {
   contorno: number;
   /** Distância até a primeira avenida, no eixo z. */
   dz: number;
-  /** Vagas do lado de lá da rua, longe da faixa, dos botijões e dos carros que nunca saem do lugar. O x é o meio do carro, com espaço na frente e atrás para entrar e sair de bico. */
+  /**
+   * Vagas do lado de lá da rua, longe da faixa, dos botijões e dos carros que nunca saem do lugar. O x é o meio do carro, com espaço na
+   * frente e atrás para entrar e sair de bico.
+   */
   vagas: readonly number[];
   /** Onde os carros amanhecem rodando. */
   rodando: readonly number[];

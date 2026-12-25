@@ -41,7 +41,10 @@ function cairNaMesa(m: Mundo, p: Pessoa): void {
 
 function pousar(m: Mundo, p: Pessoa, chao: number): void {
   const queda = Math.min(LADEIRA.quedaMaxima, -p.vy / 5);
-  if (-p.vy > LADEIRA.quedaAlta) { m.contagem.quedasAltas++; m.evento('queda-alta', p.id, p.empurradoPor, { y: chao + 0.2, forca: -p.vy, credito: p.empurradoPor }); }
+  if (-p.vy > LADEIRA.quedaAlta) {
+    m.contagem.quedasAltas++;
+    m.evento('queda-alta', p.id, p.empurradoPor, { y: chao + 0.2, forca: -p.vy, credito: p.empurradoPor });
+  }
   p.tEmpurrao = m.t; // uma queda de um andar dura mais que um empurrão: se rolar daqui, ainda é a mesma jogada
   p.y = chao; p.vy = 0;
   p.kx *= 0.75; p.kz *= 0.75;

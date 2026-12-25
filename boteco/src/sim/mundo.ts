@@ -13,6 +13,7 @@ import { bloqueioDe, type Carro, carroPerigoso, cuidarDosCarros, novosCarros } f
 import type { Vidro } from './ambiente/vidros.ts';
 import type { Porta } from './bairro/tipos.ts';
 import { Celulas } from './celulas.ts';
+import { anotarEntrada, novaContagem } from './anotacoes.ts';
 import { assinar } from './assinatura.ts';
 import { cruza } from './geometria.ts';
 import { ALCANCE_VERTICAL } from './relevo.ts';
@@ -87,7 +88,7 @@ export class Mundo {
   tGol = -99;
   /** Tem móvel fora do lugar esperando alguém arrumar. */
   sujou = false;
-  contagem = { golpes: 0, errados: 0, arremessos: 0, acertos: 0, terceiros: 0, mesas: 0, garrafas: 0, apagoes: 0, mortes: 0, fugas: 0, escaparam: 0, desistencias: 0, separacoes: 0, escorregoes: 0, tropecos: 0, emCadeia: 0, pancadas: 0, agarroes: 0, jogados: 0, bloqueios: 0, vidros: 0, explosoes: 0, atropelamentos: 0, capotagens: 0, despencaram: 0, rolaram: 0, noCarro: 0, quedasAltas: 0, rodadas: 0, empurradas: 0, chamas: 0, molhados: 0, tiros: 0, baleados: 0, esquivas: 0, voadoras: 0, cadeiradas: 0, socorros: 0, embarques: 0, desembarques: 0, fugasDeCarro: 0, cuspidos: 0 };
+  contagem = novaContagem();
   /** Por região: última violência e quantos estrearam na briga ali. */
   violenciaEm: number[];
   envolvidosEm: number[];
@@ -105,17 +106,23 @@ export class Mundo {
     this.planta = opcoes.planta;
     const { bairro } = this.planta, { regioes } = bairro;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
-    this.vidrosTodos = new Celulas(this.planta.vidros.map((v, i) => ({ i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO })), this.planta.limite, 2);
+    this.vidrosTodos = new Celulas(
+      this.planta.vidros.map((v, i) => ({
+        i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO
+      })),
+      this.planta.limite, 2
+    );
     this.vidros = this.planta.vidros.map(() => ({ quebrado: false, trinca: 0, t: -1, autor: -1 })); this.recontarVidros();
-    this.botijoes = this.ajustes.perigos >= 0.5 ? this.planta.botijoes.map((b) => ({ ...b, y: this.chao(b.x, b.z), estado: 'inteiro', autor: -1, tEstoura: Infinity })) : [];
+    this.botijoes = this.ajustes.perigos >= 0.5
+      ? this.planta.botijoes.map((b) => ({ ...b, y: this.chao(b.x, b.z), estado: 'inteiro', autor: -1, tEstoura: Infinity }))
+      : [];
     this.rng = new Rng(this.semente);
     this.objetos = montarMoveis(this.planta);
     this.quantosMoveis = this.objetos.findIndex((o) => o.tipo === 'garrafa');
     this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite);
     this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);
-    this.grade = new Grade(this.planta);
-    this.atualizarGrade();
+    this.grade = new Grade(this.planta); this.atualizarGrade();
     this.direcao = novaDirecao(this, 0);
     if (this.ajustes.transito >= 0.5) { this.carros = novosCarros(this); ocuparCarros(this); }
     this.ensaio = opcoes.ensaio ?? null;
@@ -133,27 +140,49 @@ export class Mundo {
   /** Altura do chão neste ponto. */
   chao(x: number, z: number): number { return this.planta.relevo.altura(x, z); }
   /** Dá para um corpo passar em linha reta, sem parede nem vidro inteiro no meio? Não olha a altura. */
-  passa(x0: number, z0: number, x1: number, z1: number): boolean { return this.planta.semParede(x0, z0, x1, z1) && !this.vidrosPerto.algum(x0, z0, x1, z1, cruza); }
-  /** Dá para um braço ou um corpo chegar lá em linha reta? Vidro inteiro deixa ver, mas não deixa passar. Entre dois andares, ninguém alcança ninguém. */
-  alcanca(x0: number, z0: number, x1: number, z1: number): boolean { return Math.abs(this.chao(x0, z0) - this.chao(x1, z1)) < ALCANCE_VERTICAL && this.passa(x0, z0, x1, z1); }
+  passa(x0: number, z0: number, x1: number, z1: number): boolean {
+    return this.planta.semParede(x0, z0, x1, z1) && !this.vidrosPerto.algum(x0, z0, x1, z1, cruza);
+  }
+  /** Dá para um braço ou um corpo chegar lá em linha reta? Vidro inteiro deixa ver, mas não passar. Entre dois andares, ninguém alcança. */
+  alcanca(x0: number, z0: number, x1: number, z1: number): boolean {
+    return Math.abs(this.chao(x0, z0) - this.chao(x1, z1)) < ALCANCE_VERTICAL && this.passa(x0, z0, x1, z1);
+  }
   vidrosEm(x: number, z: number): readonly { i: number }[] { return this.vidrosTodos.em(x, z); }
-  caminhada(de: { x: number; z: number }, ate: { x: number; z: number }): { d: number; por: { x: number; z: number } } { return this.planta.bairro.caminhada(de, ate, this.aberturas); }
+  caminhada(de: { x: number; z: number }, ate: { x: number; z: number }): { d: number; por: { x: number; z: number } } {
+    return this.planta.bairro.caminhada(de, ate, this.aberturas);
+  }
   /** Uma vidraça quebrou: vira passagem para quem anda e para quem foge. */
   abrirVidro(_i: number): void { this.recontarVidros(); this.atualizarGrade(); }
   recontarVidros(): void {
     this.vidrosInteiros = this.planta.vidros.filter((_, i) => !this.vidros[i].quebrado);
     this.vidrosPerto = new Celulas(this.vidrosInteiros, this.planta.limite, 4);
-    this.aberturas = this.planta.bairro.regioes.map((_, r) => this.planta.vidros.filter((v, i) => this.vidros[i].quebrado && v.liga.includes(r)).map((v) => ({ x: (v.x0 + v.x1) / 2, z: (v.z0 + v.z1) / 2, largura: Math.max(v.x1 - v.x0, v.z1 - v.z0) })));
+    this.aberturas = this.planta.bairro.regioes.map(
+      (_, r) => this.planta.vidros.filter((v, i) => this.vidros[i].quebrado && v.liga.includes(r)).map((v) => ({
+        x: (v.x0 + v.x1) / 2, z: (v.z0 + v.z1) / 2, largura: Math.max(v.x1 - v.x0, v.z1 - v.z0)
+      }))
+    );
   }
-  private atualizarGrade(): void { this.grade.atualizar(this.objetos, this.vidrosInteiros, this.botijoes, [...this.carros.flatMap(bloqueioDe), ...this.rodados.flatMap(bloqueioDoRodado), ...this.chamas.map(bloqueioDaChama)]); }
+  private atualizarGrade(): void {
+    this.grade.atualizar(
+      this.objetos, this.vidrosInteiros, this.botijoes,
+      [...this.carros.flatMap(bloqueioDe), ...this.rodados.flatMap(bloqueioDoRodado), ...this.chamas.map(bloqueioDaChama)]
+    );
+  }
   /** Algo ainda vai acontecer sozinho. A rodada não acaba antes disso. */
-  get perigoAtivo(): boolean { return this.botijoes.some((b) => b.estado === 'vazando') || this.carros.some(carroPerigoso) || this.rodados.some(rodadoPerigoso) || this.chamas.length > 0 || this.tiros.length > 0; }
+  get perigoAtivo(): boolean {
+    return this.botijoes.some((b) => b.estado === 'vazando')
+      || this.carros.some(carroPerigoso) || this.rodados.some(rodadoPerigoso) || this.chamas.length > 0
+      || this.tiros.length > 0;
+  }
 
   /** Avança exatamente 1/60 s. */
   passo(): void {
     this.t += DT; this.tick++;
     const { bairro } = this.planta;
-    for (const p of this.pessoas) { p.mx += (p.x - p.px - p.mx) * 0.06; p.mz += (p.z - p.pz - p.mz) * 0.06; p.px = p.x; p.py = p.y; p.pz = p.z; p.pdir = p.dir; p.regiao = bairro.regiaoEm(p.x, p.z); }
+    for (const p of this.pessoas) {
+      p.mx += (p.x - p.px - p.mx) * 0.06; p.mz += (p.z - p.pz - p.mz) * 0.06; p.px = p.x; p.py = p.y; p.pz = p.z;
+      p.pdir = p.dir; p.regiao = bairro.regiaoEm(p.x, p.z);
+    }
     for (const o of this.objetos) { o.px = o.x; o.py = o.y; o.pz = o.z; o.prot = o.rot; o.ptomb = o.tomb; }
     this.gentePerto.anotar(this.pessoas); this.moveisPerto.anotar(this.objetos, this.quantosMoveis);
     if (this.tick % 20 === 0) this.atualizarGrade();
@@ -175,26 +204,13 @@ export class Mundo {
   }
   drenar(): Evento[] { const e = this.eventos; this.eventos = []; return e; }
 
-  estado(p: Pessoa, e: Estado, dur = 0): void { if (p.carona.quer >= 0 || p.carona.em >= 0) deixarOBanco(this, p, e); p.estado = e; p.tEstado = 0; p.dur = dur; }
-
-  olhar(p: Pessoa, x: number, z: number): void {
-    if (hyp(x - p.x, z - p.z) > 0.05) p.dirAlvo = angulo(x - p.x, z - p.z);
+  estado(p: Pessoa, e: Estado, dur = 0): void {
+    if (p.carona.quer >= 0 || p.carona.em >= 0) deixarOBanco(this, p, e); p.estado = e; p.tEstado = 0; p.dur = dur;
   }
+  olhar(p: Pessoa, x: number, z: number): void { if (hyp(x - p.x, z - p.z) > 0.05) p.dirAlvo = angulo(x - p.x, z - p.z); }
 
   /** Registra participação direta: deu ou recebeu golpe ou impacto de objeto. */
-  envolver(quem: number, papel: 'deu' | 'recebeu', outro: number, causa: Causa): void {
-    const p = this.pessoas[quem];
-    if (this.tPrimeiroGolpe < 0) this.tPrimeiroGolpe = this.t;
-    if (p.envolvido) return;
-    p.envolvido = true;
-    const base = papel === 'deu' && p.causadoPor >= 0 ? p.causadoPor : papel === 'recebeu' ? outro : -1;
-    const g = base >= 0 ? this.pessoas[base].geracao + 1 : 0;
-    p.geracao = this.registro.length < 2 ? 0 : g;
-    const motivo = papel === 'deu' ? p.causa : causa;
-    this.registro.push({ t: this.t, quem, papel, outro, causa: motivo, porCausaDe: base, geracao: p.geracao, regiao: p.regiao });
-    this.envolvidosEm[p.regiao]++;
-    this.evento('entrou', quem, outro, { causa: motivo });
-  }
+  envolver(quem: number, papel: 'deu' | 'recebeu', outro: number, causa: Causa): void { anotarEntrada(this, quem, papel, outro, causa); }
 
   /** Impressão digital do estado, para comparar rodadas com a mesma semente. */
   assinatura(): string { return assinar(this.tick, this.pessoas, this.objetos); }

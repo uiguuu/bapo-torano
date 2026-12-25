@@ -104,7 +104,9 @@ function baterNaParede(m: Mundo, p: Pessoa, b: Batida): void {
   m.contagem.pancadas++;
   const autor = empurradaPor(m, p);
   m.evento('bateu', p.id, -1, { x: p.x - b.nx * p.raio, y: p.y + 0.6, z: p.z - b.nz * p.raio, forca: b.forca, credito: autor });
-  for (const g of m.objetos) if (g.tipo === 'garrafa' && g.estado === 'pe' && g.mesa < 0 && g.y - m.chao(g.x, g.z) > 0.5 && dist(g, p) < 1 && m.alcanca(p.x, p.z, g.x, g.z)) derrubarGarrafa(m, g, angulo(b.nx, b.nz), autor);
+  for (const g of m.objetos)
+    if (g.tipo === 'garrafa' && g.estado === 'pe' && g.mesa < 0 && g.y - m.chao(g.x, g.z) > 0.5 && dist(g, p) < 1 && m.alcanca(p.x, p.z, g.x, g.z))
+      derrubarGarrafa(m, g, angulo(b.nx, b.nz), autor);
   if (p.estado === 'voando') return; // o tombo ainda vem
   bater(m, p, autor, b.forca * 1.6, 0.9 + b.forca * 0.12, 'parede', null);
 }
@@ -136,7 +138,10 @@ function baterNaMesa(m: Mundo, p: Pessoa, o: Objeto, nx: number, nz: number, s: 
 
 function baterNaCadeira(m: Mundo, p: Pessoa, o: Objeto, nx: number, nz: number, s: number): void {
   const forte = Math.max(p.kx * nx + p.kz * nz, p.vx * nx + p.vz * nz);
-  if (o.estado === 'pe' && forte > 2.0) { const autor = empurradaPor(m, p); o.estado = 'caida'; o.tombDir = angulo(nx, nz); o.autor = autor >= 0 || semControle(p) ? autor : p.id; m.sujou = true; }
+  if (o.estado === 'pe' && forte > 2.0) {
+    const autor = empurradaPor(m, p); o.estado = 'caida'; o.tombDir = angulo(nx, nz);
+    o.autor = autor >= 0 || semControle(p) ? autor : p.id; m.sujou = true;
+  }
   if (forte > 0.2) { o.vx += nx * forte * 0.35; o.vz += nz * forte * 0.35; }
   p.x -= nx * s * 0.25; p.z -= nz * s * 0.25; o.x += nx * s * 0.75; o.z += nz * s * 0.75;
 }

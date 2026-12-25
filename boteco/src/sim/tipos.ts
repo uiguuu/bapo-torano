@@ -16,7 +16,9 @@ export type Causa =
   | 'prejuizo';
 
 /** O que machucou o corpo. Inclui acidentes, que não têm culpado. */
-export type CausaDano = 'golpe' | 'empurrao' | 'cadeira' | 'garrafa' | 'mesa' | 'arremessado' | 'esbarrao' | 'parede' | 'tropeco' | 'escorregao' | 'vidro' | 'explosao' | 'atropelado' | 'escada' | 'rodas' | 'fogo' | 'tiro' | 'batida';
+export type CausaDano = 'golpe'
+  | 'empurrao' | 'cadeira' | 'garrafa' | 'mesa' | 'arremessado' | 'esbarrao' | 'parede' | 'tropeco' | 'escorregao'
+  | 'vidro' | 'explosao' | 'atropelado' | 'escada' | 'rodas' | 'fogo' | 'tiro' | 'batida';
 
 /** Consequências que valem pontos de bagunça. Ver regras/bagunca.ts. */
 export type Feito = 'objeto' | 'queda' | 'jogado' | 'cadeia' | 'armadilha' | 'mesa' | 'garrafa' | 'vidro' | 'nocaute' | 'eliminacao';
@@ -173,7 +175,16 @@ export interface Evento {
   regiao: number;
   /** Quem provocou de verdade e leva os pontos, quando se sabe. Pode não ser quem a vítima culpa. */
   credito?: number;
-  causa?: Causa; dano?: CausaDano; obj?: number; forca?: number; objeto?: TipoObjeto; /** A explosão foi do carro. */ carro?: boolean; rodado?: TipoRodado; /** O que valeu ponto, em 'pontuou'. */ feito?: Feito; /** Que golpe foi, na briga da versão 6. */ golpe?: Acao; /** Para onde o golpe foi, em radianos. */ dir?: number;
+  causa?: Causa; dano?: CausaDano; obj?: number; forca?: number; objeto?: TipoObjeto;
+  /** A explosão foi do carro. */
+  carro?: boolean;
+  rodado?: TipoRodado;
+  /** O que valeu ponto, em 'pontuou'. */
+  feito?: Feito;
+  /** Que golpe foi, na briga da versão 6. */
+  golpe?: Acao;
+  /** Para onde o golpe foi, em radianos. */
+  dir?: number;
 }
 
 export interface Entrada {

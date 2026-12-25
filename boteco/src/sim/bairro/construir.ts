@@ -12,7 +12,12 @@ import type { Bairro, Equipe, Parada, Porta, Regiao, Trecho, Via, Vidraca } from
 const GROSSURA = 0.3, ALTURA = 2.75;
 
 /** Parede reta. eixo 'x' corre na horizontal, na altura z = em; 'z' corre em profundidade, em x = em. */
-export interface Muro { eixo: 'x' | 'z'; em: number; de: number; ate: number; baixa: boolean; /** Chão em que se apoia. Sem valor, o do meio da parede. */ base?: number; portas?: { de: number; ate: number; liga: number[] }[]; vidros?: { de: number; ate: number; liga: number[] }[] }
+export interface Muro {
+  eixo: 'x' | 'z'; em: number; de: number; ate: number; baixa: boolean;
+  /** Chão em que se apoia. Sem valor, o do meio da parede. */
+  base?: number;
+  portas?: { de: number; ate: number; liga: number[] }[]; vidros?: { de: number; ate: number; liga: number[] }[]
+}
 export interface Desenho {
   nome: Planta['nome']; limite: Limite; boteco: Salao;
   regioes: { nome: string; fechada: boolean; areas: Limite[]; atracao: number }[];
@@ -33,32 +38,47 @@ export interface Desenho {
 
 const dentro = (a: Limite, x: number, z: number) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1;
 
-function baseDoMuro(m: Muro, relevo: Relevo): number { const meio = (m.de + m.ate) / 2; return m.base ?? (m.eixo === 'x' ? relevo.altura(meio, m.em) : relevo.altura(m.em, meio)); }
+function baseDoMuro(m: Muro, relevo: Relevo): number {
+  const meio = (m.de + m.ate) / 2; return m.base ?? (m.eixo === 'x' ? relevo.altura(meio, m.em) : relevo.altura(m.em, meio));
+}
 
 /** Separa a parede nos pedaços que sobram entre portas e vidraças. */
 export function trechos(m: Muro, relevo: Relevo): Trecho[] {
   const saida: Trecho[] = [], g = GROSSURA / 2, base = baseDoMuro(m, relevo);
   let de = m.de;
   for (const p of [...(m.portas ?? []), ...(m.vidros ?? []), { de: m.ate, ate: m.ate }].sort((a, b) => a.de - b.de)) {
-    if (p.de - de > 0.01) saida.push({ nome: 'parede', h: base + ALTURA, base, eixo: m.eixo, baixa: m.baixa, ...(m.eixo === 'x' ? { x0: de, x1: p.de, z0: m.em - g, z1: m.em + g } : { x0: m.em - g, x1: m.em + g, z0: de, z1: p.de }) });
+    if (p.de - de > 0.01)
+      saida.push({
+        nome: 'parede', h: base + ALTURA, base, eixo: m.eixo, baixa: m.baixa,
+        ...(m.eixo === 'x' ? { x0: de, x1: p.de, z0: m.em - g, z1: m.em + g } : { x0: m.em - g, x1: m.em + g, z0: de, z1: p.de })
+      });
     de = p.ate;
   }
   return saida;
 }
 
 export const vidracas = (m: Muro, relevo: Relevo): Vidraca[] => (m.vidros ?? []).map((v) => ({
-  nome: 'vidro', h: baseDoMuro(m, relevo) + 2.3, base: baseDoMuro(m, relevo), eixo: m.eixo, liga: v.liga, ...(m.eixo === 'x' ? { x0: v.de, x1: v.ate, z0: m.em - 0.05, z1: m.em + 0.05 } : { x0: m.em - 0.05, x1: m.em + 0.05, z0: v.de, z1: v.ate }),
+  nome: 'vidro', h: baseDoMuro(m, relevo) + 2.3, base: baseDoMuro(m, relevo), eixo: m.eixo, liga: v.liga,
+  ...(
+    m.eixo === 'x'
+      ? { x0: v.de, x1: v.ate, z0: m.em - 0.05, z1: m.em + 0.05 }
+      : { x0: m.em - 0.05, x1: m.em + 0.05, z0: v.de, z1: v.ate }
+  ),
 }));
 
 /** A vidraça é fina, e o móvel encosta na parede em volta dela: para saber o que tapa, conta com a grossura da parede. */
 const engrossar = (v: Ret): Ret => ({ ...v, x0: v.x0 - 0.11, x1: v.x1 + 0.11, z0: v.z0 - 0.11, z1: v.z1 + 0.11 });
 
-/** Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. Se tudo estiver tapado fica aberto o lado que tem alguma fresta. */
+/**
+ * Marca os lados encostados e escolhe para onde escorrega o que cair em cima, para nada ficar preso entre o móvel e a parede. Se tudo
+ * estiver tapado fica aberto o lado que tem alguma fresta.
+ */
 function encostos(r: Ret, todos: readonly Ret[], l: Limite): Ret {
   const cheio = (x: number, z: number) => !dentro(l, x, z) || todos.some((o) => o !== r && dentro(o, x, z));
   const lado = (ponto: (f: number) => [number, number]) => [0.2, 0.5, 0.8].filter((f) => cheio(...ponto(f))).length, F = 0.3;
   const emX = (x: number) => lado((f) => [x, r.z0 + (r.z1 - r.z0) * f]), emZ = (z: number) => lado((f) => [r.x0 + (r.x1 - r.x0) * f, z]);
-  const quanto = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const, cercado = quanto.every((n) => n > 1), t = (n: number) => n > (cercado ? 2 : 1);
+  const quanto = [emX(r.x0 - F), emX(r.x1 + F), emZ(r.z0 - F), emZ(r.z1 + F)] as const,
+    cercado = quanto.every((n) => n > 1), t = (n: number) => n > (cercado ? 2 : 1);
   const tapado = [t(quanto[0]), t(quanto[1]), t(quanto[2]), t(quanto[3])] as const;
   const cai = !tapado[3] ? { x: 0, z: 1 } : !tapado[1] ? { x: 1, z: 0 } : !tapado[0] ? { x: -1, z: 0 } : { x: 0, z: -1 };
   return { ...r, tapado, cai };
@@ -71,7 +91,9 @@ function erguer(r: Ret, relevo: Relevo): Ret {
 }
 
 export function construir(d: Desenho): Planta {
-  const relevo = criarRelevo(d.relevo, d.limite), paredes = d.muros.flatMap((m) => trechos(m, relevo)), moveis = [...d.boteco.fixos, ...d.moveis].map((r) => erguer(r, relevo)), soltos = [...paredes, ...moveis];
+  const relevo = criarRelevo(d.relevo, d.limite),
+    paredes = d.muros.flatMap((m) => trechos(m, relevo)),
+    moveis = [...d.boteco.fixos, ...d.moveis].map((r) => erguer(r, relevo)), soltos = [...paredes, ...moveis];
   const vidros = d.muros.flatMap((m) => vidracas(m, relevo)), tapam = [...soltos, ...vidros.map(engrossar)];
   const fixos = [...paredes, ...moveis.map((r) => (r.tapado ? r : encostos(r, tapam, d.limite)))];
   const portas = d.regioes.map((): Porta[] => []);
@@ -87,12 +109,17 @@ export function construir(d: Desenho): Planta {
     const l = areas.em(px, pz); for (let i = 0; i < l.length; i++) if (dentro(l[i], px, pz)) return l[i].i;
     return rua;
   };
-  const bairro: Bairro = { regioes, paredes, paradas: d.paradas, equipes: d.equipes, refugios: d.refugios, rua: d.ruas[0], ruas: d.ruas, faixas: d.faixas, regiaoEm, caminhada: caminhadaPorPassagens(regioes, regiaoEm), calcadas: d.calcadas, ...(d.moradores && { moradores: d.moradores }) };
+  const bairro: Bairro = {
+    regioes, paredes, paradas: d.paradas, equipes: d.equipes, refugios: d.refugios, rua: d.ruas[0], ruas: d.ruas,
+    faixas: d.faixas, regiaoEm, caminhada: caminhadaPorPassagens(regioes, regiaoEm), calcadas: d.calcadas,
+    ...(d.moradores && { moradores: d.moradores })
+  };
   const paredesPerto = new Celulas(paredes, d.limite, 4);
   const semParede = (x0: number, z0: number, x1: number, z1: number) => !paredesPerto.algum(x0, z0, x1, z1, cruza);
   return {
     nome: d.nome, limite: d.limite, saloes: [d.boteco], fixos, fixosPerto: indexarFixos(d.limite, fixos),
-    mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede, enxerga: (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1),
+    mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede,
+    enxerga: (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1),
     vidros, botijoes: d.botijoes, bairro, relevo, vias: d.vias, beirais: d.beirais, rodados: d.rodados, ...(d.insiste && { insiste: d.insiste }),
   };
 }
