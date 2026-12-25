@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
 import type { Mundo } from '../src/sim/mundo.ts';
-import { doPerfil } from '../src/sim/perfis.ts';
+import { doPerfil } from './apoio/perfis.ts';
 import { TIRO } from '../src/sim/tiroteio/tiro.ts';
 import type { Evento } from '../src/sim/tipos.ts';
 
-const novo = (tiroteio: number, mapa: 'ladeira' | 'quarteirao' = 'ladeira', semente = 3) => criarMundo({ ...rodadaPadrao(mapa, semente), ajustes: { ...doPerfil('rapido'), transito: 0, tiroteio } }, false);
+const novo = (tiroteio: number) => criarMundo({ ...rodadaPadrao('ladeira', 3), ajustes: { ...doPerfil('rapido'), transito: 0, tiroteio } }, false);
 /** Bala andando sozinha num lugar escolhido, sem ninguém por perto. */
 function bala(m: Mundo, de: [number, number, number], para: [number, number, number]): Evento[] {
   for (const p of m.pessoas) if (Math.hypot(p.x - de[0], p.z - de[2]) < 9) { p.x = p.px = -20; p.z = p.pz = 21; p.y = p.py = m.chao(-20, 21); }
@@ -18,7 +18,6 @@ function bala(m: Mundo, de: [number, number, number], para: [number, number, num
 
 test('desligado, ninguém está armado; ligado, seis no máximo, e o resto do elenco é o mesmo', () => {
   const a = novo(0), b = novo(1); assert.ok(a.pessoas.every((p) => p.balas === 0)); const armados = b.pessoas.filter((p) => p.balas > 0); assert.equal(armados.length, TIRO.armados); assert.equal(a.assinatura(), b.assinatura());
-  const q = novo(1, 'quarteirao'); assert.ok(q.pessoas.every((p) => p.balas === 0));
 });
 
 test('a bala quebra a vidraça do bar e desce até a rua; na parede e no chão do bar, para', () => {

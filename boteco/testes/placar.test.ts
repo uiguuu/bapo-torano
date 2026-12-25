@@ -1,7 +1,8 @@
 // Pontos de bagunça, classificação, empates e textos do resultado.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Mundo } from '../src/sim/mundo.ts';
+import { criarMundo } from '../src/jogo/partida.ts';
+import type { Mundo } from '../src/sim/mundo.ts';
 import { BAGUNCA } from '../src/sim/parametros.ts';
 import { classificar } from '../src/sim/placar.ts';
 import { creditar, creditarDano, pontos } from '../src/sim/regras/bagunca.ts';
@@ -9,8 +10,9 @@ import { machucar } from '../src/sim/regras/ferimentos.ts';
 import { cairNoChao } from '../src/sim/regras/quedas.ts';
 import { manchete } from '../src/ui/resumo.ts';
 import { comoMorreu, comoPontuou } from '../src/ui/textos.ts';
+import { calmo, rodada } from './apoio/rodar.ts';
 
-const novo = () => new Mundo(5, { incidentes: false });
+const novo = () => calmo(5);
 const matar = (m: Mundo, id: number, autor = -1) => { m.pessoas[id].trauma = 999; machucar(m, m.pessoas[id], 100, 'cadeira', autor); };
 const resultado = (m: Mundo) => classificar(m.pessoas, m.mortes);
 
@@ -35,7 +37,7 @@ test('apanhar não pontua e a mesma queda não conta duas vezes', () => {
 test('pontos, depois vítimas, depois empate de verdade', () => {
   const m = novo();
   for (let i = 0; i < 3; i++) creditar(m, 5, 'mesa'); creditar(m, 6, 'mesa');
-  let r = resultado(m); assert.equal(r.vencedores.length, 1); assert.equal(r.ranking[0].pessoa.id, 5); assert.equal(r.semBagunca.length, 24);
+  let r = resultado(m); assert.equal(r.vencedores.length, 1); assert.equal(r.ranking[0].pessoa.id, 5); assert.equal(r.semBagunca.length, 58);
   // mesmos pontos, mais gente atingida
   creditar(m, 6, 'cadeia', 7); creditar(m, 6, 'cadeia', 8); creditar(m, 6, 'queda', 9); r = resultado(m);
   assert.deepEqual(r.ranking.map((c) => [c.pessoa.id, c.pontos, c.posicao]), [[6, 12, 1], [5, 12, 2]]);
@@ -55,14 +57,14 @@ test('zero pontos, todos mortos e um só sobrevivente', () => {
   let m = novo(), r = resultado(m); assert.equal(r.vencedores.length, 0); assert.equal(manchete(r).titulo, 'Ficou só no bate-boca');
   creditar(m, 5, 'mesa'); matar(m, 5); r = resultado(m); assert.equal(r.vencedores.length, 0); assert.equal(manchete(r).titulo, 'Sem vencedor');
   m = novo(); creditar(m, 5, 'mesa'); for (const p of m.pessoas) matar(m, p.id); r = resultado(m);
-  assert.equal(r.eliminados.length, 26); assert.equal(r.vencedores.length, 0); assert.equal(manchete(r).titulo, 'Não sobrou ninguém');
+  assert.equal(r.eliminados.length, 60); assert.equal(r.vencedores.length, 0); assert.equal(manchete(r).titulo, 'Não sobrou ninguém');
   m = novo(); creditar(m, 5, 'mesa'); for (const p of m.pessoas) if (p.id !== 5) matar(m, p.id); r = resultado(m);
   assert.deepEqual(r.vencedores.map((c) => c.pessoa.id), [5]); assert.equal(r.ranking.length, 1);
 });
 
 test('a rodada termina mesmo com 0 ou 1 sobrevivente', () => {
   for (const sobra of [0, 1]) {
-    const m = new Mundo(8); while (m.tPrimeiroGolpe < 0) m.passo();
+    const m = criarMundo(rodada(8)); while (m.tPrimeiroGolpe < 0) m.passo();
     for (const p of m.pessoas) if (p.id >= sobra) matar(m, p.id);
     const t = m.t; while (m.fase !== 'fim' && m.t < t + 40) m.passo();
     assert.equal(m.fase, 'fim'); assert.equal(m.pessoas.filter((p) => p.estado !== 'morto').length, sobra);

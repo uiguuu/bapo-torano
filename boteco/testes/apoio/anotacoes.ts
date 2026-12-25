@@ -5,7 +5,7 @@ import type { Evento, TipoEvento } from '../../src/sim/tipos.ts';
 import { INICIO, juntar } from '../../src/ui/textos.ts';
 
 /** Uma linha por acontecimento: quem, em quem, com o quê, onde, por quê e quem leva o crédito. */
-export const lugarDe = (m: Mundo, regiao: number): string => m.planta.bairro?.regioes[regiao]?.nome ?? (m.planta.nome === 'boteco' ? 'Boteco' : `Salão ${regiao + 1}`);
+export const lugarDe = (m: Mundo, regiao: number): string => m.planta.bairro.regioes[regiao].nome;
 
 const COISA = { cadeira: 'a cadeira', garrafa: 'a garrafa', mesa: 'a mesa' } as const;
 const COM_RODAS = { cadeira: 'a cadeira de rodas', carrinho: 'o carrinho' } as const;

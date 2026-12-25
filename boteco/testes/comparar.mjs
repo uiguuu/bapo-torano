@@ -10,7 +10,7 @@ const r = await p.evaluate(() => window.boteco.comparar()); await b.close(); ass
 writeFileSync(`${pasta}comparacao.json`, JSON.stringify(r, null, 2));
 
 const n = (v, c = 2) => v.toFixed(c).replace('.', ','), faixa = (x) => (x ? `${n(x.mediana)} (${n(x.min)} a ${n(x.max)})` : 'indisponível'), mil = (v) => v.toLocaleString('pt-BR');
-const linhas = r.cenas.flatMap((c) => c.linhas.map((l) => `| ${c.moradores} no ${c.cena === 'boteco' ? 'boteco' : 'pátio'} | ${l.variante} | ${mil(l.triangulos)} | ${l.chamadas} | ${faixa(l.cpu)} | ${faixa(l.gpu)} | ${faixa(l.completo)} |`));
+const linhas = r.cenas.flatMap((c) => c.linhas.map((l) => `| ${c.moradores} na ${c.cena} | ${l.variante} | ${mil(l.triangulos)} | ${l.chamadas} | ${faixa(l.cpu)} | ${faixa(l.gpu)} | ${faixa(l.completo)} |`));
 const texto = `# Modelo macio × modelo facetado
 
 Gerado por \`npm run comparar\` em ${r.data.slice(0, 10)}, na placa ${r.placa}, em ${r.largura}×${r.altura}, com sombras e suavização.

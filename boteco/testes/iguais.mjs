@@ -11,7 +11,6 @@ const [antes, depois, so] = process.argv.slice(2), quais = so?.split('=')[1]?.sp
 /** nome: endereço, centro x e z, metros de altura (0 é o mapa inteiro) e quantos passos andar antes da foto. */
 const VILA = '#mapa=vila&rodada=1&t=45', CENAS = {
   'briga-perto': [ladeira(124, 66), -2, 6, 9, 30], 'briga-geral': [ladeira(124, 66), 0, 0, 0, 30], incendio: [ladeira(3, 38, '&demonstracao=incendio'), 0, 8, 14, 60], escada: [ladeira(5, 44, '&demonstracao=escada'), 0, 8, 12, 20],
-  quarteirao: ['#mapa=quarteirao&rodada=1&moradores=120&preparo=0.25&perigos=1&transito=1&t=50', 0, 0, 0, 30], boteco: ['#mapa=boteco&rodada=8&t=40', 0, 0, 0, 30], patio: ['#mapa=patio&rodada=8&moradores=1000&t=30', 0, 0, 0, 30], 'patio-perto': ['#mapa=patio&rodada=8&moradores=1000&t=30', 0, 0, 9, 30],
   'briga-media': [ladeira(124, 66), -2, 6, 18, 30], 'vila-geral': [VILA, 0, 0, 0, 30], 'vila-media': [VILA, 3, 12, 24, 30], 'vila-perto': [VILA, 3, 12, 9, 30],
 };
 const b = await chromium.launch(NAVEGADOR), erros = [];

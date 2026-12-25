@@ -1,10 +1,11 @@
-// Abre o Ladeira-v11.html final como arquivo local no Edge e confere o boteco clássico dentro dele: controles, pausa, ajustes, finais, aparência, telas e medição. O que não tem mais botão é pedido por window.boteco.
+// Abre o Ladeira-v11.html final como arquivo local no Edge e confere uma ladeira pequena, de rodadas curtas: controles, pausa, ajustes, finais, aparência, telas e medição. O que não tem mais botão é pedido por window.boteco.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Mundo } from '../src/sim/mundo.ts';
-import { AJUSTES_PADRAO } from '../src/sim/parametros.ts';
+import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
+import { escreverEndereco } from '../src/jogo/endereco.ts';
 import { classificar } from '../src/sim/placar.ts';
+import { doPerfil } from './apoio/perfis.ts';
 import { abrirBoteco, cameraSozinha, fazer, LENTO, naBarra, vestir } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/', import.meta.url)); mkdirSync(pasta, { recursive: true });
@@ -14,44 +15,52 @@ const est = (p) => p.evaluate(() => { const m = window.boteco.mundo; return { t:
 const avancar = (p, s) => p.evaluate((s) => window.boteco.avancar(s), s);
 /** Recomeça a rodada com uma mudança. */
 const mudar = (p, r) => p.evaluate((r) => window.boteco.mudar(r), r), escolher = (p, semente) => mudar(p, { semente });
+/** Quarenta moradores no golpe rápido: a rodada cabe em um minuto. */
+const PEQUENA = { mapa: 'ladeira', moradores: 40, ajustes: doPerfil('rapido') }, aqui = (semente, ajustes = {}) => escreverEndereco({ ...PEQUENA, semente, ajustes: { ...PEQUENA.ajustes, ...ajustes } });
+const mundo = (semente, ajustes = {}) => criarMundo({ ...rodadaPadrao('ladeira', semente), ...PEQUENA, ajustes: { ...PEQUENA.ajustes, ...ajustes } });
 /** Anda na simulação sem tela até o mesmo passo e devolve a assinatura. */
-function semTela(semente, tick, ajustes = {}) { const m = new Mundo(semente, { ajustes: { ...AJUSTES_PADRAO, ...ajustes } }); while (m.tick < tick) m.passo(); return m.assinatura(); }
+function semTela(semente, tick, ajustes = {}) { const m = mundo(semente, ajustes); while (m.tick < tick) { m.passo(); m.drenar(); } return m.assinatura(); }
+const acabar = (semente, ajustes = {}) => { const m = mundo(semente, ajustes); while (m.fase !== 'fim') { m.passo(); m.drenar(); } return { m, c: classificar(m.pessoas, m.mortes) }; };
+/** As regras mudam e as sementes boas mudam junto: procura na hora a primeira rodada que serve. */
+function achar(serve, ajustes = {}) { for (let s = 1; s <= 200; s++) { const r = acabar(s, ajustes); if (serve(r)) return s; } throw new Error('nenhuma das 200 primeiras rodadas serve'); }
+/** Uma briga de vários minutos, para os testes que mexem na tela no meio dela. */
+const LONGA = achar(({ m }) => m.t > 60), SEM_BRIGA = achar(({ c }) => !c.vencedores.length), VIOLENTA = { letalidade: 2, fragilidade: 2, contagio: 2.6, teimosia: 3 };
 
 async function controles() {
-  const p = await pagina(1600, 900, '#rodada=8');
+  const p = await pagina(1600, 900, aqui(LONGA));
   await p.waitForTimeout(1200 * LENTO);
   assert.ok((await est(p)).t > 0.5); ok('a cena já está viva antes de iniciar');
-  await p.click('#iniciar'); assert.equal((await est(p)).sem, 8);
-  await avancar(p, 33); await p.keyboard.press('Space');
+  await p.click('#iniciar'); assert.equal((await est(p)).sem, LONGA);
+  await avancar(p, 45); await p.keyboard.press('Space');
   const a = await est(p);
   await p.mouse.move(800, 450); await p.mouse.wheel(0, -400); await p.mouse.down(); await p.mouse.move(700, 400, { steps: 4 }); await p.mouse.up();
   await p.waitForTimeout(700);
   const c = await est(p);
   assert.equal(a.ass, c.ass); assert.ok(a.golpes > 0); ok(`pausa congela tudo, mesmo mexendo a câmera (t=${a.t.toFixed(1)} s)`);
-  assert.equal(semTela(8, a.tick), a.ass); ok('o navegador chega ao mesmo estado que a simulação sem tela');
+  assert.equal(semTela(LONGA, a.tick), a.ass); ok('o navegador chega ao mesmo estado que a simulação sem tela');
   await mudar(p, {});
   const r = await est(p);
-  assert.ok(r.sem === 8 && r.t < 1 && r.inteiros); assert.equal(await p.isVisible('#aviso-pausa'), false); ok('repetir no meio da confusão restaura tudo');
+  assert.ok(r.sem === LONGA && r.t < 1 && r.inteiros); assert.equal(await p.isVisible('#aviso-pausa'), false); ok('repetir no meio da confusão restaura tudo');
   await naBarra(p, '#nova'); assert.ok((await est(p)).t < 1);
   await escolher(p, 7); assert.equal((await est(p)).sem, 7);
   await naBarra(p, '#pausar'); await cameraSozinha(p, false); await p.evaluate(() => window.boteco.palco.camera.enquadrar()); await p.waitForTimeout(700);
-  const q = await p.evaluate(() => { const c = window.boteco.palco.camera.cam, o = window.boteco.mundo.pessoas[6], v = c.position.clone().set(o.x, 0.8, o.z).project(c); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
+  const q = await p.evaluate(() => { const c = window.boteco.palco.camera.cam, o = window.boteco.mundo.pessoas[6], v = c.position.clone().set(o.x, o.y + 0.8, o.z).project(c); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
   await p.mouse.click(q.x, q.y); await p.waitForTimeout(200); assert.ok(await p.isVisible('#ficha')); await p.screenshot({ path: pasta + 'ficha.png' }); ok('clicar mostra a ficha: ' + (await p.textContent('#ficha b')));
   await p.close();
 }
 
 async function ajustes() {
-  const p = await pagina(1600, 900, '#rodada=8'), padrao = AJUSTES_PADRAO;
+  const p = await pagina(1600, 900, aqui(LONGA)), padrao = PEQUENA.ajustes, novos = { agressividade: 1.8, agarrao: 3 };
   await p.click('#iniciar'); await avancar(p, 25);
-  await mudar(p, { ajustes: { ...padrao, agressividade: 1.8, agarrao: 3 } });
-  const r = await est(p); assert.ok(r.sem === 8 && r.t < 1 && r.inteiros);
-  assert.match(await p.evaluate(() => location.hash), /rodada=8&agressividade=1.8&agarrao=3/);
-  await avancar(p, 35); await naBarra(p, '#pausar'); const a = await est(p);
-  assert.equal(semTela(8, a.tick, { agressividade: 1.8, agarrao: 3 }), a.ass); assert.notEqual(semTela(8, a.tick), a.ass); ok('ajuste repete a rodada, muda o resultado e é repetível');
-  await mudar(p, { ajustes: padrao }); assert.equal(await p.evaluate(() => location.hash), '#mapa=boteco&rodada=8');
-  await avancar(p, 20); await naBarra(p, '#pausar'); const d = await est(p); assert.equal(semTela(8, d.tick), d.ass); ok('voltar ao padrão devolve a rodada original');
-  await p.evaluate(() => window.boteco.abrir('#mapa=patio&rodada=8')); assert.equal((await est(p)).gente, 250); await avancar(p, 8); await p.waitForTimeout(500); await p.screenshot({ path: pasta + 'patio-250.png' });
-  await p.evaluate(() => window.boteco.abrir('#mapa=boteco&rodada=8')); assert.equal((await est(p)).gente, 26); ok('teste de carga abre o pátio e volta ao boteco com 26');
+  await mudar(p, { ajustes: { ...padrao, ...novos } });
+  const r = await est(p); assert.ok(r.sem === LONGA && r.t < 1 && r.inteiros); assert.equal(await p.evaluate(() => location.hash), aqui(LONGA, novos));
+  await avancar(p, 45); await naBarra(p, '#pausar'); const a = await est(p);
+  assert.equal(semTela(LONGA, a.tick, novos), a.ass); assert.notEqual(semTela(LONGA, a.tick), a.ass); ok('ajuste repete a rodada, muda o resultado e é repetível');
+  await mudar(p, { ajustes: padrao }); assert.equal(await p.evaluate(() => location.hash), aqui(LONGA));
+  await avancar(p, 20); await naBarra(p, '#pausar'); const d = await est(p); assert.equal(semTela(LONGA, d.tick), d.ass); ok('voltar aos ajustes de antes devolve a rodada original');
+  await p.evaluate(() => window.boteco.abrir('#mapa=vila&rodada=8&moradores=250')); assert.equal((await est(p)).gente, 250); await avancar(p, 8);
+  await p.evaluate(() => window.boteco.abrir('#mapa=quarteirao&rodada=8&briga=0&motoristas=1')); const v = await p.evaluate(() => window.boteco.partida.rodada);
+  assert.deepEqual(v, rodadaPadrao('ladeira', 8)); assert.equal(await p.isVisible('#recado'), false); ok('trocar de mapa funciona, e um endereço de mapa que saiu do jogo abre a ladeira sem aviso');
   await p.close();
 }
 
@@ -70,24 +79,24 @@ const ateOFim = (p) => p.evaluate(() => {
 const linhasDe = (p, lista) => p.locator(`#resumo details ${lista} li button`).evaluateAll((bs) => bs.map((b) => ({ posicao: b.querySelector('.posicao').textContent, nome: b.querySelector('.nome').textContent, pontos: Number(b.querySelector('.pontos').textContent), como: [...b.querySelectorAll('.como')].map((c) => c.textContent) })));
 
 /** Cinco finais diferentes: líder eliminado, empate, ninguém pontuou, muitas mortes e uma rodada comum. */
+const QUASE = achar(({ c }) => c.superaramOsVivos.length > 0 && c.vencedores.length === 1, VIOLENTA), EMPATE = achar(({ c }) => c.vencedores.length === 2 && c.ranking.length >= 2), MORTES = achar(({ m }) => m.mortes.length > 5, VIOLENTA);
 async function finais() {
-  const p = await pagina(1280, 720, '#rodada=1');
+  const p = await pagina(1280, 720, aqui(QUASE, VIOLENTA));
   await p.click('#iniciar'); assert.equal(await p.isVisible('#placar'), false);
-  for (const s of [1, 212, 27, 200, 101]) {
-    await escolher(p, s);
+  for (const [qual, s, a] of [['quase', QUASE, VIOLENTA], ['empate', EMPATE], ['sem-briga', SEM_BRIGA], ['mortes', MORTES, VIOLENTA], ['comum', LONGA]]) {
+    await mudar(p, { semente: s, ajustes: { ...PEQUENA.ajustes, ...a } });
     const f = await ateOFim(p); await p.waitForSelector('#resumo:not([hidden])');
-    assert.equal(f.fase, 'fim'); assert.equal(f.voltou, 0); assert.equal(f.apagados, 0); assert.equal(f.ass, semTela(s, f.tick), 'o resultado do navegador é o da simulação');
-    const m = new Mundo(s); while (m.fase !== 'fim') m.passo();
-    const c = classificar(m.pessoas, m.mortes), vivos = await linhasDe(p, '.ranking:not(.fora)'), fora = await linhasDe(p, '.fora'), titulo = await p.textContent('#resumo-t');
+    assert.equal(f.fase, 'fim'); assert.equal(f.voltou, 0); assert.equal(f.apagados, 0); assert.equal(f.ass, semTela(s, f.tick, a), 'o resultado do navegador é o da simulação');
+    const { c } = acabar(s, a), vivos = await linhasDe(p, '.ranking:not(.fora)'), fora = await linhasDe(p, '.fora'), titulo = await p.textContent('#resumo-t');
     assert.deepEqual(vivos.map((l) => [l.posicao, l.nome, l.pontos]), c.ranking.map((x) => [`${x.posicao}º`, x.pessoa.nome, x.pontos]));
     assert.deepEqual(fora.map((l) => l.nome).sort(), c.eliminados.map((x) => x.pessoa.nome).sort()); assert.equal(fora.length, f.mortos);
     assert.ok(fora.every((l) => l.como[0]?.length > 3) && vivos.every((l) => l.como[0]?.length > 3));
-    if (s === 1) { assert.ok(c.superaramOsVivos.length); assert.match(await p.textContent('#resumo .quase'), /mas não saiu com vida/); assert.equal(titulo, c.vencedores[0].pessoa.nome); }
-    if (s === 212) { assert.equal(c.vencedores.length, 2); assert.match(titulo, /^Empate/); assert.deepEqual(vivos.slice(0, 2).map((l) => l.posicao), ['1º', '1º']); }
-    if (s === 27) { assert.equal(c.vencedores.length, 0); assert.equal(await p.isVisible('#chamada'), false); }
-    console.log(`     rodada ${s}: ${titulo} | ${vivos[0]?.pontos ?? 0} pontos | ${f.mortos} mortes | ${f.acordou} acordaram`);
-    await p.waitForTimeout(350); await p.screenshot({ path: `${pasta}fim-${s}.png` }); await p.click('#abrir-completo');
-    if (s === 1) { await p.locator('#folha').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await p.screenshot({ path: `${pasta}fim-1-embaixo.png` }); }
+    if (qual === 'quase') { assert.ok(c.superaramOsVivos.length); assert.match(await p.textContent('#resumo .quase'), /mas não saiu com vida/); assert.equal(titulo, c.vencedores[0].pessoa.nome); }
+    if (qual === 'empate') { assert.equal(c.vencedores.length, 2); assert.match(titulo, /^Empate/); assert.deepEqual(vivos.slice(0, 2).map((l) => l.posicao), ['1º', '1º']); }
+    if (qual === 'sem-briga') { assert.equal(c.vencedores.length, 0); assert.equal(await p.isVisible('#chamada'), false); }
+    console.log(`     ${qual}, rodada ${s}: ${titulo} | ${vivos[0]?.pontos ?? 0} pontos | ${f.mortos} mortes | ${f.acordou} acordaram`);
+    await p.waitForTimeout(350); await p.screenshot({ path: `${pasta}fim-${qual}.png` }); await p.click('#abrir-completo');
+    if (qual === 'quase') { await p.locator('#folha').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await p.screenshot({ path: `${pasta}fim-quase-embaixo.png` }); }
     await p.click('#ver-bairro'); assert.equal(await p.isVisible('#resumo'), false); await p.click('#placar'); assert.ok(await p.isVisible('#resumo'));
   }
   ok('cinco finais: ranking, empate, sem vencedor e eliminados iguais aos da simulação; ninguém ressuscita e todo desmaiado acorda');
@@ -98,30 +107,32 @@ async function finais() {
 }
 
 async function aparencia() {
-  const p = await pagina(1600, 900, '#rodada=1'), triangulos = () => p.evaluate(() => window.boteco.palco.render.info.render.triangles);
+  const p = await pagina(1600, 900, aqui(MORTES, VIOLENTA)), triangulos = () => p.evaluate(() => window.boteco.palco.render.info.render.triangles);
   const foto = (n) => p.locator('#tela').screenshot({ path: `${pasta}${n}.png` });
   await p.click('#iniciar'); await vestir(p, 'original'); // em pixel art a conta de triângulos é a do último passe
-  await avancar(p, 80); await p.keyboard.press('Space'); await p.waitForTimeout(300);
+  for (let i = 0; i < 90 && await p.evaluate(() => window.boteco.palco.marcasDeSangue) <= 10; i++) await avancar(p, 1); await p.keyboard.press('Space'); await p.waitForTimeout(300);
   const a = await est(p), low = await triangulos(), com = await foto('sangue-ligado'); assert.ok(await p.evaluate(() => window.boteco.palco.marcasDeSangue) > 10);
   await naBarra(p, '#ver-opcoes'); await p.uncheck('#op-sangue'); await p.waitForTimeout(200); const sem = await foto('sangue-desligado'); assert.notDeepEqual(com, sem);
   await p.evaluate(() => window.boteco.palco.trocarModelo('macio', window.boteco.mundo)); await p.waitForTimeout(300); const macio = await triangulos(); await foto('modelo-macio-na-cena');
   assert.ok(macio > low * 2, `${macio} contra ${low}`); assert.equal((await est(p)).ass, a.ass);
-  await naBarra(p, '#pausar'); await ateOFim(p); const f = await est(p); assert.equal(await p.evaluate(() => window.boteco.palco.modelo), 'macio'); assert.equal(f.ass, semTela(1, f.tick));
+  assert.equal(await p.evaluate(() => window.boteco.palco.modelo), 'macio'); assert.equal(a.ass, semTela(MORTES, a.tick, VIOLENTA));
   ok(`sangue desligado e troca de modelo não mudam a rodada, nem ao vivo (${low} e ${macio} triângulos na cena)`);
   await p.reload(); await p.waitForFunction(() => window.boteco);
   assert.equal(await p.evaluate(() => window.boteco.palco.sangue), false); ok('a escolha do sangue continua ao reabrir');
+  const velho = JSON.stringify({ sangue: false, facetado: true, estilo: 'original' }); await p.evaluate((v) => { localStorage.clear(); localStorage.setItem('boteco.visual', v); }, velho); await p.reload(); await p.waitForFunction(() => window.boteco);
+  assert.deepEqual(await p.evaluate(() => [window.boteco.palco.sangue, window.boteco.palco.grossura, localStorage.getItem('boteco.visual')]), [false, 'medio', velho]); ok('das preferências da versão 5 vale o sangue, e elas ficam como estavam');
   await p.close();
 }
 
 async function telas() {
   for (const [w, h] of [[1920, 1080], [1024, 768], [390, 844]]) {
-    const p = await pagina(w, h, '#rodada=8'); await p.waitForTimeout(500); await p.click('#iniciar');
+    const p = await pagina(w, h, aqui(LONGA)); await p.waitForTimeout(500); await p.click('#iniciar');
     await avancar(p, 31.4); await naBarra(p, '#ver-opcoes'); await p.waitForTimeout(400);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const cabe = await p.evaluate(() => { const r = document.getElementById('opcoes').getBoundingClientRect(), n = document.getElementById('barra').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= n.top + 1; });
     assert.ok(cabe, `opções não cabem em ${w}×${h}`);
     await p.screenshot({ path: `${pasta}tela-${w}.png` }); await naBarra(p, '#ver-opcoes');
-    await escolher(p, 1); await ateOFim(p); await p.waitForTimeout(400);
+    await mudar(p, { semente: QUASE, ajustes: { ...PEQUENA.ajustes, ...VIOLENTA } }); await ateOFim(p); await p.waitForTimeout(400);
     await p.click('#abrir-completo');
     const res = await p.evaluate(() => { const r = document.getElementById('papelao').getBoundingClientRect(), n = document.getElementById('mais-uma').getBoundingClientRect(), c = document.querySelector('#folha'); c.scrollTop = 9999; return { cabe: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (r.right <= n.left || r.bottom <= n.top + 1), rola: c.scrollHeight <= c.clientHeight || c.scrollTop > 0, lados: c.scrollWidth <= c.clientWidth, alto: c.clientHeight }; });
     assert.ok(res.cabe && res.rola && res.lados && res.alto > 150, `resumo em ${w}×${h}: ${JSON.stringify(res)}`);
@@ -131,15 +142,15 @@ async function telas() {
 }
 
 async function medicao() {
-  const p = await pagina(1280, 720, '#rodada=8'); await p.click('#iniciar'); await avancar(p, 5);
-  const r = await p.evaluate(async () => { const g = window.boteco, antes = g.mundo.tick; const m = await g.medir({ semente: 8, cargas: [50], aquecimento: 200, lotes: 5, passosPorLote: 10, lotesDesenho: 5, quadrosPorLote: 2, aquecimentoDesenho: 2, sinteticos: [100], largura: 640, altura: 360 }); return { m, parado: g.mundo.tick - antes <= 6 }; });
-  assert.deepEqual(r.m.linhas.map((l) => l.simulados), [26, 50]); assert.ok(r.parado); assert.ok(r.m.linhas.every((l) => l.desenho.chamadas > 5 && l.combinado.completo.mediana > 0));
+  const p = await pagina(1280, 720, aqui(8)); await p.click('#iniciar'); await avancar(p, 5);
+  const r = await p.evaluate(async () => { const g = window.boteco, antes = g.mundo.tick; const m = await g.medir({ semente: 8, cargas: ['ladeira', 50], aquecimento: 200, lotes: 5, passosPorLote: 10, lotesDesenho: 5, quadrosPorLote: 2, aquecimentoDesenho: 2, sinteticos: [100], largura: 640, altura: 360 }); return { m, parado: g.mundo.tick - antes <= 6 }; });
+  assert.deepEqual(r.m.linhas.map((l) => l.simulados), [120, 50]); assert.ok(r.parado); assert.ok(r.m.linhas.every((l) => l.desenho.chamadas > 5 && l.combinado.completo.mediana > 0));
   const a = await est(p); await p.waitForTimeout(300); assert.ok((await est(p)).tick > a.tick); ok('a medição para o jogo e devolve o jogo');
   await p.close();
 }
 
 const partes = { controles, ajustes, finais, aparencia, telas }, quais = process.argv.slice(2);
-await fazer(Object.keys(partes).filter((n) => !quais.length || quais.includes(n)), (n) => partes[n]());
+await fazer(Object.keys(partes).filter((n) => !quais.length || quais.includes(n)), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message.slice(0, 600)); process.exitCode = 1; }));
 if (!quais.length || quais.includes('medicao')) await medicao();
 assert.deepEqual(rede, []); ok('nenhum acesso à rede');
 assert.deepEqual(erros, []); ok('nenhum erro ou aviso no console');

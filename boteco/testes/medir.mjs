@@ -14,7 +14,7 @@ const gravar = (nome, dados) => writeFileSync(`${pasta}${nome}.json`, JSON.strin
 
 const etapas = {
   async navegador() {
-    const { b, pagina, erros } = await abrirBoteco(), p = await pagina(1280, 720, '#mapa=boteco&rodada=8'), t0 = Date.now();
+    const { b, pagina, erros } = await abrirBoteco(), p = await pagina(1280, 720, '#mapa=ladeira&rodada=8'), t0 = Date.now();
     await p.exposeFunction('avisarNode', (t) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${t}`));
     gravar('navegador', await p.evaluate((plano) => window.boteco.medir(plano, window.avisarNode), PLANO));
     await b.close(); assert.deepEqual(erros, []);

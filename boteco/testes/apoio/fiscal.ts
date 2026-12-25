@@ -68,8 +68,7 @@ export class Fiscal {
     }
     for (const c of m.carros) {
       for (const id of c.lugares) if (id >= 0) { assert.ok(!vistos.has(id), `${m.pessoas[id].nome} em dois bancos (${ctx()})`); vistos.add(id); assert.ok(vivo(m.pessoas[id]), `morto com banco guardado (${ctx()})`); }
-      if (m.motoristas && c.tipo === 'comum' && c.estado === 'andando') assert.ok(c.lugares[0] >= 0, `carro andando sem motorista (${ctx()})`);
-      if (!m.motoristas) assert.ok(c.lugares.every((id) => id < 0));
+      if (c.tipo === 'comum' && c.estado === 'andando') assert.ok(c.lugares[0] >= 0, `carro andando sem motorista (${ctx()})`);
     }
   }
 

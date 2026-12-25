@@ -1,4 +1,4 @@
-// Procura cenas para o roteiro da versão 7: explosões e, em volta dos carros, embarques vistosos, fugas e gente cuspida. Uso: node testes/apoio/cenas-v7.ts <de> <até>
+// Procura cenas para a galeria e as capturas: explosões e, em volta dos carros, embarques vistosos, fugas e gente cuspida. Uso: node testes/apoio/procurar-cenas.ts <de> <até>
 import { isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { criarMundo, rodadaPadrao } from '../../src/jogo/partida.ts';
 import { emParalelo } from './paralelo.ts';

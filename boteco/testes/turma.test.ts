@@ -23,16 +23,16 @@ test('com mais nomes que moradores, cada rodada sorteia quem entra, e a mesma ro
 });
 
 test('participantes entram na rodada sem mudar nada dela, e a mesma rodada repete quem é quem', () => {
-  const g = gaveta(), t = new Turma(g), r = rodadaPadrao('quarteirao', 7), puro = criarMundo(r); const comum = puro.pessoas[60].nome;
+  const g = gaveta(), t = new Turma(g), r = rodadaPadrao('ladeira', 7), puro = criarMundo(r); const comum = puro.pessoas[60].nome;
   t.usar(['Zé da Live', 'Bia', comum].join('\n')); const a = criarMundo(r), b = criarMundo(r); t.nomear(a); new Turma(g).nomear(b);
   assert.deepEqual(a.pessoas.map((p) => p.nome), b.pessoas.map((p) => p.nome)); assert.equal(new Set(a.pessoas.map((p) => simplificar(p.nome))).size, 120); for (const n of ['Zé da Live', 'Bia', comum]) assert.equal(a.pessoas.filter((p) => p.nome === n).length, 1);
   for (let i = 0; i < 3600; i++) { a.passo(); a.drenar(); puro.passo(); puro.drenar(); } assert.equal(a.assinatura(), puro.assinatura());
 });
 
 test('a soma conta cada rodada uma vez, sobrevive a reabrir e só zera quando pedem', () => {
-  const g = gaveta(), t = new Turma(g), fim = (s: number) => { const r = rodadaPadrao('boteco', s), m = criarMundo(r); t.nomear(m); assert.equal(t.registrar(r, m), false, 'rodada no meio não conta'); while (m.fase !== 'fim') { m.passo(); m.drenar(); } return { r, m }; };
+  const g = gaveta(), t = new Turma(g), fim = (s: number) => { const r = rodadaPadrao('ladeira', s), m = criarMundo(r); t.nomear(m); assert.equal(t.registrar(r, m), false, 'rodada no meio não conta'); while (m.fase !== 'fim') { m.passo(); m.drenar(); } return { r, m }; };
   const x = fim(8), y = fim(1); assert.equal(t.registrar(x.r, x.m), true); assert.equal(t.registrar(x.r, x.m), false); assert.equal(t.registrar(y.r, y.m), true);
-  const u = new Turma(g), p = u.placar(); assert.equal(u.rodadas, 2); assert.equal(p.reduce((s, l) => s + l.vitorias, 0), 2); assert.ok(p.every((l) => l.rodadas === 2 && l.eliminado <= 2)); assert.equal(u.registrar(x.r, x.m), false);
+  const u = new Turma(g), p = u.placar(); assert.equal(u.rodadas, 2); assert.equal(p.reduce((s, l) => s + l.vitorias, 0), 2); assert.ok(p.every((l) => l.rodadas <= 2 && l.eliminado <= l.rodadas) && p.some((l) => l.rodadas === 2)); assert.equal(u.registrar(x.r, x.m), false);
   u.zerar(); assert.equal(new Turma(g).rodadas, 0); assert.deepEqual(new Turma(g).placar(), []);
   for (const lixo of ['x', '{"linhas":5,"contadas":[1]}', '{"linhas":[{"nome":"a","pontos":"1e9"}]}', 'null']) { g.g.set('bapo.placar', lixo); g.g.set('bapo.nomes', lixo); new Turma(g).placar(); }
 });

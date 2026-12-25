@@ -1,12 +1,10 @@
 // Confere o mapa com uma malha própria, mais fina e mais rígida que a do jogo: um corpo inteiro precisa caber em cada passo.
 import type { Mundo } from '../../src/sim/mundo.ts';
 import { CORPO } from '../../src/sim/parametros.ts';
-export { BOTECO_R } from '../../src/sim/bairro/regioes.ts';
-export const NOMES_ESPERADOS = ['Boteco', 'Padaria', 'Farmácia', 'Mercado', 'Praça', 'Beco', 'Calçada de cima', 'Calçada de baixo', 'Rua'];
 
 const C = 0.1;
 /** Inunda o chão a partir da faixa de pedestres e devolve quem foi alcançado. Mesa é obstáculo; cadeira se empurra. */
-export function chao(m: Mundo, de: [number, number] = [-0.6, 10]): (x: number, z: number) => boolean {
+export function chao(m: Mundo, de: [number, number] = [2, 9.8]): (x: number, z: number) => boolean {
   const l = m.planta.limite, nx = Math.ceil((l.x1 - l.x0) / C), nz = Math.ceil((l.z1 - l.z0) / C), r = CORPO.raio - 0.02;
   const livre = new Uint8Array(nx * nz).fill(1), visto = new Uint8Array(nx * nz);
   const px = (i: number) => l.x0 + (i + 0.5) * C, pz = (k: number) => l.z0 + (k + 0.5) * C, mesas = m.objetos.filter((o) => o.tipo === 'mesa');

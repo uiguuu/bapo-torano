@@ -8,21 +8,21 @@ import { VERSAO } from '../src/sim/versao.ts';
 import { buscar } from '../src/ui/busca.ts';
 
 test('o código de teste leva versão, rodada, ajustes e instante, e quem abre chega ao mesmo estado', () => {
-  const r: Rodada = { ...rodadaPadrao('quarteirao', 12), moradores: 60, rotas: 'novas' }, m = criarMundo(r);
+  const r: Rodada = { ...rodadaPadrao('ladeira', 12), moradores: 60 }, m = criarMundo(r);
   for (let i = 0; i < 1234; i++) m.passo();
   const texto = escreverCodigo(r, m), c = lerCodigo(texto)!;
   assert.equal(c.versao, VERSAO); assert.deepEqual(c.pedido.rodada, r); assert.equal(Math.round(c.pedido.t! * 60), 1234);
   const outro = criarMundo(c.pedido.rodada as Rodada); for (let i = 0; i < Math.round(c.pedido.t! * 60); i++) outro.passo();
   assert.equal(digital(outro), c.conf);
   assert.ok(!/[\\/]|users|file:/i.test(texto), 'nenhum caminho pessoal no código');
-  assert.deepEqual(lerCodigo(`  file:///C:/qualquer/Quarteirao.html${texto.slice(texto.indexOf('#'))} `)!.pedido, c.pedido);
-  for (const ruim of ['', 'oi', '#', '#mapa=quarteirao', 'BAPO-4.0', '#rodada=xis', `#rodada=1&${'x'.repeat(2000)}`]) assert.equal(lerCodigo(ruim), null, ruim.slice(0, 30));
+  assert.deepEqual(lerCodigo(`  file:///C:/qualquer/Ladeira.html${texto.slice(texto.indexOf('#'))} `)!.pedido, c.pedido);
+  for (const ruim of ['', 'oi', '#', '#mapa=ladeira', 'BAPO-4.0', '#rodada=xis', `#rodada=1&${'x'.repeat(2000)}`]) assert.equal(lerCodigo(ruim), null, ruim.slice(0, 30));
   assert.equal(lerCodigo('#rodada=8&conf=<b>')!.conf, null);
 });
 
 test('só um endereço que descreve uma rodada deste jogo é aberto no meio de outra', () => {
   for (const bom of ['#rodada=8', '#mapa=ladeira&rodada=17', '#mapa=boteco&rodada=8&t=20']) assert.ok(pedidoCompleto(bom), bom);
-  for (const ruim of ['', '#', '#mapa=ladeira', '#rodada=xis', '#mapa=lua&rodada=8']) assert.ok(!pedidoCompleto(ruim), ruim);
+  for (const ruim of ['', '#', '#mapa=ladeira', '#rodada=xis', '#mapa=lua&rodada=8', '#mapa=quarteirao']) assert.ok(!pedidoCompleto(ruim), ruim);
 });
 
 test('a busca ignora acento e maiúscula e põe quem começa com o texto na frente', () => {

@@ -6,7 +6,7 @@ import { DEMONSTRACOES } from './apoio/demonstracoes.ts';
 import { escreverEndereco } from '../src/jogo/endereco.ts';
 import { ESCOLHIDAS } from './apoio/escolhidas.ts';
 import { rodadaPadrao } from '../src/jogo/partida.ts';
-import { doPerfil } from '../src/sim/perfis.ts';
+import { doPerfil } from './apoio/perfis.ts';
 import { CENAS } from './apoio/cenas.ts';
 import { abrirBoteco, cameraSozinha, chegou, soCena, vestir } from './navegador/abrir.mjs';
 

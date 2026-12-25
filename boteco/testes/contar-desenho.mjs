@@ -11,7 +11,7 @@ const VILA = '#mapa=vila&rodada=1&t=45', LADEIRA = ladeira(124, 66), QUADROS = 6
 /** endereço, centro x e z, e quantos metros aparecem na vertical; 0 é o mapa inteiro. */
 const CENAS = {
   ladeira: [LADEIRA, 0, 0, 0], 'ladeira-media': [LADEIRA, -2, 6, 14], 'ladeira-perto': [LADEIRA, -2, 6, 7],
-  vila: [VILA, 0, 0, 0], 'vila-media': [VILA, 3, 12, 20], 'vila-perto': [VILA, 3, 12, 8], patio: ['#mapa=patio&rodada=8&moradores=1000&t=30', 0, 0, 0],
+  vila: [VILA, 0, 0, 0], 'vila-media': [VILA, 3, 12, 20], 'vila-perto': [VILA, 3, 12, 8],
 };
 const b = await chromium.launch(NAVEGADOR);
 for (const [cena, [endereco, x, z, metros]] of Object.entries(CENAS)) if (!so || so.includes(cena)) for (const [nome, html] of htmls) {

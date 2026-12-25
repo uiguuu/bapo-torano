@@ -1,4 +1,4 @@
-// Confere no Edge o que a versão 7 trouxe: câmera parada e balanço no zero, motoristas na tela, voltar no tempo, reinício e o arquivo aberto direto e de um subcaminho. Uso: node testes/navegador-v7.mjs [partes]
+// Confere no Edge o que a versão 7 trouxe: câmera parada e balanço no zero, motoristas na tela, voltar no tempo, uma rodada inteira e o arquivo aberto direto e de um subcaminho. Uso: node testes/navegador-v7.mjs [partes]
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -27,14 +27,27 @@ async function motoristas() {
   const quem = await p.evaluate(() => { const g = window.boteco, m = g.mundo, c = m.carros.find((c) => c.estado === 'andando' && c.x > -18 && c.x < 18 && c.lugares[0] >= 0 && m.pessoas[c.lugares[0]].carona.fase === 'dentro'); g.palco.camera.focar(c.x, c.z, 5); return { id: c.lugares[0], nome: m.pessoas[c.lugares[0]].nome }; }); await p.waitForTimeout(1400);
   const onde = await p.evaluate((id) => { const g = window.boteco, a = g.mundo.pessoas[id], c = g.palco.camera.cam, v = c.position.clone().set(a.x, a.y + 0.45, a.z).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, quem.id);
   await p.mouse.click(...onde); await p.waitForTimeout(300); const ficha = await p.innerText('#ficha'); assert.match(ficha, new RegExp(quem.nome)); assert.match(ficha, /Ao volante/); await p.screenshot({ path: `${pasta}ao-volante.png` }); ok(`dá para clicar em quem dirige: ${quem.nome}, "Ao volante"`);
-  const motoristas = (v) => p.evaluate((v) => { const g = window.boteco; g.mudar({ ajustes: { ...g.partida.rodada.ajustes, motoristas: v } }); }, v); await motoristas(0); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.boteco.mundo.carros.length), 4); await vestir(p, 'original'); await motoristas(1); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.boteco.mundo.carros.length), 5); assert.equal(await p.evaluate(() => window.boteco.mundo.pessoas.filter((x) => x.carona.em >= 0).length), 4); ok('o ajuste liga e desliga os motoristas, e os carros trocam de desenho sem sobra'); await p.close();
+  await p.close();
 }
 /** Vai e volta no tempo com gente nos carros e explosão no caminho. O estado tem de ser o mesmo da simulação sem tela. */
 async function tempo() {
   const p = await pagina(1280, 720, ladeira(136, 68)); await comecar(p); const ate = (t) => p.evaluate(async (t) => { const g = window.boteco; g.partida.pausada = true; while (g.mundo.t < t) { for (let i = 0; i < 6; i++) g.avancar(1 / 60); await new Promise(requestAnimationFrame); } return [g.mundo.tick, g.mundo.assinatura()]; }, t);
   const [tick, a] = await ate(77), r = await p.evaluate(() => window.boteco.partida.rodada), m = criarMundo(r); while (m.tick < tick) { m.passo(); m.drenar(); } assert.equal(a, m.assinatura()); assert.ok(m.contagem.explosoes >= 3 && m.contagem.embarques > 0, `${m.contagem.explosoes} explosões`);
-  await p.evaluate(() => window.boteco.irPara(70)); await chegou(p); const [t2, b2] = await p.evaluate(async (tick) => { const g = window.boteco; g.partida.pausada = true; while (g.mundo.tick < tick) g.avancar(1 / 60); return [g.mundo.tick, g.mundo.assinatura()]; }, tick); assert.deepEqual([t2, b2], [tick, a]); ok('voltar no tempo e assistir de novo, com motoristas, quatro explosões em cadeia, dá no mesmo');
+  await p.evaluate(() => window.boteco.irPara(70)); await chegou(p); const [t2, b2] = await p.evaluate(async (tick) => { const g = window.boteco; g.partida.pausada = true; while (g.mundo.tick < tick) g.avancar(1 / 60); return [g.mundo.tick, g.mundo.assinatura()]; }, tick); assert.deepEqual([t2, b2], [tick, a]); ok('voltar no tempo e assistir de novo, com motoristas e explosões em cadeia, dá no mesmo');
   const manchas = await p.evaluate(() => window.boteco.palco.efeitos.explosao.chao.marcas); assert.ok(manchas >= 3); await p.evaluate(() => window.boteco.mudar({})); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.boteco.palco.efeitos.explosao.chao.marcas), 0); assert.equal(await p.evaluate(() => window.boteco.mundo.pessoas.every((x) => x.vida === 100)), true); ok('recomeçar limpa manchas, pedaços e carros queimados'); await p.close();
+}
+/** Uma rodada inteira com a câmera automática andando em cada quadro, até o resultado, e a rodada seguinte. */
+async function inteira() {
+  const p = await pagina(1280, 720, ladeira(5)); await p.click('#iniciar'); await cameraSozinha(p, true);
+  const andar = () => p.evaluate(async () => {
+    const g = window.boteco; for (let i = 0; i < 40 && g.mundo.fase !== 'fim'; i++) { for (let n = 0; n < 10 && g.mundo.fase !== 'fim'; n++) g.partida.passo(); await new Promise(requestAnimationFrame); }
+    if (g.mundo.fase !== 'fim') return false; g.partida.passo(); return true;
+  });
+  while (!await andar()); await p.waitForTimeout(300);
+  const [a, tick, r] = await p.evaluate(() => { const { mundo, partida } = window.boteco; return [mundo.assinatura(), mundo.tick, partida.rodada]; }), m = criarMundo(r); while (m.tick < tick) { m.passo(); m.drenar(); }
+  assert.equal(a, m.assinatura()); assert.ok(await p.isVisible('#resumo')); ok('rodada completa com a câmera automática termina igual à simulação sem tela');
+  await p.click('#mais-uma'); await chegou(p); assert.deepEqual(await p.evaluate(() => { const g = window.boteco; return [g.mundo.t < 1, g.mundo.mortes.length, g.palco.marcasDeSangue]; }), [true, 0, 0]);
+  assert.equal(await p.isVisible('#resumo'), false); ok('a próxima rodada começa limpa'); await p.close();
 }
 /** Como numa página de projeto do GitHub Pages: o HTML sozinho num subcaminho, e 404 para qualquer outra coisa. */
 async function subcaminho() {
@@ -43,6 +56,6 @@ async function subcaminho() {
   await p.goto(url + ladeira(2, 12)); await p.waitForFunction(() => window.boteco); await comecar(p); assert.equal(await p.evaluate(() => window.boteco.partida.rodada.semente), 2);
   await p.reload(); await p.waitForFunction(() => window.boteco); assert.equal(await p.evaluate(() => window.boteco.partida.rodada.semente), 2); await p.goto(`${url}index.html`); await p.waitForFunction(() => window.boteco); assert.deepEqual([...new Set(pedidos.map((x) => x.split('#')[0]))].sort(), ['/bapo-torano/', '/bapo-torano/index.html']); assert.deepEqual(ruins, []); await p.close(); s.close(); s.closeAllConnections(); ok(`num subcaminho estático só o próprio HTML é pedido (${pedidos.length} pedidos), com link direto e recarga funcionando`);
 }
-const partes = { camera, motoristas, tempo, subcaminho }, quais = process.argv.slice(2);
+const partes = { camera, motoristas, tempo, inteira, subcaminho }, quais = process.argv.slice(2);
 await fazer(quais.length ? quais : Object.keys(partes), (n) => partes[n]().catch((e) => { console.log('FALHA', n, e.message); process.exitCode = 1; }));
 assert.deepEqual(rede.filter((u) => !u.startsWith('http://127.0.0.1')), []); assert.deepEqual([...new Set(erros)], []); ok('arquivo aberto direto: sem rede e sem erro no console'); await b.close();

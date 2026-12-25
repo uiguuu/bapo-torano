@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { Cronica } from '../src/jogo/cronica.ts';
 import { MAX_FOTOS } from '../src/jogo/fita.ts';
 import { Partida, type Rodada, rodadaPadrao } from '../src/jogo/partida.ts';
-import { doPerfil } from '../src/sim/perfis.ts';
+import { doPerfil } from './apoio/perfis.ts';
 import { classificar } from '../src/sim/placar.ts';
 import type { Evento } from '../src/sim/tipos.ts';
 
-const RODADA: Rodada = { ...rodadaPadrao('quarteirao', 5), ajustes: doPerfil('intenso') };
+const RODADA: Rodada = { ...rodadaPadrao('ladeira', 5), ajustes: doPerfil('intenso') };
 const abrir = (r: Rodada, acontecer: (e: Evento) => void = () => {}) => { let chegadas = 0; const p = new Partida({ acontecer, chegar: () => { chegadas++; } }); p.comecar(r, true); return { p, chegadas: () => chegadas }; };
 const placar = (p: Partida) => JSON.stringify(classificar(p.mundo.pessoas, p.mundo.mortes).ranking.map((c) => [c.pessoa.nome, c.pontos]));
 
@@ -26,7 +26,7 @@ test('voltar, avançar e andar passo a passo não muda a rodada, nem repete pont
 });
 
 test('a fita tem memória limitada e ainda chega em qualquer ponto', () => {
-  const { p } = abrir({ ...RODADA, mapa: 'boteco', semente: 7, moradores: 26, ajustes: doPerfil('v3') });
+  const { p } = abrir({ ...RODADA, semente: 7, moradores: 40, ajustes: doPerfil('rapido') });
   while (p.mundo.fase !== 'fim') p.passo();
   // Força uma rodada artificialmente longa: só a fita importa aqui.
   p.mundo.fase = 'rotina'; p.mundo.tFim = -1; for (let i = 0; i < 60 * 420; i++) p.passo();

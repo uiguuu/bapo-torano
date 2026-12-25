@@ -1,4 +1,4 @@
-// Abre o Ladeira-v11.html final como arquivo local no Edge e confere o quarteirão: abertura, volta no tempo, busca, câmera, nomes, pixel art e telas.
+// Abre o Ladeira-v11.html final como arquivo local no Edge e confere o bairro: abertura, volta no tempo, busca, câmera, nomes, pixel art e telas.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,13 +13,13 @@ const andar = (p, s) => p.evaluate((s) => { for (let i = Math.round(s * 60); i >
 /** Vai para um passo exato da rodada, parada. */
 const irAoPasso = async (p, tick) => { await p.evaluate((t) => { window.boteco.partida.pausada = true; window.boteco.partida.irPara(t); }, tick); await chegou(p); };
 const semTela = (rodada, tick) => { const m = criarMundo(rodada); while (m.tick < tick) { m.passo(); m.drenar(); } return m.assinatura(); };
-const INTENSO = '#mapa=quarteirao&rodada=5&moradores=120&letalidade=1.5&preparo=0.25&contagio=2.6&teimosia=3&fragilidade=1.8&perigos=1';
+const INTENSO = '#mapa=ladeira&rodada=5&moradores=120&letalidade=1.5&preparo=0.25&contagio=2.6&teimosia=3&fragilidade=1.8&perigos=1';
 
 async function abertura() {
-  const p = await pagina(1600, 900, '#mapa=quarteirao&rodada=8&moradores=120&preparo=0.25&perigos=1&transito=1');
-  let e = await est(p); assert.equal(e.mapa, 'quarteirao'); assert.equal(e.gente, 120); assert.equal(e.preparo, 0.25); assert.match(await p.textContent('#abertura-t'), /Tudo tranquilo/); ok('o endereço abre o quarteirão, com 120 moradores e golpe rápido');
-  await p.click('#iniciar'); assert.equal((await est(p)).mapa, 'quarteirao'); for (const id of ['opcoes', 'achar', 'ficha', 'resumo']) assert.equal(await p.isVisible(`#${id}`), false, `${id} aberto sem pedir`); ok('começa limpo');
-  await p.evaluate(() => { const g = window.boteco; g.mudar({ moradores: 40, rotas: 'novas', ajustes: { ...g.partida.rodada.ajustes, preparo: 1 } }); }); e = await est(p); assert.equal(e.sem, 8); assert.equal(e.preparo, 1); assert.equal(e.gente, 40); assert.match(await p.evaluate(() => location.hash), /mapa=quarteirao&rodada=8&moradores=40&rotas=novas&perigos=1&transito=1$/); ok('ajustes, moradores e rotas repetem a mesma rodada com a troca feita');
+  const p = await pagina(1600, 900, '#mapa=ladeira&rodada=8&moradores=120&preparo=0.25&perigos=1&transito=1');
+  let e = await est(p); assert.equal(e.mapa, 'ladeira'); assert.equal(e.gente, 120); assert.equal(e.preparo, 0.25); assert.match(await p.textContent('#abertura-t'), /Tudo tranquilo/); ok('o endereço abre a ladeira, com 120 moradores e golpe rápido');
+  await p.click('#iniciar'); assert.equal((await est(p)).mapa, 'ladeira'); for (const id of ['opcoes', 'achar', 'ficha', 'resumo']) assert.equal(await p.isVisible(`#${id}`), false, `${id} aberto sem pedir`); ok('começa limpo');
+  await p.evaluate(() => { const g = window.boteco; g.mudar({ moradores: 40, ajustes: { ...g.partida.rodada.ajustes, preparo: 1 } }); }); e = await est(p); assert.equal(e.sem, 8); assert.equal(e.preparo, 1); assert.equal(e.gente, 40); assert.match(await p.evaluate(() => location.hash), /mapa=ladeira&rodada=8&moradores=40&perigos=1&transito=1$/); ok('ajustes e moradores repetem a mesma rodada com a troca feita');
   await p.close();
 }
 
@@ -39,10 +39,11 @@ async function instante() {
 }
 
 async function busca() {
-  const p = await pagina(1600, 900, '#mapa=quarteirao&rodada=8&moradores=120&preparo=0.25'); await p.click('#iniciar'); await andar(p, 30);
+  const p = await pagina(1600, 900, '#mapa=ladeira&rodada=8&moradores=120&preparo=0.25'); await p.click('#iniciar'); await andar(p, 30);
   const nome = await p.evaluate(() => window.boteco.mundo.pessoas[70].nome); await naBarra(p, '#procurar'); await p.fill('#nome', nome.toUpperCase()); assert.equal(await p.textContent('#achados li b'), nome); await p.screenshot({ path: pasta + 'achar.png' });
   await p.press('#nome', 'Enter'); await p.waitForTimeout(900); assert.equal(await p.textContent('#ficha b'), nome); assert.equal(await p.isVisible('#achar'), false);
-  const longe = await p.evaluate(() => { const g = window.boteco, q = g.mundo.pessoas[70], v = g.palco.camera.cam.position.clone().set(q.x, 0, q.z).project(g.palco.camera.cam); return Math.hypot(v.x, v.y); }); assert.ok(longe < 0.35, `câmera longe de quem foi achado: ${longe}`); ok('achar pelo nome seleciona e segue: ' + nome);
+  const longe = () => p.evaluate(() => { const g = window.boteco, q = g.mundo.pessoas[70], c = g.palco.camera.cam, v = c.position.clone().set(q.x, q.y + 0.8, q.z).project(c); return Math.hypot(v.x, v.y); });
+  for (let i = 0; i < 10 && await longe() >= 0.35; i++) await p.waitForTimeout(500); assert.ok(await longe() < 0.35, `câmera longe de quem foi achado: ${await longe()}`); ok('achar pelo nome seleciona e segue: ' + nome);
   await p.close();
 }
 
@@ -71,10 +72,10 @@ async function camera() {
 }
 
 async function turma() {
-  const p = await pagina(1600, 900, '#mapa=boteco&rodada=8');
+  const p = await pagina(1600, 900, '#mapa=ladeira&rodada=8&moradores=40&preparo=0.25');
   await p.fill('#nomes', '<img src=x onerror="document.title=1">\nZé da Live\nBia\nzé da live'); await p.click('#iniciar'); assert.match(await p.textContent('#nomes-aviso'), /^4 nomes/);
   const nomes = await p.evaluate(() => window.boteco.mundo.pessoas.map((q) => q.nome)); assert.equal(nomes.filter((n) => /^(<img|Zé da Live$|Bia$|zé da live 2$)/.test(n)).length, 4);
-  await naBarra(p, '#procurar'); await p.fill('#nome', 'ze da'); assert.equal(await p.locator('#achados li').count(), 2); await p.press('#nome', 'Enter'); assert.equal(await p.textContent('#ficha b'), 'Zé da Live'); await p.keyboard.press('Escape');
+  await naBarra(p, '#procurar'); await p.fill('#nome', 'ze da'); const achados = await p.locator('#achados li b').allTextContents(); assert.deepEqual([...achados].sort(), ['Zé da Live', 'zé da live 2'].sort()); await p.press('#nome', 'Enter'); assert.equal(await p.textContent('#ficha b'), achados[0]); await p.keyboard.press('Escape');
   const ateOFim = () => p.evaluate(() => { const g = window.boteco; while (g.mundo.fase !== 'fim') g.partida.passo(); g.partida.passo(); }); await ateOFim(); await p.waitForTimeout(200);
   assert.ok(await p.isVisible('#resumo')); await p.click('#ver-bairro'); await naBarra(p, '#ver-opcoes'); await p.click('#soma summary'); assert.match(await p.textContent('#soma p'), /^1 rodada somada/); await p.evaluate(() => window.boteco.mudar({})); await ateOFim(); assert.match(await p.textContent('#soma p'), /^1 rodada somada/);
   assert.equal(await p.locator('img').count(), 0); assert.notEqual(await p.title(), '1'); await p.screenshot({ path: pasta + 'turma.png' }); ok('participantes entram como texto puro e a soma não conta a mesma rodada duas vezes');
@@ -86,11 +87,13 @@ async function turma() {
 async function pixel() {
   const p = await pagina(1600, 900, INTENSO + '&t=48'); await p.click('#iniciar'); await chegou(p); await cameraSozinha(p, false); await p.evaluate(() => { const g = window.boteco, c = g.palco.camera; g.partida.pausada = true; c.focar(0, 10, 14); /* sempre o mesmo ponto, longe da beira: o degradê do fundo tem blocos próprios, presos à tela */ }); await p.waitForTimeout(1500);
   const alvo = await p.evaluate(() => { const g = window.boteco, q = g.mundo.pessoas.map((o) => { const v = g.palco.camera.alvo.clone().set(o.x, 0.9, o.z).project(g.palco.camera.cam); return { id: o.id, x: (v.x + 1) * 800, y: (1 - v.y) * 450 }; }).filter((o) => o.x > 300 && o.x < 1200 && o.y > 150 && o.y < 650); return q.sort((a, b) => Math.hypot(a.x - 750, a.y - 400) - Math.hypot(b.x - 750, b.y - 400))[0]; });
-  const tudo = () => p.evaluate(() => { const g = window.boteco, m = g.mundo, c = g.palco.camera; return { tick: m.tick, ass: m.assinatura(), sem: m.semente, x: c.alvo.x, z: +c.alvo.z.toFixed(3), zoom: +c.zoom.toFixed(3), ficha: document.getElementById('ficha').hidden ? '' : document.querySelector('#ficha b').textContent, mortes: m.mortes.length, marcas: g.palco.marcasDeSangue, hash: location.hash, pausada: g.partida.pausada }; });
+  const tudo = () => p.evaluate(() => { const g = window.boteco, m = g.mundo, c = g.palco.camera; return { tick: m.tick, ass: m.assinatura(), sem: m.semente, x: +c.alvo.x.toFixed(3), z: +c.alvo.z.toFixed(3), zoom: +c.zoom.toFixed(3), ficha: document.getElementById('ficha').hidden ? '' : document.querySelector('#ficha b').textContent, mortes: m.mortes.length, marcas: g.palco.marcasDeSangue, hash: location.hash, pausada: g.partida.pausada }; });
   /** Quantos blocos de n por n pixels têm uma cor só, no meio da tela. */
   const blocos = (n) => p.evaluate(async (n) => { const g = window.boteco, gl = g.palco.render.getContext(); g.palco.desenhar(0); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, u = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, u); let melhor = 0;
     for (let ox = 0; ox < n; ox++) for (let oy = 0; oy < n; oy++) { let igual = 0, tot = 0; for (let y = oy + n * 40; y < h - n * 41; y += n * 3) for (let x = ox + n * 40; x < w - n * 41; x += n * 3) { const c = (dx, dy) => { const i = ((y + dy) * w + x + dx) * 4; return u[i] * 65536 + u[i + 1] * 256 + u[i + 2]; }; tot++; if (c(0, 0) === c(n - 1, 0) && c(0, 0) === c(0, n - 1) && c(0, 0) === c(n - 1, n - 1)) igual++; } melhor = Math.max(melhor, igual / tot); } return melhor; }, n);
-  assert.equal(await p.evaluate(() => window.boteco.palco.grossura), 'medio', 'abre em pixel art'); await vestir(p, 'original'); await p.mouse.click(alvo.x, alvo.y); const a = await tudo(); assert.ok(a.ficha); await p.screenshot({ path: pasta + 'estilo-original.png' });
+  assert.equal(await p.evaluate(() => window.boteco.palco.grossura), 'medio', 'abre em pixel art'); await vestir(p, 'original'); await p.mouse.click(alvo.x, alvo.y);
+  for (let antes = NaN, x = 0; x !== antes; [antes, x] = [x, (await tudo()).x]) await p.waitForTimeout(400); // a câmera acaba de deslizar
+  const a = await tudo(); assert.ok(a.ficha); await p.screenshot({ path: pasta + 'estilo-original.png' });
   await vestir(p, 'medio'); await p.waitForTimeout(150); assert.deepEqual(await tudo(), a); assert.ok((await blocos(3)) > 0.999, `blocos ${await blocos(3)}`); await p.screenshot({ path: pasta + 'estilo-pixel.png' });
   await vestir(p, 'original'); assert.deepEqual(await tudo(), a); assert.ok((await blocos(3)) < 0.98); await vestir(p, 'medio'); assert.deepEqual(await tudo(), a); ok('trocar o estilo com a rodada parada não muda tick, estado, câmera, seleção, marcas nem endereço');
   await p.keyboard.press('Escape'); await p.mouse.click(alvo.x, alvo.y); assert.equal((await tudo()).ficha, a.ficha); ok('o clique acerta a mesma pessoa nos dois estilos');

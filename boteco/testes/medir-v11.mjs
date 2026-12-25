@@ -1,6 +1,6 @@
 // Custo de um quadro, com o processador e a placa separados, comparando dois ou mais HTML no mesmo instante da rodada. As páginas ficam abertas juntas e se revezam em blocos curtos,
 // então um programa pesado ao lado atrapalha todas por igual. Só uma trabalha de cada vez.
-// Uso: node testes/medir-v11.mjs nome=caminho.html [nome=caminho.html ...] [--cenas=ladeira,ladeira-perto,patio,patio-perto] [--lento=1,4] [--blocos=10] [--grava=arquivo] [--real]
+// Uso: node testes/medir-v11.mjs nome=caminho.html [nome=caminho.html ...] [--cenas=ladeira,ladeira-perto,vila,vila-perto] [--lento=1,4] [--blocos=10] [--grava=arquivo] [--real]
 // --lento atrasa o processador do navegador tantas vezes. --real mede os quadros exibidos com o jogo andando sozinho, e mostra em que nível o ajuste automático terminou.
 // Dois jeitos de medir o mesmo arquivo de outra forma, pelo nome: "refeita=arquivo.html" refaz a sombra inteira a cada quadro; "nivel1=", "nivel2=" e "nivel3=" prendem o desenho naquele nível de alívio, e "nivel0=" no visual completo.
 import { appendFileSync, mkdirSync } from 'node:fs';
@@ -12,9 +12,9 @@ import { ladeira } from './navegador/endereco.mjs';
 
 const args = process.argv.slice(2), valor = (n, p) => args.find((a) => a.startsWith(`--${n}=`))?.split('=').slice(1).join('=') ?? p;
 const htmls = args.filter((a) => !a.startsWith('--')).map((a) => { const [nome, ...c] = a.split('='); return { nome, url: pathToFileURL(resolve(c.join('='))).href }; });
-const PATIO = '#mapa=patio&rodada=8&moradores=1000&t=30', VILA = '#mapa=vila&rodada=1&t=45';
-const CENAS = { ladeira: [ladeira(124, 66), 0], 'ladeira-perto': [ladeira(124, 66), 9], patio: [PATIO, 0], 'patio-perto': [PATIO, 9], vila: [VILA, 0], 'vila-perto': [VILA, 9] };
-const cenas = valor('cenas', 'ladeira,patio,patio-perto').split(','), lentos = valor('lento', '1').split(',').map(Number), blocos = +valor('blocos', 10), real = args.includes('--real');
+const VILA = '#mapa=vila&rodada=1&t=45';
+const CENAS = { ladeira: [ladeira(124, 66), 0], 'ladeira-perto': [ladeira(124, 66), 9], vila: [VILA, 0], 'vila-perto': [VILA, 9] };
+const cenas = valor('cenas', 'ladeira,vila,vila-perto').split(','), lentos = valor('lento', '1').split(',').map(Number), blocos = +valor('blocos', 10), real = args.includes('--real');
 const pasta = fileURLToPath(new URL('../medicoes/v11/dados/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const mediana = (v) => { const o = v.filter((x) => x !== null).sort((a, b) => a - b); return o.length ? o[Math.floor(o.length / 2)] : null; };
 

@@ -6,12 +6,12 @@ import { Cronica } from '../../src/jogo/cronica.ts';
 import { escreverEndereco } from '../../src/jogo/endereco.ts';
 import { criarMundo, rodadaPadrao } from '../../src/jogo/partida.ts';
 import { fotografar, revelar } from '../../src/sim/foto.ts';
-import { doPerfil, type Perfil } from '../../src/sim/perfis.ts';
+import { doPerfil, type Perfil } from './perfis.ts';
 import type { TipoEvento } from '../../src/sim/tipos.ts';
 import { titulo } from './anotacoes.ts';
 import { Fiscal } from './fiscal.ts';
 
-export interface CasoLadeira { s: number; perfil: Perfil['id']; moradores: number }
+export interface CasoLadeira { s: number; perfil: Perfil; moradores: number }
 export type AuditadaLadeira = ReturnType<typeof auditar>;
 export const LIMITE = 480;
 /** Foto 10 s depois do primeiro golpe, conferida 15 s adiante. */

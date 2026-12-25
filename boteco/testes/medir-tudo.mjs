@@ -2,7 +2,7 @@
 // Mede a abertura, o tempo de cada quadro, o tempo da placa e o FPS na tela. No fim diz quantas vezes melhorou e guarda tudo em medicoes/v11/.
 // Palavras que podem vir depois do comando, todas opcionais, sem traços nem vírgulas, que o PowerShell troca:
 //   curto                       só para ver se funciona; os números não valem
-//   cenas=ladeira+vila+patio    lugares; o pátio, com 1000, é o único cheio que a V10 também tem
+//   cenas=ladeira+vila+patio    lugares; o pátio, com 1000, só existe nas versões antigas
 //   lento=1+4  partes=abertura+quadro+fps    quantas vezes atrasar o processador, e o que medir
 //   v10=arquivo.html  inicial=arquivo.html  agora=arquivo.html
 import { execFileSync } from 'node:child_process';
@@ -150,10 +150,13 @@ async function medirLugar(b, versoes, chave) {
   const abrir = async (v) => {
     const aba = await pagina(b, v, lugar.endereco, 1, false); await aba.p.waitForFunction(() => window.boteco && window.boteco.pronto !== false);
     await aba.p.evaluate(() => { window.__freio.preso = true; }); await aba.p.click('#iniciar');
+    // Um lugar que a versão não tem abre outro no lugar dele, e a comparação não valeria.
+    if (await aba.p.evaluate(() => window.boteco.partida.rodada.mapa) !== chave) { dizer(`Aviso: ${v.nome} não tem ${lugar.nome} e fica de fora desta parte.`); await aba.fechar(); return; }
     abertas.push({ ...aba, nome: v.nome, assinatura: await aba.p.evaluate(posicionar, [lugar.t, 0]) });
   };
-  for (const v of versoes) if (chave !== 'vila' || v.nome !== 'V10') await abrir(v); // a V10 não tem a Vila
-  // Se o bairro mudou desde a V11 inicial, a rodada é outra e a comparação não vale. Entra a V11 leve de 24/12, com o mesmo bairro da inicial.
+  for (const v of versoes) await abrir(v);
+  if (!abertas.length) throw new Error('nenhuma versão tem este lugar');
+  // Se o bairro ou as regras mudaram desde a V11 inicial, a rodada é outra e a comparação não vale. Entra a V11 leve de 24/12, com o mesmo bairro da inicial.
   if (abertas.length > 1 && abertas.at(-1).assinatura !== abertas[0].assinatura) {
     const arquivo = doGit(LEVE, 'Ladeira-v11.html', 'leve'); if (arquivo) { await abrir({ nome: 'V11 leve', url: pathToFileURL(arquivo).href }); abertas.splice(-2, 2, ...abertas.slice(-2).reverse()); }
   }
@@ -187,7 +190,7 @@ function contarTudo(dados) {
   }
   for (const l of dados.lugares) {
     const onde = `${l.lugar}, ${l.vista}, ${ritmo(l.lento)}`, peso = ['ms', 1, 'mais leve', 'mais pesado']; titulo(onde); let frases = [], fps = '';
-    if ((l.quadro ?? l.fps)?.some((m) => m.outraRodada)) dizer('  O bairro de agora é outro. Ele aparece aqui, mas quem é comparada é a V11 leve, de 24/12, que tem o bairro da inicial.');
+    if ((l.quadro ?? l.fps)?.some((m) => m.outraRodada)) dizer('  A rodada de agora é outra. Ela aparece aqui, mas quem é comparada é a V11 leve, de 24/12, que joga a mesma da inicial.');
     if (l.quadro) {
       frases = comparar('quadro inteiro', de(l.quadro, 'quadro'), ...peso); comparar('só processador', de(l.quadro, 'processador'), ...peso);
       if (l.quadro.every((m) => m.vezes.some((v) => v.placa))) comparar('só placa', de(l.quadro, 'placa'), ...peso); else dizer('  só placa: este navegador não informa');

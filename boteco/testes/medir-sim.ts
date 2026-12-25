@@ -7,8 +7,8 @@ const semente = Number(process.argv[2]) || PLANO.semente, linhas: LinhaNode[] = 
 /** Memória viva em MB, depois de limpar o que sobrou. Precisa de --expose-gc. */
 const memoria = () => { globalThis.gc!(); const u = process.memoryUsage(); return (u.heapUsed + u.arrayBuffers) / 2 ** 20; };
 
-criarMundo(semente, null).passo(); // carrega o código antes, para não entrar na conta de memória
-for (const carga of [null, ...PLANO.cargas]) {
+criarMundo(semente, 'ladeira').passo(); // carrega o código antes, para não entrar na conta de memória
+for (const carga of PLANO.cargas) {
   const antes = memoria(), m = criarMundo(semente, carga);
   await aquecer(m, PLANO.aquecimento, () => {});
   const medida = await medirSimulacao(m, PLANO, () => {});

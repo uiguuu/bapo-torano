@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MAXIMO, MINIMO } from '../src/sim/bairro/povoar.ts';
 import { LADEIRA } from '../src/sim/ladeira/ladeira.ts';
+import { criarMundo } from '../src/jogo/partida.ts';
 import { Mundo } from '../src/sim/mundo.ts';
 import { DEGRAU } from '../src/sim/relevo.ts';
 import { chao } from './apoio/mapa.ts';
+import { calmo, rodada } from './apoio/rodar.ts';
 
 const b = LADEIRA.bairro!, CENTRO: [number, number] = [2, 9.8];
 
@@ -41,4 +43,26 @@ test('os caminhos calculados nunca pulam uma beirada', () => {
       x = rota[k]; z = rota[k + 1];
     }
   }
+});
+
+test('parede fechada bloqueia a visão; porta e vidraça não, mas a vidraça não deixa bater', () => {
+  assert.equal(LADEIRA.enxerga(-16, -4, -16, -6), false, 'fundo da padaria'); assert.equal(LADEIRA.enxerga(-10, 13.5, -14, 17), false, 'esquina da oficina');
+  assert.equal(LADEIRA.enxerga(-3, 2.95, -5, 2.95), true, 'porta do bar para o largo'); assert.equal(LADEIRA.enxerga(17.9, 13.6, 17.9, 15.6), true, 'porta do mercadinho');
+  const v = LADEIRA.vidros[7], x = (v.x0 + v.x1) / 2, m = new Mundo(1, { planta: LADEIRA });
+  assert.equal(LADEIRA.enxerga(x, 13.6, x, 15.6), true, 'a vitrine deixa ver'); assert.equal(m.alcanca(x, 13.6, x, 15.6), false, 'e não deixa bater');
+});
+
+test('sem liberar a desavença a ladeira circula e ninguém briga', () => {
+  const m = calmo(5, {}, 100), estiveram = b.regioes.map(() => new Set<number>());
+  for (let i = 0; i < 60 * 150; i++) { m.passo(); m.drenar(); if (i % 30 === 0) m.pessoas.forEach((p) => estiveram[p.regiao].add(p.id)); }
+  assert.equal(m.fase, 'rotina'); assert.equal(m.contagem.golpes + m.contagem.arremessos, 0);
+  const mudaram = m.pessoas.filter((p) => estiveram.filter((r) => r.has(p.id)).length > 1).length; assert.ok(mudaram > 40, `só ${mudaram} mudaram de lugar`);
+  for (const [i, r] of estiveram.entries()) assert.ok(r.size > 1, `ninguém passou por ${b.regioes[i].nome}`);
+});
+
+test('recomeçar no meio da confusão devolve gente e móveis inteiros', () => {
+  const r = rodada(8, { arremesso: 3 }), novo = criarMundo(r), m = criarMundo(r);
+  while (m.contagem.garrafas < 1 && m.fase !== 'fim') m.passo();
+  assert.ok(m.contagem.golpes > 0 || m.contagem.garrafas > 0); const outra = criarMundo(r); assert.equal(outra.assinatura(), novo.assinatura());
+  assert.ok(outra.pessoas.every((p) => p.vida === 100 && !p.envolvido)); assert.ok(outra.objetos.every((o) => o.estado === 'pe'));
 });

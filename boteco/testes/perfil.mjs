@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { NAVEGADOR } from './navegador/abrir.mjs';
-const [html, endereco = '#mapa=patio&rodada=8&moradores=1000&t=30', metros = '0', quadros = '200'] = process.argv.slice(2), b = await chromium.launch(NAVEGADOR), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+const [html, endereco = '#mapa=vila&rodada=1&t=45', metros = '0', quadros = '200'] = process.argv.slice(2), b = await chromium.launch(NAVEGADOR), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 await p.goto(pathToFileURL(resolve(html)).href + endereco); await p.waitForFunction(() => window.boteco); await p.waitForTimeout(300); await p.click('#iniciar'); await p.waitForFunction(() => window.boteco.mundo.t > 20 && !window.boteco.partida.procurando, null, { timeout: 90000 });
 await p.evaluate(async () => { window.requestAnimationFrame = () => 0; await new Promise((ok) => setTimeout(ok, 100)); });
 const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 200 }); await c.send('Profiler.start');

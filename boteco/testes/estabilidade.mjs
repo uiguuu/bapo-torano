@@ -6,13 +6,14 @@
 // Isso não é vazamento: a lista de variações é finita. Vazamento seria o mesmo programa nascer duas vezes, ou a conta passar do TETO, e é isso que o teste cobra.
 import assert from 'node:assert/strict';
 import { abrirBoteco } from './navegador/abrir.mjs';
-import { QUARTEIRAO, umaVolta } from './navegador/volta.mjs';
+import { ladeira } from './navegador/endereco.mjs';
+import { umaVolta } from './navegador/volta.mjs';
 
 /** A prova longa, com 96 voltas em três páginas, parou em 47 programas (medicoes/v10/estabilidade.txt). A folga é para uma ou outra variação rara. */
 const TETO = 50, AQUECER = 2;
 const voltas = Number(process.argv[2] ?? 8), paginas = Number(process.argv[3] ?? 2), { b, pagina, erros, rede } = await abrirBoteco();
 async function maratona(k) {
-  const p = await pagina(1280, 720, QUARTEIRAO); await p.click('#iniciar'); const cdp = await p.context().newCDPSession(p); await cdp.send('HeapProfiler.enable'); const conhecidos = new Set(), historia = [];
+  const p = await pagina(1280, 720, ladeira(1)); await p.click('#iniciar'); const cdp = await p.context().newCDPSession(p); await cdp.send('HeapProfiler.enable'); const conhecidos = new Set(), historia = [];
   const medir = async () => {
     await p.waitForTimeout(150); await cdp.send('HeapProfiler.collectGarbage'); const { usedSize } = await cdp.send('Runtime.getHeapUsage'), { nodes, jsEventListeners } = await cdp.send('Memory.getDOMCounters');
     const g = await p.evaluate(() => { const i = window.boteco.palco.render.info; return { geometrias: i.memory.geometries, texturas: i.memory.textures, chaves: i.programs.map((x) => x.cacheKey), telas: document.querySelectorAll('canvas').length }; });

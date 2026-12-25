@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { escreverEndereco, lerEndereco } from '../src/jogo/endereco.ts';
 import { Cronica } from '../src/jogo/cronica.ts';
-import { Partida, type Rodada, rodadaPadrao } from '../src/jogo/partida.ts';
+import { LOTACAO, Partida, type Rodada, rodadaPadrao } from '../src/jogo/partida.ts';
 import { resumir } from '../src/medicao/estatistica.ts';
 import { arco, cosseno, expo, sen } from '../src/sim/contas.ts';
 import { AJUSTES_PADRAO } from '../src/sim/parametros.ts';
 import type { Evento } from '../src/sim/tipos.ts';
 
-const RODADA: Rodada = rodadaPadrao('boteco', 8);
+const RODADA: Rodada = rodadaPadrao('ladeira', 8);
 const nova = () => { const p = new Partida({ acontecer: () => {}, chegar: () => {} }); p.comecar(RODADA, true); return p; };
 
 test('o ritmo do monitor não muda a rodada', () => {
@@ -36,15 +36,21 @@ test('pausa congela, velocidade só muda o ritmo e repetir começa do zero', () 
 });
 
 test('o endereço guarda a rodada inteira e ignora valores estranhos', () => {
-  const r: Rodada = { mapa: 'quarteirao', semente: 42, ajustes: { ...AJUSTES_PADRAO, forca: 1.7, agarrao: 0, preparo: 0.25 }, moradores: 100, rotas: 'novas', ensaio: null };
+  const r: Rodada = { mapa: 'ladeira', semente: 42, ajustes: { ...AJUSTES_PADRAO, forca: 1.7, agarrao: 0, preparo: 0.25 }, moradores: 100, ensaio: null };
   assert.deepEqual(lerEndereco(escreverEndereco(r, 61.5)), { rodada: r, t: 61.5 });
-  assert.equal(escreverEndereco(RODADA), '#mapa=boteco&rodada=8');
-  const ruim = lerEndereco('#mapa=marte&rodada=abc&forca=99&coragem=xis&habitantes=999999&t=-3');
-  assert.deepEqual(ruim, { rodada: { mapa: 'patio', semente: null, ajustes: { ...AJUSTES_PADRAO, forca: 2.5 }, moradores: 1000, rotas: 'natural', ensaio: null }, t: null });
-  // Endereços da versão 3 continuam valendo, com o tempo de golpe dela.
-  assert.deepEqual(lerEndereco('#rodada=8').rodada, RODADA);
-  assert.equal(lerEndereco('#rodada=8&habitantes=250').rodada.mapa, 'patio');
-  const aberto = lerEndereco('').rodada; assert.equal(aberto.mapa, 'ladeira'); assert.equal(aberto.ajustes.preparo, 0.25);
+  for (const mapa of ['ladeira', 'vila'] as const) assert.deepEqual(lerEndereco(escreverEndereco(rodadaPadrao(mapa, 7))), { rodada: rodadaPadrao(mapa, 7), t: null });
+  const ruim = lerEndereco('#mapa=ladeira&rodada=abc&forca=99&coragem=xis&moradores=999999&t=-3');
+  assert.deepEqual(ruim, { rodada: { mapa: 'ladeira', semente: null, ajustes: { ...AJUSTES_PADRAO, forca: 2.5 }, moradores: LOTACAO.ladeira.max, ensaio: null }, t: null });
+  assert.deepEqual(lerEndereco('').rodada, { ...rodadaPadrao('ladeira', 1), semente: null });
+});
+
+test('endereço antigo, com mapa ou chave que saiu do jogo, abre a ladeira normalmente', () => {
+  for (const mapa of ['boteco', 'quarteirao', 'patio']) assert.deepEqual(lerEndereco(`#mapa=${mapa}&rodada=8&moradores=60&preparo=1&t=20`), { rodada: rodadaPadrao('ladeira', 8), t: null }, mapa);
+  // Da versão 3, sem mapa: era o boteco. habitantes era o pátio.
+  for (const velho of ['#rodada=8', '#rodada=8&habitantes=250', '#rodada=8&agressividade=1.8']) assert.deepEqual(lerEndereco(velho).rodada, rodadaPadrao('ladeira', 8), velho);
+  const chaves = '&briga=1&espalha=1&motoristas=1&rotas=novas', novo = '#mapa=ladeira&rodada=5&moradores=120&preparo=0.25&contagio=2.6&t=30';
+  assert.deepEqual(lerEndereco(novo + chaves), lerEndereco(novo)); assert.deepEqual(lerEndereco(`${novo}&briga=0&motoristas=0`), lerEndereco(novo));
+  assert.ok(!/briga|espalha|motoristas|rotas/.test(escreverEndereco(lerEndereco(novo + chaves).rodada as Rodada)));
 });
 
 test('uma rodada comprida com mil pessoas cabe inteira na crônica', () => {

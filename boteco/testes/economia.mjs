@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { abrirBoteco } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../medicoes/v7/', import.meta.url)); mkdirSync(pasta, { recursive: true });
-const { b, pagina, erros } = await abrirBoteco(), p = await pagina(1280, 720, '#mapa=boteco&rodada=8'), r = await p.evaluate(() => window.boteco.comparar('economia')); await b.close(); assert.deepEqual(erros, []);
+const { b, pagina, erros } = await abrirBoteco(), p = await pagina(1280, 720, '#mapa=ladeira&rodada=8'), r = await p.evaluate(() => window.boteco.comparar('economia')); await b.close(); assert.deepEqual(erros, []);
 writeFileSync(`${pasta}economia.json`, JSON.stringify(r, null, 2));
 const n = (v, c = 2) => v.toFixed(c).replace('.', ','), f = (x) => (x ? `${n(x.mediana)} (${n(x.min)} a ${n(x.max)})` : 'indisponível'), mil = (v) => v.toLocaleString('pt-BR');
 const linhas = r.cenas.flatMap((c) => [['antes', c.semEconomia], ['depois', c.comEconomia]].map(([nome, l]) => `| ${c.cena} | ${nome} | ${mil(l.triangulos)} | ${l.chamadas} | ${f(l.cpu)} | ${f(l.gpu)} | ${f(l.completo)} |`));

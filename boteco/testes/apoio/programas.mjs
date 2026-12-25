@@ -1,7 +1,8 @@
 // Diz quais programas da placa nascem em cada volta do teste de estabilidade, e de que material. Uso: node testes/apoio/programas.mjs [voltas] [primeira]
 import { abrirBoteco } from '../navegador/abrir.mjs';
-import { QUARTEIRAO, umaVolta } from '../navegador/volta.mjs';
-const voltas = Number(process.argv[2] ?? 6), primeira = Number(process.argv[3] ?? 1), { b, pagina } = await abrirBoteco(), p = await pagina(1280, 720, QUARTEIRAO); await p.click('#iniciar');
+import { ladeira } from '../navegador/endereco.mjs';
+import { umaVolta } from '../navegador/volta.mjs';
+const voltas = Number(process.argv[2] ?? 6), primeira = Number(process.argv[3] ?? 1), { b, pagina } = await abrirBoteco(), p = await pagina(1280, 720, ladeira(1)); await p.click('#iniciar');
 const lista = () => p.evaluate(() => window.boteco.palco.render.info.programs.map((x) => [x.id, x.name, x.usedTimes, x.cacheKey]));
 let antes = new Map();
 for (let i = 0; i < voltas; i++) {

@@ -4,10 +4,9 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { digital, lerCodigo } from './apoio/codigo.ts';
 import { ESCOLHIDAS } from './apoio/escolhidas.ts';
-import { DEMONSTRACOES } from './apoio/demonstracoes.ts';
+import { demonstracao, DEMONSTRACOES } from './apoio/demonstracoes.ts';
 import { escreverEndereco } from '../src/jogo/endereco.ts';
-import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
-import { doPerfil } from '../src/sim/perfis.ts';
+import { criarMundo } from '../src/jogo/partida.ts';
 import { abrirBoteco, cameraSozinha, chegou, fazer, naBarra } from './navegador/abrir.mjs';
 
 const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
@@ -26,8 +25,8 @@ async function abertura() {
 
 /** Cada demonstração vai até o fim, pelo endereço: aviso no resultado e nada na soma. */
 async function soma() {
-  await Promise.all(Object.entries(DEMONSTRACOES).map(async ([nome, d]) => {
-    const p = await pagina(1280, 720, escreverEndereco({ ...rodadaPadrao('ladeira', d.semente), ajustes: doPerfil(d.perfil), ensaio: nome })); await p.click('#iniciar');
+  await Promise.all(Object.keys(DEMONSTRACOES).map(async (nome) => {
+    const p = await pagina(1280, 720, escreverEndereco(demonstracao(nome))); await p.click('#iniciar');
     for (let fim = false; !fim;) fim = await p.evaluate(() => { const g = window.boteco; for (let n = 0; n < 1200 && g.mundo.fase !== 'fim'; n++) g.partida.passo(); if (g.mundo.fase !== 'fim') return false; g.partida.passo(); return true; });
     await p.waitForTimeout(200); assert.ok(await p.isVisible('#resumo'), nome); assert.ok(await p.evaluate(() => document.getElementById('barra').offsetHeight < 60), 'a barra quebrou linha em 1280'); await p.screenshot({ path: `${pasta}resumo-${nome}.png` });
     assert.match(await p.evaluate(() => document.querySelector('#soma p')?.textContent ?? ''), /vão somando/); assert.match(await p.textContent('#resumo'), /provocada/i); await p.close();
@@ -41,7 +40,7 @@ async function revisao() {
 
 /** Fogo aceso, bombeiros em cena, volta para antes deles com um bombeiro selecionado e seguido. */
 async function fogo() {
-  const p = await pagina(1600, 900, '#mapa=ladeira&rodada=2&moradores=120&letalidade=1.2&preparo=0.25&contagio=1.6&teimosia=1.6&fragilidade=1.3&perigos=1&transito=1&demonstracao=incendio'); await p.click('#iniciar'); await andar(p, 39); await p.keyboard.press('Space'); let e = await est(p); assert.equal(e.gente, 122);
+  const p = await pagina(1600, 900, escreverEndereco(demonstracao('incendio'))); await p.click('#iniciar'); await p.evaluate(() => { const g = window.boteco; while (g.mundo.pessoas.length < 122 && g.mundo.t < 120) g.partida.passo(); }); await andar(p, 4); await p.keyboard.press('Space'); let e = await est(p); assert.equal(e.gente, 122);
   await naBarra(p, '#procurar'); await p.fill('#nome', 'esguicho'); await p.press('#nome', 'Enter'); assert.equal(await p.textContent('#ficha b'), 'Cabo Esguicho'); await p.waitForTimeout(700); await p.screenshot({ path: pasta + 'bombeiro.png' });
   for (let i = 0; i < 2; i++) { await p.evaluate(() => { const { partida: q } = window.boteco; q.irPara(q.mundo.tick - 600); }); await chegou(p); await p.waitForTimeout(300); } await p.waitForTimeout(300); e = await est(p); assert.equal(e.gente, 120, `${e.gente} pessoas em ${e.t}`); await p.screenshot({ path: pasta + 'fogo-antes.png' }); await naBarra(p, '#nova'); await p.waitForTimeout(200); assert.equal((await est(p)).gente, 120); ok('voltar para antes dos bombeiros com um deles selecionado não quebra nada'); await p.close();
 }

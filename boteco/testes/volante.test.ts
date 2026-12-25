@@ -1,4 +1,4 @@
-// Moradores ao volante, versão 7: as situações normais e as piores, uma de cada vez, sempre com as conferências do fiscal.
+// Moradores ao volante: as situações normais e as piores, uma de cada vez, sempre com as conferências do fiscal.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
@@ -6,7 +6,6 @@ import { explodir } from '../src/sim/ambiente/explosao.ts';
 import { capotar, perderControle } from '../src/sim/ambiente/colisao.ts';
 import { fotografar, revelar } from '../src/sim/foto.ts';
 import type { Mundo } from '../src/sim/mundo.ts';
-import { LADEIRA_V6, LADEIRA_V7 } from '../src/sim/perfis.ts';
 import { machucar } from '../src/sim/regras/ferimentos.ts';
 import { fugir } from '../src/sim/regras/fuga.ts';
 import { pontos } from '../src/sim/regras/bagunca.ts';
@@ -24,11 +23,6 @@ function rua(semente = 5) {
 const matar = (m: Mundo, p: Pessoa, autor: number, causa: 'tiro' | 'batida' | 'explosao') => { p.vida = 1; p.trauma = 999; machucar(m, p, 50, causa, autor); assert.equal(p.estado, 'morto'); };
 const rodando = (m: Mundo) => m.carros.find((c) => c.estado === 'andando' && c.x > -12 && c.x < 8 && motorista(m, c))!;
 const dentro = (m: Mundo) => m.pessoas.filter((p) => p.carona.em >= 0);
-
-test('a ladeira abre com motoristas; ligar isso nos outros mapas não muda nada', () => {
-  assert.deepEqual(rodadaPadrao('ladeira', 1).ajustes, LADEIRA_V7); assert.deepEqual({ ...LADEIRA_V7, motoristas: 0 }, LADEIRA_V6);
-  for (const mapa of ['quarteirao', 'boteco'] as const) { const r = rodadaPadrao(mapa, 8), a = criarMundo(r), b = criarMundo({ ...r, ajustes: { ...r.ajustes, motoristas: 1 } }); for (let i = 0; i < 60 * 30; i++) { a.passo(); b.passo(); } assert.equal(a.assinatura(), b.assinatura(), mapa); }
-});
 
 test('a rua amanhece com três motoristas, um passageiro e carros vazios nas vagas, sem ninguém a mais', () => {
   for (let s = 1; s <= 12; s++) {
