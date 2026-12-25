@@ -1,4 +1,4 @@
-import { viaDe, viasDe } from '../src/sim/ambiente/faixa.ts';
+import { viaDe } from '../src/sim/ambiente/faixa.ts';
 import { acender } from '../src/sim/fogo/chama.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -35,7 +35,7 @@ for (const s of [2, 5]) test(`nada impossível acontece em 60 segundos da rodada
   const m = mundoDaVila(s), f = new Fiscal(m); while (m.t < 60) f.passo(); assert.ok(m.registro.length > 0); assert.ok(f.travados.length < 12, JSON.stringify(f.travados.slice(0, 12)));
 });
 test('as duas avenidas têm trânsito, cada carro na sua', () => {
-  const m = mundoDaVila(3), vias = viasDe(m), rodou = vias.map(() => new Set<number>()); assert.equal(vias.length, 2);
+  const m = mundoDaVila(3), vias = m.planta.vias, rodou = vias.map(() => new Set<number>()); assert.equal(vias.length, 2);
   const nasceu = m.carros.map((c) => vias.indexOf(viaDe(m, c)));
   while (m.t < 12) { m.passo(); for (const c of m.carros) { const v = vias.indexOf(viaDe(m, c)); assert.equal(v, nasceu[c.id]); if (c.estado === 'andando') { rodou[v].add(c.id); assert.ok(Math.abs(c.z - vias[v].pista - 1) < 3.3, `carro ${c.id} em z ${c.z}`); } } }
   for (const r of rodou) assert.ok(r.size >= 3);

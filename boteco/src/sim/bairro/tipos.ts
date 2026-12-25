@@ -26,16 +26,22 @@ export interface Trecho extends Ret { baixa: boolean; eixo: 'x' | 'z' }
 /** Vidraça no meio de uma parede. O estado de cada uma fica no Mundo, na mesma ordem. */
 export interface Vidraca extends Ret { eixo: 'x' | 'z'; /** Regiões que passam a ter mais uma saída se ela quebrar. */ liga: number[] }
 
-/** A rua dos carros. O sentido é sempre +x. */
+/** Uma avenida. O sentido dos carros é sempre +x. */
 export interface Via {
   /** Meio da faixa e velocidade de cruzeiro. */
   pista: number; velocidade: number;
   /** Segundos entre um carro e o próximo, e quantos cabem no mapa ao mesmo tempo. */
   intervalo: readonly [number, number]; carros: number;
-  /** Meio do caminho de quem desvia de um corpo ou de uma batida. Sem isto, o carro só espera. */
-  contorno?: number;
-  /** Só onde há mais de uma avenida: distância até a primeira, vagas, onde os carros amanhecem rodando e quantos carros andando valem por um na vontade de passear. */
-  dz?: number; vagas?: readonly number[]; rodando?: readonly number[]; folga?: number;
+  /** Meio do caminho de quem desvia de um corpo ou de uma batida. */
+  contorno: number;
+  /** Distância até a primeira avenida, no eixo z. */
+  dz: number;
+  /** Vagas do lado de lá da rua, longe da faixa, dos botijões e dos carros que nunca saem do lugar. O x é o meio do carro, com espaço na frente e atrás para entrar e sair de bico. */
+  vagas: readonly number[];
+  /** Onde os carros amanhecem rodando. */
+  rodando: readonly number[];
+  /** Quantos carros andando valem por um na vontade de passear. */
+  folga: number;
 }
 
 export interface Bairro {
@@ -46,8 +52,8 @@ export interface Bairro {
   refugios: readonly (Ponto & { regiao: number })[];
   /** Pista de carros, fora da faixa: dá para atravessar, mas quem está com calma prefere a faixa. */
   rua: Limite; faixas: readonly Limite[];
-  /** Todas as avenidas, quando há mais de uma. */
-  ruas?: readonly Limite[];
+  /** Todas as avenidas. A primeira é rua. */
+  ruas: readonly Limite[];
   /** Quem pode morar aqui além do elenco do bar. Sem isto, os vizinhos de sempre. */
   moradores?: readonly Ficha[];
   /** Onde nasce quem começa a caminho de algum lugar. */

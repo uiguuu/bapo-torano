@@ -17,7 +17,7 @@ const calma = (m: Mundo, vagas: Vagas, i: number) => !m.gentePerto.perto(vagas.x
 
 /** Antes do pedal, em todo passo com o carro andando. */
 export function conduzir(m: Mundo, c: Carro): void {
-  const via = viaDe(m, c), { contorno = c.faixa } = via, vagas = vagasDe(via);
+  const via = viaDe(m, c), { contorno } = via, vagas = vagasDe(via);
   // Rua fechada dos dois lados: larga o carro ali mesmo e desce.
   if (c.tBloqueado > MANOBRA.abandona && fechado(m, c)) { c.estado = 'parado'; c.vx = c.vz = 0; return; }
   if (c.destino < 0 && c.voltas <= 0 && !c.manobra && m.tick % 20 === 0) { const l = vagas.x.map((_, i) => i).filter((i) => vagas.x[i] > c.x + MANOBRA.faixaDeLado * 0.7 && livreAte(m, c, vagas, i) && calma(m, vagas, i)); if (l.length) { c.destino = m.rng.um(l); c.parar = vagas.x[c.destino]; } }
@@ -41,7 +41,7 @@ export function aoParar(c: Carro): void { c.vaga = c.destino; c.destino = -1; c.
 /** O caminho está livre para sair da vaga? Olha quem vem atrás e quem está logo à frente. */
 const podeSair = (m: Mundo, c: Carro) => !m.carros.some((o) => o !== c && mesmaVia(m, o, c) && (o.estado === 'andando' || o.estado === 'desgovernado') && o.x > c.x - 9 && o.x < c.x + 3.5);
 function partir(m: Mundo, c: Carro): void {
-  const { contorno = c.faixa } = viaDe(m, c); Object.assign(c, { estado: 'andando', vaga: -1, destino: -1, parar: Infinity, manobra: true, faixa: contorno, vx: 0.4, vz: 0, giro: 0, tomb: 0, ptomb: 0, autor: -1, tBloqueado: 0, voltas: c.fuga ? 1 + m.rng.int(2) : m.rng.chance(0.55) ? 1 : 0 });
+  const { contorno } = viaDe(m, c); Object.assign(c, { estado: 'andando', vaga: -1, destino: -1, parar: Infinity, manobra: true, faixa: contorno, vx: 0.4, vz: 0, giro: 0, tomb: 0, ptomb: 0, autor: -1, tBloqueado: 0, voltas: c.fuga ? 1 + m.rng.int(2) : m.rng.chance(0.55) ? 1 : 0 });
   m.evento('partiu', c.lugares[0], -1, { x: c.x, y: c.y + 0.4, z: c.z, forca: c.fuga ? 1 : 0 });
 }
 

@@ -1,5 +1,4 @@
 import type { Carro } from '../ambiente/carro.ts';
-import { viaDe } from '../ambiente/faixa.ts';
 import { calmo, hostil } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { largar, levantar } from '../regras/corpo.ts';
@@ -13,7 +12,7 @@ const PASSEIO = { ate: 12, vontade: [0.55, 0.4, 0.14, 0.03], carona: 0.7, espera
 const FUGA = { ate: 7.5, vontade: 0.5, junto: 0.6, rodando: 5 } as const;
 
 /** Onde cabem mais carros, cada um pesa menos na conta. */
-const andando = (m: Mundo) => Math.floor(m.carros.reduce((n, c) => n + (c.tipo === 'comum' && c.lugares[0] >= 0 ? 1 : 0), 0) / (viaDe(m).folga ?? 1));
+const andando = (m: Mundo) => Math.floor(m.carros.reduce((n, c) => n + (c.tipo === 'comum' && c.lugares[0] >= 0 ? 1 : 0), 0) / m.planta.vias[0].folga);
 /** Tem as pernas e as mãos livres para isso. Quem trabalha não larga o posto, e quem cuida de rodas não larga as rodas. */
 const pode = (m: Mundo, p: Pessoa) => p.carona.quer < 0 && p.carona.em < 0 && p.sentadoEm < 0 && p.papel !== 'atendente' && p.papel !== 'bombeiro' && p.papel !== 'dono' && p.papel !== 'garcom' && p.rodas.em < 0 && p.rodas.empurra < 0 && p.rodas.dona < 0;
 

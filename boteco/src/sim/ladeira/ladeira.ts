@@ -57,11 +57,11 @@ export const LADEIRA: Planta = construir({
     ...AO_LONGO.flatMap((x) => [passagem(x, RUA_Z.z0, CALCADA_N, RUA), passagem(x === 10 ? 12.3 : x, RUA_Z.z1, RUA, CALCADA_S)]),
     ...[-10, -5, 0, 4].map((x) => passagem(x, 14.4, CALCADA_S, RAMPA)), ...[6.6, 10.4].map((x) => passagem(x, 14.4, CALCADA_S, PRACA)), ...[16, 20, 24].map((z) => passagem(5, z, RAMPA, PRACA)),
   ],
-  rua: { x0: -24, x1: 24, ...RUA_Z }, faixas: [{ x0: -13.2, x1: -10.4, ...RUA_Z }, { x0: 12.6, x1: 15.8, ...RUA_Z }],
+  ruas: [{ x0: -24, x1: 24, ...RUA_Z }], faixas: [{ x0: -13.2, x1: -10.4, ...RUA_Z }, { x0: 12.6, x1: 15.8, ...RUA_Z }],
   rodados: [
     { tipo: 'cadeira', x: -8.4, z: 5.5, dir: Math.PI / 2, acompanhada: true }, { tipo: 'cadeira', x: 9.6, z: 15.4, dir: Math.PI },
     { tipo: 'carrinho', x: 13.3, z: 15.3, dir: 0 }, { tipo: 'carrinho', x: 14.0, z: 15.3, dir: 0 }, { tipo: 'carrinho', x: 1.4, z: 18.6, dir: Math.PI / 2 }, { tipo: 'carrinho', x: -8.0, z: 20.0, dir: Math.PI / 2 },
   ],
-  via: { pista: 8.2, velocidade: 7.6, intervalo: [2, 7], carros: 4, contorno: 9.8 },
+  vias: [{ pista: 8.2, velocidade: 7.6, intervalo: [2, 7], carros: 4, contorno: 9.8, dz: 0, vagas: [-17.8, -2, 3.9, 17.6], rodando: [-16, -1, 13], folga: 1 }],
   calcadas: [{ x0: -21, x1: 11, z0: 5, z1: 6 }, { x0: -21, x1: 21, z0: 13, z1: 14 }, { x0: 7, x1: 11.8, z0: 16, z1: 24 }],
 });

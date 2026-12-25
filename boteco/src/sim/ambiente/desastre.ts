@@ -26,7 +26,7 @@ export function noTeto(m: Mundo, c: Carro, p: Pessoa, rodas: { x: number; z: num
   const alto = p.y - c.y; if (alto > TETO || alto < FUNDO) return false;
   const r = rodas.find((q) => hyp(p.x - q.x, p.z - q.z) < q.raio + p.raio * 0.5); if (!r) return false;
   // Com carros lado a lado, cada um devolveria a pessoa para o outro: depois de um tempo, ela segue sempre para o mesmo lado.
-  const meio = p.tEstado > 1.5 ? (p.id % 2 ? 1 : -1) : Math.sign((m.planta.bairro.rua.z0 + m.planta.bairro.rua.z1) / 2 + (viaDe(m, c).dz ?? 0) - c.z) || 1;
+  const meio = p.tEstado > 1.5 ? (p.id % 2 ? 1 : -1) : Math.sign((m.planta.bairro.rua.z0 + m.planta.bairro.rua.z1) / 2 + viaDe(m, c).dz - c.z) || 1;
   if (p.tEstado > ENTALADO) { p.y = c.y + TETO; p.vy = 4.2; p.kx = 0; p.kz = 3.6 * meio; return true; }
   if (m.t - (c.noTeto[p.id] ?? -99) < ESCORREGA) { // já bateu aqui: escorrega para o lado da pista e sai
     p.y = c.y + TETO; p.vy = 0.9; p.kx = c.vx * 0.5; p.kz = 2.6 * meio; return true;
@@ -50,7 +50,7 @@ export function noTeto(m: Mundo, c: Carro, p: Pessoa, rodas: { x: number; z: num
 
 /** Derrapando de lado, a roda acha a guia da calçada e o carro tropeça nela. */
 export function tropecarNaGuia(m: Mundo, c: Carro, deLado: number): void {
-  const rua = m.planta.bairro.rua, z = c.z - (viaDe(m, c).dz ?? 0), fora = z < rua.z0 + 0.5 ? -1 : z > rua.z1 - 0.5 ? 1 : 0;
+  const rua = m.planta.bairro.rua, z = c.z - viaDe(m, c).dz, fora = z < rua.z0 + 0.5 ? -1 : z > rua.z1 - 0.5 ? 1 : 0;
   if (!fora || c.vtomb !== 0 || c.vz * fora <= 0 || Math.abs(deLado) < LADEIRA.guia) return;
   m.evento('colidiu', c.autor, -1, { x: c.x, y: c.y + 0.2, z: c.z + fora * C.raio, forca: Math.abs(deLado), credito: c.autor });
   violencia(m, c.x, c.z, c.autor, -1);

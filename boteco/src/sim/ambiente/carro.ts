@@ -16,7 +16,7 @@ import { acender } from '../fogo/chama.ts';
 import { conduzir, cuidarDoVolante, darAVolta, limiteDaManobra } from '../volante/conducao.ts';
 import { estourarOcupantes } from '../volante/saida.ts';
 import { CARROS_A_MAIS, motorista } from '../volante/lugares.ts';
-import { escolherFaixa, livre, minhaVez, NA_FRENTE, seguirFaixa, velocidadeSegura, viaDe, viasDe } from './faixa.ts';
+import { escolherFaixa, livre, minhaVez, NA_FRENTE, seguirFaixa, velocidadeSegura, viaDe, viaEm } from './faixa.ts';
 
 /**
  * Passa uma pequena fila. O motorista freia para gente e para o que estiver caído na pista. O resto é consequência:
@@ -63,7 +63,7 @@ export interface Carro {
 
 const novoCarro = (m: Mundo, pista: number, id: number): Carro => ({ id, tipo: 'comum', parar: Infinity, estado: 'fora', x: -99, y: 0, z: pista, px: -99, py: 0, pz: pista, dir: Math.PI / 2, pdir: Math.PI / 2, vx: 0, vz: 0, giro: 0, tomb: 0, ptomb: 0, vtomb: 0, dano: 0, faixa: pista, autor: -1, tProximo: m.rng.entre(5, 14), tSolto: -1, tBloqueado: 0, tBuzina: -9, tBatida: -9, tEstoura: Infinity, tocou: {}, noTeto: {}, abalo: null, lugares: [-1, -1, -1, -1], vaga: -1, destino: -1, voltas: 0, manobra: false, chegou: false, fuga: false, tMotorista: -9, danoVisto: 0, rolou: false });
 
-export const novosCarros = (m: Mundo): Carro[] => viasDe(m).flatMap((v) => Array.from({ length: v.carros + CARROS_A_MAIS }, () => v.pista)).map((pista, i) => novoCarro(m, pista, i));
+export const novosCarros = (m: Mundo): Carro[] => m.planta.vias.flatMap((v) => Array.from({ length: v.carros + CARROS_A_MAIS }, () => v.pista)).map((pista, i) => novoCarro(m, pista, i));
 
 const FAISCA = { dano: 0.4, chance: 0.6 } as const;
 /** De onde sai a mangueira, em metros atrás do meio do carro. */
@@ -71,7 +71,7 @@ export const VIATURA = { tomada: 1.1 } as const;
 /** A viatura entra na fila como todo mundo e para em `parar`, na avenida mais perto de z. Devolve a posição dela na lista, ou -1 numa rua sem trânsito. */
 export function chamarViatura(m: Mundo, parar: number, z: number): number {
   if (!m.carros.length) return -1;
-  const { pista } = viasDe(m).reduce((a, b) => (Math.abs(b.pista - z) < Math.abs(a.pista - z) ? b : a));
+  const { pista } = viaEm(m, z);
   m.carros.push({ ...novoCarro(m, pista, m.carros.length), tipo: 'bombeiros', parar, tProximo: m.t });
   return m.carros.length - 1;
 }
@@ -101,7 +101,7 @@ function cuidarDoCarro(m: Mundo, c: Carro): void {
 
 function entrar(m: Mundo, c: Carro): void {
   const x = m.planta.limite.x0 - C.margem, via = viaDe(m, c), { velocidade } = via, y = m.chao(x, via.pista);
-  const cheia = (z: number) => m.carros.some((o) => o !== c && o.estado !== 'fora' && o.x < x + ENTRADA && Math.abs(o.z - z) < 1.75), pista = cheia(via.pista) && via.contorno !== undefined ? via.contorno : via.pista;
+  const cheia = (z: number) => m.carros.some((o) => o !== c && o.estado !== 'fora' && o.x < x + ENTRADA && Math.abs(o.z - z) < 1.75), pista = cheia(via.pista) ? via.contorno : via.pista;
   if (cheia(pista)) { c.tProximo = m.t + 1; return; } // a rua está parada até aqui
   Object.assign(c, { estado: 'andando', x, px: x, y, py: y, z: pista, pz: pista, faixa: pista, dano: 0, tEstoura: Infinity, tomb: 0, ptomb: 0, vtomb: 0, giro: 0, dir: Math.PI / 2, pdir: Math.PI / 2, vx: velocidade, vz: 0, tBloqueado: 0, autor: -1, tocou: {}, noTeto: {} });
 }

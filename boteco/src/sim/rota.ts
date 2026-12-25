@@ -13,10 +13,9 @@ const VIZ: [number, number, number][] = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -
 
 function pesarChao(b: Bairro, lim: Limite, nx: number, n: number): Float32Array {
   const dentro = (a: Limite, x: number, z: number) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1;
-  const ruas = b.ruas ?? [b.rua];
   return Float32Array.from({ length: n }, (_, i) => {
     const x = lim.x0 + ((i % nx) + 0.5) * C, z = lim.z0 + (Math.floor(i / nx) + 0.5) * C;
-    return ruas.some((r) => dentro(r, x, z)) && !b.faixas.some((f) => dentro(f, x, z)) ? BAIRRO.pesoDaRua : 1;
+    return b.ruas.some((r) => dentro(r, x, z)) && !b.faixas.some((f) => dentro(f, x, z)) ? BAIRRO.pesoDaRua : 1;
   });
 }
 

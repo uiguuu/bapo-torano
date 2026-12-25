@@ -42,7 +42,7 @@ function montar(semente: number): PlantaDaVila {
     nome: 'vila', limite: LIMITE, moradores: FICHAS_DA_VILA, insiste: { envolvidos: 300, vezes: 3 }, assenta: true, boteco: salao, relevo: PISOS, muros: muros.flat(), moveis: [...FIXOS_DE_FORA, ...vizinhanca.flatMap(moveisDe)],
     mesas: [...vizinhanca.flatMap(mesasDe), ...MESAS_DE_FORA], garrafas: [...vizinhanca.flatMap(garrafasDe), ...GARRAFAS_DE_FORA], botijoes: [...lugares.flatMap(botijoesDe), ...BOTIJOES_DE_FORA], beirais: BEIRAIS,
     paradas: [...dentro.flatMap((d) => d.paradas), ...fora.paradas], equipes: dentro.flatMap((d) => d.equipe ?? []), refugios: [...dentro.flatMap((d) => d.refugios), ...fora.refugios], passagens: fora.passagens, regioes: regioesDe(lugares),
-    rua: { x0, x1, ...RUA_Z }, ruas: [{ x0, x1, ...RUA_Z }, { x0, x1, ...RUA2_Z }], faixas: [faixa(-31.2, RUA_Z), faixa(-5.6, RUA_Z), faixa(21.8, RUA_Z), faixa(-24.4, RUA2_Z), faixa(2.6, RUA2_Z), faixa(28, RUA2_Z)], via: VIAS[0], vias: VIAS,
+    ruas: [{ x0, x1, ...RUA_Z }, { x0, x1, ...RUA2_Z }], faixas: [faixa(-31.2, RUA_Z), faixa(-5.6, RUA_Z), faixa(21.8, RUA_Z), faixa(-24.4, RUA2_Z), faixa(2.6, RUA2_Z), faixa(28, RUA2_Z)], vias: VIAS,
     rodados,
     calcadas: [{ x0: -43, x1: -27, z0: 5, z1: 6 }, { x0: -7, x1: 43, z0: 5, z1: 5.9 }, { x0: -43, x1: 43, z0: 13.2, z1: 14.1 }, { x0: -43, x1: 43, z0: 29, z1: 30.1 }, { x0: -43, x1: 43, z0: 37.4, z1: 38.4 }, { x0: -43, x1: -14, z0: -9, z1: -6 }],
   });

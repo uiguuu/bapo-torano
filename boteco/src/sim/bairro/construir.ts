@@ -18,13 +18,13 @@ export interface Desenho {
   regioes: { nome: string; fechada: boolean; areas: Limite[]; atracao: number }[];
   muros: Muro[]; moveis: Ret[]; mesas: Mesa[]; garrafas: Ponto[];
   paradas: Parada[]; equipes: Equipe[]; refugios: (Ponto & { regiao: number })[];
-  rua: Limite; faixas: Limite[]; botijoes: Ponto[];
+  ruas: Limite[]; faixas: Limite[]; botijoes: Ponto[];
   /** Só com mais de uma avenida. */
-  ruas?: Limite[]; vias?: Via[]; insiste?: Planta['insiste']; assenta?: boolean;
+  insiste?: Planta['insiste']; assenta?: boolean;
   /** Gente própria deste mapa. */
   moradores?: Bairro['moradores'];
   /** Alturas de paredes e móveis no desenho são sempre a partir do chão. */
-  relevo: Piso[]; via: Via; beirais: Ponto[]; rodados: VagaDeRodado[];
+  relevo: Piso[]; vias: Via[]; beirais: Ponto[]; rodados: VagaDeRodado[];
   /** Aberturas largas entre regiões ao ar livre: topo da escada, entrada do largo. */
   passagens: { x: number; z: number; largura: number; liga: [number, number] }[];
   /** Onde nasce quem não coube em nenhuma parada. */
@@ -87,12 +87,12 @@ export function construir(d: Desenho): Planta {
     const l = areas.em(px, pz); for (let i = 0; i < l.length; i++) if (dentro(l[i], px, pz)) return l[i].i;
     return rua;
   };
-  const bairro: Bairro = { regioes, paredes, paradas: d.paradas, equipes: d.equipes, refugios: d.refugios, rua: d.rua, faixas: d.faixas, regiaoEm, caminhada: caminhadaPorPassagens(regioes, regiaoEm), calcadas: d.calcadas, ...(d.ruas && { ruas: d.ruas }), ...(d.moradores && { moradores: d.moradores }) };
+  const bairro: Bairro = { regioes, paredes, paradas: d.paradas, equipes: d.equipes, refugios: d.refugios, rua: d.ruas[0], ruas: d.ruas, faixas: d.faixas, regiaoEm, caminhada: caminhadaPorPassagens(regioes, regiaoEm), calcadas: d.calcadas, ...(d.moradores && { moradores: d.moradores }) };
   const paredesPerto = new Celulas(paredes, d.limite, 4);
   const semParede = (x0: number, z0: number, x1: number, z1: number) => !paredesPerto.algum(x0, z0, x1, z1, cruza);
   return {
     nome: d.nome, limite: d.limite, saloes: [d.boteco], fixos, fixosPerto: indexarFixos(d.limite, fixos),
     mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede, enxerga: (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1),
-    vidros, botijoes: d.botijoes, bairro, relevo, via: d.via, beirais: d.beirais, rodados: d.rodados, ...(d.vias && { vias: d.vias }), ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
+    vidros, botijoes: d.botijoes, bairro, relevo, vias: d.vias, beirais: d.beirais, rodados: d.rodados, ...(d.insiste && { insiste: d.insiste }), ...(d.assenta && { assenta: true }),
   };
 }

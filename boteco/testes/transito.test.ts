@@ -9,7 +9,7 @@ import { empurrar } from '../src/sim/regras/corpo.ts';
 import type { Evento } from '../src/sim/tipos.ts';
 import { calmo } from './apoio/rodar.ts';
 
-const { pista, contorno = pista } = LADEIRA.via, CEDO = -14, CHEGA = 60;
+const { pista, contorno } = LADEIRA.vias[0], CEDO = -14, CHEGA = 60;
 /** O primeiro carro andando antes deste x, com a pista livre até lá. */
 const vindo = (m: Mundo, ate: number) => m.carros.find((c) => c.estado === 'andando' && c.x < ate && c.x > CEDO && c.vx > 2);
 

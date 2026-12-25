@@ -11,7 +11,7 @@ import { fugir } from '../src/sim/regras/fuga.ts';
 import { pontos } from '../src/sim/regras/bagunca.ts';
 import type { Evento, Pessoa } from '../src/sim/tipos.ts';
 import { embarcar } from '../src/sim/volante/embarque.ts';
-import { aoLado, dandoAVolta, motorista, VAGAS } from '../src/sim/volante/lugares.ts';
+import { aoLado, dandoAVolta, motorista } from '../src/sim/volante/lugares.ts';
 import { Fiscal } from './apoio/fiscal.ts';
 
 function rua(semente = 5) {
@@ -27,7 +27,7 @@ const dentro = (m: Mundo) => m.pessoas.filter((p) => p.carona.em >= 0);
 test('a rua amanhece com três motoristas, um passageiro e carros vazios nas vagas, sem ninguém a mais', () => {
   for (let s = 1; s <= 12; s++) {
     const m = criarMundo(rodadaPadrao('ladeira', s)), l = dentro(m); assert.equal(m.pessoas.length, 120); assert.equal(l.length, 4); assert.equal(l.filter((p) => p.carona.lugar === 0).length, 3);
-    assert.ok(l.every((p) => p.papel === 'morador' && p.nome)); const v = m.carros.filter((c) => c.vaga >= 0); assert.equal(v.length, 2); assert.ok(v.every((c) => c.x === VAGAS.x[c.vaga] && c.lugares.every((id) => id < 0)));
+    assert.ok(l.every((p) => p.papel === 'morador' && p.nome)); const v = m.carros.filter((c) => c.vaga >= 0); assert.equal(v.length, 2); assert.ok(v.every((c) => c.x === m.planta.vias[0].vagas[c.vaga] && c.lugares.every((id) => id < 0)));
   }
 });
 
