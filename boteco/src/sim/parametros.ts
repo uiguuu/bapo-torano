@@ -22,7 +22,7 @@ export interface Ajustes {
   desmaio: number;
   /** Facilidade de morrer. 0 desliga as mortes; 2 corta os limites pela metade. */
   letalidade: number;
-  /** Tempo entre decidir e acertar. 1 é o da versão 3; perto de 0,25 o golpe sai quase na hora. O que vem depois do contato não muda. */
+  /** Tempo entre decidir e acertar. 1 é o ritmo de base; perto de 0,25 o golpe sai quase na hora. O que vem depois do contato não muda. */
   preparo: number;
   /** O quanto ver uma briga puxa mais gente: alcance, amigos, rixas antigas e lotação. */
   contagio: number;
@@ -115,7 +115,7 @@ export const EXPLOSAO = {
 
 /** O carro que passa na rua. Metros, segundos e metros por segundo. */
 export const TRANSITO = {
-  pista: 10, velocidade: 6.4, freio: 9, arranque: 2.4, margem: 4, intervalo: [12, 26] as [number, number],
+  freio: 9, arranque: 2.4, margem: 4,
   raio: 0.74, contorno: [-1.05, 0, 1.05] as readonly number[], frente: 1.8, altura: 1.2,
   /** A partir daqui o contato machuca em vez de só empurrar, e a partir daqui o motorista se assusta. */
   atropela: 1.7, assusta: 3.6,
@@ -135,7 +135,7 @@ export const CONTAGIO = {
   rixas: 7, chanceDeRixa: 0.16, alcanceDaRixa: 3.4,
 } as const;
 
-/** Rotina e fuga no quarteirão. Nada disto vale no boteco clássico nem no pátio. */
+/** Rotina e fuga. */
 export const BAIRRO = {
   /** Chance por gesto de ir embora de uma parada e de levantar da cadeira. Cresce a cada gesto. */
   vontadeDeSair: 0.12, vontadeDeLevantar: 0.03,

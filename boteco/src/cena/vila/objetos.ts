@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Pintor } from '../quarteirao/objetos.ts';
 
-/** O que só a vila tem ao ar livre. O resto vem do quarteirão e da ladeira. */
+/** O que só a vila tem ao ar livre. O resto está em quarteirao/ e ladeira/. */
 const TINTAS = ['#e88f6a', '#8fc4b0', '#f2c86a', '#9db9e0', '#e6a5b8', '#d9d2c0', '#c98a6a'];
 const LONAS = [['#d8432f', '#f5f0e2'], ['#2f9d63', '#f5f0e2'], ['#3f7fd0', '#ffe28a'], ['#e0a02c', '#f5f0e2'], ['#7a3fb0', '#f5e2f0']] as const;
 const BANCAS = [['#d8432f', '#f08a2a', '#8fbf4a', '#ffd45e'], ['#8fbf4a', '#4a9d58', '#f5f0e2', '#c67c33'], ['#ffd45e', '#e0a02c', '#f08a2a', '#d8432f'], ['#e07ab0', '#ffffff', '#ffd45e', '#7a3fb0']] as const;

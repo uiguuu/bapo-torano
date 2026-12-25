@@ -19,7 +19,7 @@ import { CARROS_A_MAIS, motorista } from '../volante/lugares.ts';
 import { escolherFaixa, livre, minhaVez, NA_FRENTE, seguirFaixa, velocidadeSegura, viaDe, viasDe } from './faixa.ts';
 
 /**
- * No quarteirão passa um carro por vez; na ladeira, uma pequena fila. O motorista freia para gente e para o que estiver caído na pista. O resto é consequência:
+ * Passa uma pequena fila. O motorista freia para gente e para o que estiver caído na pista. O resto é consequência:
  * alguém empurrado na frente, uma explosão ao lado ou um corpo no para-brisa podem fazer o carro sair da linha, bater, capotar e pegar fogo.
  */
 export interface Carro {

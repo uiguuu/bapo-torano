@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Pintor } from '../quarteirao/objetos.ts';
 
-/** Móveis que só existem na ladeira. O resto vem do quarteirão. */
+/** Móveis que só existem na ladeira. O resto está em quarteirao/. */
 
 const LONAS = [['#d8432f', '#f5f0e2'], ['#2f9d63', '#f5f0e2'], ['#3f7fd0', '#ffe28a'], ['#e0a02c', '#f5f0e2'], ['#7a3fb0', '#f5e2f0']] as const;
 const FRUTAS = [['#d8432f', '#f08a2a'], ['#8fbf4a', '#ffd45e'], ['#e0a02c', '#c67c33'], ['#7a3fb0', '#e6a5b8']] as const;

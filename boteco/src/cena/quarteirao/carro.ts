@@ -6,7 +6,7 @@ import { marcarDono } from '../pixel/dono.ts';
 import { alturaDoEixo, MEIO, motor, pesar, situar } from './assento.ts';
 import { conversivel } from './conversivel.ts';
 
-/** Cada vaga da fila tem a sua lataria, para dar para seguir um carro no meio dos outros. O do quarteirão é sempre o primeiro. */
+/** Cada vaga da fila tem a sua lataria, para dar para seguir um carro no meio dos outros. */
 const LATARIA: readonly [string, boolean][] = [['#3f6fc0', false], ['#d8432f', false], ['#e0a02c', true], ['#4f9a6a', false], ['#8a5fbf', false]];
 
 /** Caminhãozinho dos bombeiros, do tamanho de um carro para caber na mesma pista. A frente aponta para +x. */

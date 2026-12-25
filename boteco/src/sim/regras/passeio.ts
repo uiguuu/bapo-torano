@@ -6,7 +6,7 @@ import { dist } from '../util.ts';
 import { levantar } from './corpo.ts';
 
 /**
- * Vida de quem circula pelo quarteirão: para numa vitrine, conversa, senta um pouco e segue para outro lugar.
+ * Vida de quem circula pelo bairro: para numa vitrine, conversa, senta um pouco e segue para outro lugar.
  * Só decide para onde ir. Andar até lá é com rotina.ts, que recebe o destino pronto.
  */
 export type Destino = { x: number; z: number; dir: number } | { cadeira: Objeto };

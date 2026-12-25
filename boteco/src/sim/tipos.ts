@@ -42,7 +42,7 @@ export type Estado =
 
 export type Gesto = 'beber' | 'falar' | 'rir' | 'vibrar' | 'tacada' | 'servir' | 'limpar' | 'nada';
 
-/** Os seis primeiros são do boteco. Morador circula pelo quarteirão; atendente trabalha num dos comércios. */
+/** Os seis primeiros são do bar. Morador circula pelo bairro; atendente trabalha num dos comércios. */
 export type Papel = 'cliente' | 'balcao' | 'sinuca' | 'garcom' | 'dono' | 'ambulante' | 'morador' | 'atendente' | 'bombeiro';
 
 export interface Ofensa { culpado: number; causa: Causa; g: number }
@@ -54,7 +54,7 @@ export interface Pessoa {
   papel: Papel;
   /** Salão de origem. Negativo para quem não é do boteco: -1 circula, -2 em diante são as equipes dos comércios. */
   salao: number;
-  /** Onde está agora, para lotação e medições. Fora do quarteirão é sempre o salão. */
+  /** Onde está agora, para lotação e medições. */
   regiao: number;
   /** Parada da rotina que está ocupando ou para onde vai, ou -1. */
   parada: number;
@@ -122,7 +122,7 @@ export interface Pessoa {
   marcoX: number; marcoZ: number; tMarco: number;
   // tempos auxiliares (instante da simulação)
   tAbaixar: number; tDefender: number; tDecisao: number; tPerseguindo: number; tFuga: number; tAcidente: number; tVirar: number; tMotivo: number;
-  /** Briga da versão 6: golpes que ainda faltam na sequência, e quando esquivou, saltou, saiu fora e decidiu o que fazer com um caído pela última vez. */
+  /** Golpes que ainda faltam na sequência, e quando esquivou, saltou, saiu fora e decidiu o que fazer com um caído pela última vez. */
   combo: number; tEsquiva: number; tSalto: number; tSaiu: number; tCaido: number;
   // contagem
   envolvido: boolean; afetado: boolean; curioso: boolean;

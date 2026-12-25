@@ -205,7 +205,7 @@ function comoAmbulante(m: Mundo, p: Pessoa): void {
   gesto(p, 'falar', 1.4);
 }
 
-/** Vizinho de passagem: fica um pouco e segue para outro canto do quarteirão. */
+/** Vizinho de passagem: fica um pouco e segue para outro canto do bairro. */
 function comoMorador(m: Mundo, p: Pessoa): void {
   const b = m.planta.bairro!, d = querSair(m, p) ? proximoDestino(m, p, b) : null;
   if (!d) return gesto(p, m.rng.um(p.parada >= 0 ? b.paradas[p.parada].gestos : (['beber', 'falar', 'rir'] as const)), 1.5);

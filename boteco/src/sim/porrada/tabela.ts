@@ -2,7 +2,7 @@ import type { Mundo } from '../mundo.ts';
 import type { Acao, Temperamento } from '../tipos.ts';
 
 /**
- * A briga da versão 6 em números. Tempos em segundos com o golpe rápido; o ajuste Preparo estica.
+ * A briga em números. Tempos em segundos com o golpe rápido; o ajuste Preparo estica.
  * Golpe leve abre a sequência e dói pouco; golpe pesado fecha, empurra longe e derruba.
  */
 export type Golpe = Extract<Acao, 'soco' | 'gancho' | 'chute' | 'empurrao' | 'contra' | 'cadeirada' | 'pisao'>;
@@ -63,5 +63,5 @@ export const PORRADA = {
   vagas: 2,
 } as const;
 
-/** Golpe rápido é a base destes tempos; com o preparo da versão 3 tudo demora duas vezes e meia. */
+/** Golpe rápido é a base destes tempos; com o preparo de base tudo demora duas vezes e meia. */
 export const tempo = (m: Mundo, base: number) => base * (0.5 + m.ajustes.preparo * 2);

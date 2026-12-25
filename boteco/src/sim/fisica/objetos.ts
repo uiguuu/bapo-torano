@@ -73,7 +73,7 @@ export function subirDegraus(m: Mundo): void {
 
 const perderGarrafas = (m: Mundo, o: Objeto) => { if (o.tipo === 'mesa') for (const g of m.objetos) if (g.tipo === 'garrafa' && g.mesa === o.id && g.estado === 'pe') derrubarGarrafa(m, g, angulo(o.vx, o.vz), o.autor); };
 
-/** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. No boteco clássico fica como na versão 3. */
+/** Garrafa em pé anda tudo o que a mesa andou no passo, contando encontrão entre móveis, carro e explosão. */
 export function acompanharMesas(m: Mundo): void {
   for (const o of m.objetos) {
     if (o.tipo !== 'garrafa' || o.estado !== 'pe' || o.mesa < 0) continue;

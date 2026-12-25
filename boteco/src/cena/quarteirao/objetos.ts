@@ -21,10 +21,6 @@ const gondola = (base: string, lona: string): Pintor => (m, x, z, w, d, h) => {
   for (const y of [0.12, 0.48, 0.84]) if (y < h - 0.2) for (const s of [-1, 1]) { m.caixa(base, w * 0.42, 0.03, d, x + s * w * 0.28, y, z); produtos(m, x + s * w * 0.28, y + 0.015, z, w * 0.36, d - 0.1, 0.24, 0.24); }
   m.caixa(lona, w * 0.5, 0.08, d + 0.02, x, h + 0.02, z);
 };
-const estante = (cor: string): Pintor => (m, x, z, w, d, h) => {
-  const deitada = w >= d; m.caixa(cor, deitada ? w : 0.08, h, deitada ? 0.08 : d, deitada ? x : x + w / 2 - 0.04, h / 2, deitada ? z - d / 2 + 0.2 : z);
-  for (let y = 0.25; y < h - 0.1; y += 0.45) { m.caixa(cor, deitada ? w : w * 0.9, 0.05, deitada ? d * 0.7 : d, x, y, z); produtos(m, x, y + 0.02, z, deitada ? w - 0.1 : w * 0.6, deitada ? d * 0.5 : d - 0.1, 0.23, 0.26); }
-};
 const arvore: Pintor = (m, x, z, _w, _d) => {
   m.caixa('#7b4a2a', 0.9, 0.05, 0.9, x, 0.025, z).tubo('#7b4a2a', 0.11, 0.17, 1.9, x, 0.95, z, 0, 0, 0.04, 7);
   // Copa alta e pequena: dá sombra sem tapar quem passa.
@@ -59,9 +55,7 @@ export const PINTORES: Record<string, Pintor> = {
   'geladeira-suco': (m, x, z, w, d, h) => { m.caixa('#2f9d63', w, h, d, x, h / 2, z).caixa('#d3f0f3', w * 0.86, h * 0.68, 0.04, x, h * 0.48, z + d / 2); for (const y of [0.45, 0.85, 1.2]) produtos(m, x, y, z + d / 2 + 0.03, w * 0.8, 0.06, 0.16, 0.24); },
   cacamba: (m, x, z, w, d, h) => { m.caixa('#e0a02c', w, h * 0.8, d, x, h * 0.45, z).caixa('#3a3326', w * 0.88, 0.06, d * 0.86, x, h * 0.86, z); for (const [dx, dz, c] of [[-0.4, 0.1, '#35353d'], [0.2, -0.15, '#2b2b33'], [0.45, 0.2, '#3f4a5c']] as const) m.por(new T.IcosahedronGeometry(0.3, 0), c, x + dx, h * 0.95, z + dz); },
   engradados: (m, x, z, w, d) => { for (let k = 0; k < 3; k++) m.caixa(['#c8412f', '#e0a02c', '#3f7fd0'][k], w * 0.92, 0.27, d * 0.9, x + (k % 2) * 0.04, 0.15 + k * 0.29, z); },
-  'balcao-remedio': (m, x, z, w, d, h) => { m.caixa('#ffffff', w, h, d, x, h / 2, z).caixa('#2f9d63', w, 0.16, d + 0.02, x, h * 0.6, z).caixa('#dfe9e6', w, 0.06, d + 0.08, x, h, z); m.caixa('#3b4252', 0.36, 0.26, 0.05, x - w * 0.2, h + 0.17, z).caixa('#3b4252', 0.36, 0.26, 0.05, x + w * 0.2, h + 0.17, z); },
-  'estante-remedio': estante('#dfe9e6'), 'gondola-remedio': gondola('#f2f7f5', '#2f9d63'), gondola: gondola('#e8e2d5', '#c8362a'),
-  balanca: (m, x, z, w, d, h) => { m.caixa('#d8dde2', w, 0.12, d, x, 0.06, z).caixa('#d8dde2', 0.1, h, 0.1, x - w * 0.35, h / 2, z).macia('#c8362a', 0.12, 0.36, 0.36, 0.05, x - w * 0.3, h, z); },
+  gondola: gondola('#e8e2d5', '#c8362a'),
   orelhao: (m, x, z, _w, _d, h) => { m.tubo('#6a6f78', 0.05, 0.05, h, x, h / 2, z, 0, 0, 0, 7).por(new T.SphereGeometry(0.42, 10, 8, 0, Math.PI * 1.25), '#2f63c9', x, h, z, 0, 0.4, 0).caixa('#26262c', 0.2, 0.3, 0.14, x, h - 0.04, z - 0.05); },
   arvore, coqueiro, poste,
   fusca: (m, x, z, w, d, h) => carro(m, x, z, w, d, h, '#3f8fae', false), perua: (m, x, z, w, d, h) => carro(m, x, z, w, d, h, '#e0a02c', true),

@@ -2,7 +2,7 @@ import type { Acao, Evento } from '../../sim/tipos.ts';
 import type { Marcas } from './marcas.ts';
 import type { Particulas } from './particulas.ts';
 
-/** O contato na briga nova: o tamanho da estrela diz o peso, e as lascas e o suor saem na direção do golpe. */
+/** O contato de um golpe: o tamanho da estrela diz o peso, e as lascas e o suor saem na direção do golpe. */
 const SUOR = ['#ffffff', '#cfeeff'], FAISCA = ['#ffffff', '#ffd23f'], MADEIRA = ['#f5f0e2', '#f3b92f', '#d9422f'], POEIRA = ['#e9d8b4', '#f7ecd2'];
 
 export function pancada(e: Evento, forca: number, piso: number, amassar: (id: number, forca: number, golpe?: Acao) => void, marcas: Marcas, p: Particulas): void {

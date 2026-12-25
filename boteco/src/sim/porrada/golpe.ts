@@ -10,7 +10,7 @@ import type { Pessoa } from '../tipos.ts';
 import { angulo, difAng, dist } from '../util.ts';
 import { type Golpe, GOLPES, JEITOS, PORRADA, tempo } from './tabela.ts';
 
-/** Um golpe da versão 6 do começo ao fim: qual, quando pega, quem desvia e o que vem emendado. */
+/** Um golpe do começo ao fim: qual, quando pega, quem desvia e o que vem emendado. */
 
 export const ehGolpe = (a: string): a is Golpe => a in GOLPES;
 /** Quem está em cima desta pessoa agora, a poucos passos. */

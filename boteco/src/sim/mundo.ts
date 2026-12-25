@@ -123,7 +123,6 @@ export class Mundo {
     if (this.planta.relevo && this.ajustes.tiroteio >= 0.5) armar(this);
   }
 
-  get carro(): Carro | null { return this.carros[0] ?? null; }
   salao(p: Pessoa): Salao { return this.planta.saloes[p.salao]; }
   /** O salão em que a pessoa está pisando, ou null na rua e nos outros comércios. */
   salaoAtual(p: Pessoa): Salao | null { return this.planta.saloes[p.regiao] ?? null; }
