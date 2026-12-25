@@ -88,8 +88,8 @@ function acontecer(m: Mundo, d: Direcao): void {
 }
 
 export function dirigir(m: Mundo): void {
-  for (const d of m.direcoes) conduzir(m, d);
-  if (m.direcoes.every((d) => d.etapa === 'feito')) encerrar(m);
+  conduzir(m, m.direcao);
+  if (m.direcao.etapa === 'feito') encerrar(m);
 }
 
 function conduzir(m: Mundo, d: Direcao): void {

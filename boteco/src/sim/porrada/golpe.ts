@@ -50,7 +50,7 @@ export function acertar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   p.vx += fx * 1.3; p.vz += fz * 1.3;
   if (!v) { m.contagem.errados++; m.evento('errou', p.id, alvo.id, { golpe: p.acao }); violencia(m, p.x, p.z, p.id, alvo.id); p.combo = p.combo === 2 ? -2 : 0; m.estado(p, 'golpeando', g.fecha[1]); return; } // negativo só diz ao desenho com que mão foi
   if (!pisa && esquivar(m, p, v, fx, fz, g.desvia)) { p.combo = p.combo === 2 ? -2 : 0; m.estado(p, 'golpeando', g.fecha[1] + 0.12); return; }
-  m.direcaoDe(p).golpes++;
+  m.direcao.golpes++;
   if (!pisa && estaProtegido(m, v, p)) { p.combo = 0; return aparar(m, v, p); }
   m.contagem.golpes++; if (p.acao === 'cadeirada') m.contagem.cadeiradas++;
   const causa = p.acao === 'empurrao' ? 'empurrao' : p.acao === 'cadeirada' ? 'cadeira' : 'golpe', dano = (g.dano + p.forca * g.porForca) * r.entre(0.88, 1.12), forca = g.forca * (0.85 + p.forca * 0.35);

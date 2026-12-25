@@ -17,7 +17,7 @@ export function montarMoveis(planta: Planta): Objeto[] {
     ativo: false, tVoo: 0, impactos: 0, x0: o.x, z0: o.z, rot0: o.rot ?? 0, ...o,
   });
   const { mesas } = planta;
-  const piso = (x: number, z: number) => planta.relevo?.altura(x, z) ?? 0;
+  const piso = (x: number, z: number) => planta.relevo.altura(x, z);
   mesas.forEach((m, i) => por({ tipo: 'mesa', x: m.x, y: piso(m.x, m.z), z: m.z, raio: 0.5, mesa: i }));
   mesas.forEach((m, i) => {
     for (let k = 0; k < 4; k++) {
@@ -35,17 +35,7 @@ export function montarMoveis(planta: Planta): Objeto[] {
   return lista;
 }
 
-/** Divide os habitantes por igual entre os salões. No boteco, cabe o elenco inteiro. */
-export function montarPessoas(m: Mundo, habitantes: number): Pessoa[] {
-  const { saloes } = m.planta, lista: Pessoa[] = [];
-  saloes.forEach((s, i) => {
-    const n = Math.floor(habitantes / saloes.length) + (i < habitantes % saloes.length ? 1 : 0);
-    if (n > ELENCO.length) throw new Error(`Cabem ${ELENCO.length} pessoas por salão, foram pedidas ${n}`);
-    povoar(m, s, i, n, lista);
-  });
-  return lista;
-}
-
+/** Põe o elenco no bar: o dono, o garçom e os clientes, sentados, na sinuca ou no balcão. */
 export function povoar(m: Mundo, s: Salao, salao: number, n: number, lista: Pessoa[]): void {
   const r = m.rng, base = lista.length, fichas = ELENCO.slice(0, n);
   const lugares: { mesa: number; cadeira: number }[] = [];

@@ -9,12 +9,11 @@ import type { Carro } from './carro.ts';
 
 /** O que o motorista enxerga na frente e por que lado resolve passar. */
 
-const DO_QUARTEIRAO: Via = { pista: C.pista, velocidade: C.velocidade, intervalo: C.intervalo, carros: 1 };
 /** Todas as avenidas do mapa. Quase sempre é uma só. */
-export const viasDe = (m: Mundo): readonly Via[] => m.planta.vias ?? [m.planta.via ?? DO_QUARTEIRAO];
+export const viasDe = (m: Mundo): readonly Via[] => m.planta.vias ?? [m.planta.via];
 /** A avenida deste carro: a da faixa que ele escolheu por último. Batido ou não, ele nunca muda de avenida. */
 export function viaDe(m: Mundo, c?: Carro): Via {
-  const { vias } = m.planta; if (!vias || !c) return m.planta.via ?? DO_QUARTEIRAO;
+  const { vias } = m.planta; if (!vias || !c) return m.planta.via;
   return vias.reduce((a, b) => (Math.abs(b.pista - c.faixa) < Math.abs(a.pista - c.faixa) ? b : a));
 }
 export const mesmaVia = (m: Mundo, a: Carro, b: Carro) => !m.planta.vias || viaDe(m, a) === viaDe(m, b);

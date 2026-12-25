@@ -67,7 +67,7 @@ export function discutir(m: Mundo, p: Pessoa, q: Pessoa): void {
 function resolverDiscussao(m: Mundo, p: Pessoa, q: Pessoa): void {
   const r = m.rng;
   const pavio = (x: Pessoa) => (0.25 + x.pavio * 0.6 + x.raiva * 0.35) * lim(x.disposicao + 0.3, 0, 1);
-  const primeira = m.direcaoDe(p).golpes === 0 ? 0.25 : 0;
+  const primeira = m.direcao.golpes === 0 ? 0.25 : 0;
   const quem = r.chance(pavio(p) + primeira) ? p : r.chance(pavio(q) * 0.75) ? q : null;
   if (!quem && m.tPrimeiroGolpe >= 0 && r.chance(0.6)) { empurrarDePeito(m, p, q); return; }
   if (!quem) {

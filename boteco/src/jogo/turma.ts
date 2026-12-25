@@ -54,7 +54,7 @@ export class Turma {
 
   /** Soma a rodada que terminou. Rever ou repetir a mesma rodada não conta de novo. */
   registrar(rodada: Rodada, m: Mundo): boolean {
-    const chave = escreverEndereco(rodada); if (m.fase !== 'fim' || rodada.mapa === 'patio' || rodada.ensaio || this.contadas.includes(chave) || this.contadas.length >= MAX_RODADAS) return false;
+    const chave = escreverEndereco(rodada); if (m.fase !== 'fim' || rodada.ensaio || this.contadas.includes(chave) || this.contadas.length >= MAX_RODADAS) return false;
     const p = classificar(m.pessoas, m.mortes), venceu = new Set(p.vencedores.map((c) => c.pessoa.id)), pontos = new Map([...p.ranking, ...p.eliminados].map((c) => [c.pessoa.id, c.pontos])), fora = new Set(p.eliminados.map((c) => c.pessoa.id));
     for (const q of m.pessoas) {
       if (q.papel === 'bombeiro') continue; // não estavam na rodada desde o começo

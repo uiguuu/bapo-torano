@@ -5,12 +5,12 @@ const YAW = 0.36, PITCH = 0.7;
 /** Quanto do chão atrás de algo fica tapado por cada metro de altura. */
 export const DESVIO_POR_ALTURA = { x: -Math.sin(YAW) / Math.tan(PITCH), z: -Math.cos(YAW) / Math.tan(PITCH) } as const;
 /** Cantos da maquete que precisam caber na tela. */
-const CANTOS_BOTECO: [number, number, number][] = [[-8.5, 0, -5.3], [8.5, 0, -5.3], [-8.3, 0, 7.3], [8.3, 0, 7.3], [-8.2, 2.9, -5.3], [8.2, 2.9, -5.3], [-8.2, 2.9, 4.2]];
-function cantos({ nome, limite: l, relevo }: Planta): [number, number, number][] {
-  if (nome === 'boteco') return CANTOS_BOTECO;
-  if (nome === 'quarteirao') return [[l.x0 - 0.8, 2.85, l.z0 - 0.4], [l.x1 + 0.8, 2.85, l.z0 - 0.4], [l.x0 - 0.8, 0, l.z1 + 0.8], [l.x1 + 0.8, -0.4, l.z1 + 0.8]];
-  if (relevo) { const y = (x: number, z: number) => relevo.altura(x, z); return [[l.x0 - 0.8, y(l.x0, l.z0) + 3.3, l.z0 - 0.4], [l.x1 + 0.8, y(l.x1, l.z0) + 1.2, l.z0 - 0.4], [l.x0 - 0.8, -0.3, l.z1 + 0.8], [l.x1 + 0.8, -0.4, l.z1 + 0.8]]; }
-  return [[l.x0, 0, l.z0], [l.x1, 0, l.z0], [l.x0, 0, l.z1], [l.x1, 0, l.z1], [l.x0, 2, l.z0], [l.x1, 2, l.z0]];
+function cantos({ limite: l, relevo }: Planta): [number, number, number][] {
+  const y = (x: number, z: number) => relevo.altura(x, z);
+  return [
+    [l.x0 - 0.8, y(l.x0, l.z0) + 3.3, l.z0 - 0.4], [l.x1 + 0.8, y(l.x1, l.z0) + 1.2, l.z0 - 0.4],
+    [l.x0 - 0.8, -0.3, l.z1 + 0.8], [l.x1 + 0.8, -0.4, l.z1 + 0.8],
+  ];
 }
 /** Altura visível, em metros, ao aproximar ao máximo e ao seguir alguém. */
 const FOLGA = 2.6;
@@ -54,8 +54,8 @@ export class Camera {
       const px = x * Math.cos(YAW) - z * Math.sin(YAW), f = x * Math.sin(YAW) + z * Math.cos(YAW), py = y * Math.cos(PITCH) - f * Math.sin(PITCH);
       x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
     }
-    // A barra de controles ocupa um pedaço da rua, onde ninguém pisa. No quarteirão há praça até embaixo.
-    const topo = 0.3, base = this.planta.relevo ? 2.3 : this.planta.bairro ? 1.5 : 0.45;
+    // A barra de controles ocupa a beira de baixo.
+    const topo = 0.3, base = 2.3;
     this.altura = Math.max(y1 - y0 + topo + base, (x1 - x0 + 0.6) / (w / h));
     const cx = (x0 + x1) / 2, cy = (y0 - base + y1 + topo) / 2;
     // Converte o centro da projeção num ponto do chão.
@@ -72,7 +72,7 @@ export class Camera {
   }
   enquadrar(): void { this.alvoDes.copy(this.centro); this.zoomDes = 1; }
   /** Ponto do plano y = 0 que aparece no mesmo lugar da tela. Sem y, vale o chão dali. */
-  private noPlano(x: number, z: number, y = this.planta.relevo?.altura(x, z) ?? 0): T.Vector3 { return this.plano.set(x + DESVIO_POR_ALTURA.x * y, 0, z + DESVIO_POR_ALTURA.z * y); }
+  private noPlano(x: number, z: number, y = this.planta.relevo.altura(x, z)): T.Vector3 { return this.plano.set(x + DESVIO_POR_ALTURA.x * y, 0, z + DESVIO_POR_ALTURA.z * y); }
   private plano = new T.Vector3();
   /** Vai para um ponto. altura é quantos metros aparecem na vertical; sem ela, mantém a aproximação. */
   focar(x: number, z: number, altura?: number, y?: number): void { this.alvoDes.copy(this.noPlano(x, z, y)); if (altura) this.zoomDes = Math.max(1, this.altura / altura); this.limitar(); }
@@ -109,7 +109,7 @@ export class Camera {
   /** Quantos pixels ocupa um metro. Decide se vale desenhar o detalhe. */
   get pixelsPorMetro(): number { return (this.h * this.zoom) / this.altura; }
   private limitar(): void {
-    const l = this.planta.limite, sobe = this.planta.relevo ? -DESVIO_POR_ALTURA.z * 3.2 : 0;
+    const l = this.planta.limite, sobe = -DESVIO_POR_ALTURA.z * 3.2;
     this.alvoDes.x = Math.max(l.x0 - 0.6, Math.min(l.x1 + 0.6, this.alvoDes.x)); this.alvoDes.z = Math.max(l.z0 - sobe, Math.min(l.z1 + 0.6, this.alvoDes.z));
   }
 

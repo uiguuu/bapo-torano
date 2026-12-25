@@ -38,7 +38,7 @@ ${tabela(['Moradores simulados', 'Brigando, em média', 'Chamadas de desenho', '
 
 ## Bonecos só desenhados
 
-Aqui ninguém decide nada. São cópias paradas, com os móveis do pátio em volta. Este número **não** é a quantidade de moradores que o jogo aguenta.
+Aqui ninguém decide nada. São os moradores da vila parados, no começo da rodada. Este número **não** é a quantidade de moradores que o jogo aguenta.
 
 ${tabela(['Bonecos', 'Desenho, processador', 'Desenho, placa', 'Até a placa terminar', 'Triângulos'],
     r.sinteticos.map((s) => [s.bonecos.toLocaleString('pt-BR'), par(s.desenho.cpu), par(s.desenho.gpu), par(s.desenho.completo), s.desenho.triangulos.toLocaleString('pt-BR')]))}
@@ -58,7 +58,7 @@ ${tabela(['Moradores simulados', 'Mediana por passo', 'p95 por passo', 'Brigando
    - *Placa* vem do relógio da própria placa (\`EXT_disjoint_timer_query_webgl2\`). Sem essa extensão, o relatório diz "indisponível".
    - *Até a placa terminar* inclui a leitura de um pixel no fim do lote, que obriga a placa a concluir tudo.
 4. **Simulação + desenho:** cada quadro avança um passo e desenha, com a mesma leitura no fim.
-5. O quarteirão usa os ajustes de fábrica, com 120 moradores. "De perto" mostra 9 m de altura em volta da briga. O pátio repete o salão do boteco, com até 26 moradores, 8 mesas e uma desavença por salão. A densidade se mantém e todos os moradores são simulados de verdade.
+5. Os dois mapas usam os ajustes com que o jogo abre. A ladeira vai com 120 moradores, e "de perto" mostra 9 m de altura em volta da briga. A vila tem sempre o mesmo tamanho: com menos moradores, ela só fica mais vazia. Todos são simulados de verdade.
 
 ## Limites destes números
 

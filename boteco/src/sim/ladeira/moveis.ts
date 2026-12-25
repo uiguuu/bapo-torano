@@ -1,8 +1,8 @@
-import { BOTECO, type Mesa, type Ret, type Salao } from '../planta.ts';
+import { type Mesa, type Ret, type Salao, SALAO as S } from '../planta.ts';
 import type { Ponto } from '../util.ts';
 
 /** O bar do andar de cima é o mesmo salão de sempre, quatro metros para a direita, sem a parte da calçada. Uma das mesas foi para o largo. */
-const DX = 4, S = BOTECO.saloes[0], p = <T extends Ponto>(l: readonly T[]): T[] => l.map((q) => ({ ...q, x: q.x + DX }));
+const DX = 4, p = <T extends Ponto>(l: readonly T[]): T[] => l.map((q) => ({ ...q, x: q.x + DX }));
 export const BAR_X = DX;
 export const SALAO: Salao = {
   origem: { x: DX, z: 0 },

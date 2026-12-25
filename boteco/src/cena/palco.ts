@@ -6,14 +6,12 @@ import type { Mundo } from '../sim/mundo.ts';
 import type { Planta } from '../sim/planta.ts';
 import type { Evento } from '../sim/tipos.ts';
 import { Camera } from './camera.ts';
-import { type Cenario, criarBoteco, deUmaVez, type Montagem } from './cenario.ts';
+import { type Cenario, deUmaVez, type Montagem } from './cenario.ts';
 import { Efeitos } from './efeitos/efeitos.ts';
 import { Impulso } from './impulso.ts';
 import { Luzes } from './luzes.ts';
 import { MAT } from './malha.ts';
 import { type AcharMao, Moveis, type Vista } from './moveis.ts';
-import { criarPatio } from './patio.ts';
-import { criarQuarteirao } from './quarteirao/quarteirao.ts';
 import { montarLadeira } from './ladeira/ladeira.ts';
 import { montarVila } from './vila/vila.ts';
 import { MODELO_PADRAO, type NomeModelo } from './modelos/catalogo.ts';
@@ -30,8 +28,7 @@ const PEQUENO = 14, VOLTA = 1.1;
 /** O que se alivia num computador fraco, um nível somado ao outro: a sombra de quem se mexe em quadros alternados, a folha de sombra pela metade, e o Bapinho simples também de meia distância. */
 const ALIVIOS = [{ cada: 1, folha: 1, pequeno: PEQUENO }, { cada: 2, folha: 1, pequeno: PEQUENO }, { cada: 2, folha: 0.5, pequeno: PEQUENO }, { cada: 2, folha: 0.5, pequeno: PEQUENO * 1.9 }];
 export const ULTIMO_ALIVIO = ALIVIOS.length - 1;
-const PEQUENOS = { boteco: criarBoteco, patio: criarPatio, quarteirao: criarQuarteirao }, GRANDES: Partial<Record<Planta['nome'], (p: Planta) => Montagem>> = { ladeira: montarLadeira, vila: montarVila };
-const erguer = (p: Planta): Cenario => { const partes = GRANDES[p.nome]; return partes ? deUmaVez(partes(p)) : PEQUENOS[p.nome as keyof typeof PEQUENOS](p); };
+const MONTAGENS: Record<Planta['nome'], (p: Planta) => Montagem> = { ladeira: montarLadeira, vila: montarVila };
 
 /**
  * Tudo que aparece em 3D. Recebe um Mundo e desenha; nunca o altera.
@@ -74,7 +71,7 @@ export class Palco {
   /** Prepara a cena para uma rodada nova. Só refaz o cenário se a planta mudou, e só o que mudou se o mapa é o mesmo. */
   montar(m: Mundo): void {
     if (this.planta !== m.planta && this.planta?.nome === m.planta.nome && this.cenario?.trocar) { this.cenario.trocar(m.planta, (g, menos) => this.tirar(g, menos)); this.planta = m.planta; }
-    if (this.planta !== m.planta) this.mudar(m.planta, erguer(m.planta));
+    if (this.planta !== m.planta) this.mudar(m.planta, deUmaVez(MONTAGENS[m.planta.nome](m.planta)));
     if (this.moveis) { this.cena.remove(this.moveis.grupo); this.moveis.descartar(); }
     this.moveis = new Moveis(m.objetos); this.cena.add(this.moveis.grupo);
     this.vestir(m); this.efeitos.limpar(); this.impulso.limpar(); this.efeitos.situar(m.planta);
@@ -84,9 +81,9 @@ export class Palco {
     this.cenario = cenario; this.cena.add(cenario.grupo);
     this.luzes.enquadrar(planta.limite); this.camera.trocarPlanta(planta); this.planta = planta;
   }
-  /** Só na abertura: ergue um mapa grande em pedaços, com uma folga entre eles. O montar encontra o cenário pronto. */
+  /** Só na abertura: ergue o mapa em pedaços, com uma folga entre eles. O montar encontra o cenário pronto. */
   async adiantar(planta: Planta, folga: () => Promise<void>): Promise<void> {
-    const partes = GRANDES[planta.nome]?.(planta); if (!partes) return;
+    const partes = MONTAGENS[planta.nome](planta);
     for (;;) { const p = partes.next(); if (p.done) { this.mudar(planta, p.value); return; } await folga(); }
   }
   /** Só na abertura: manda a cena para a placa aos poucos, sem mostrar nada, para o primeiro quadro de verdade não travar a página. */

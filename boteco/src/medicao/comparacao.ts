@@ -31,13 +31,13 @@ function sujar(palco: Palco, m: Mundo): void {
  * Os blocos se alternam, e a ordem inverte a cada rodada, para a temperatura e o ritmo da placa não favorecerem ninguém.
  */
 export async function compararModelos(respiro: () => Promise<void>, avisar: (t: string) => void = () => {}): Promise<Comparacao> {
-  const base = criarMundo(PLANO.semente, null), palco = new Palco(document.createElement('canvas'), base.planta), cenas: CenaComparada[] = [];
+  const base = criarMundo(PLANO.semente, 'ladeira'), palco = new Palco(document.createElement('canvas'), base.planta), cenas: CenaComparada[] = [];
   const plano: Plano = { ...PLANO, lotesDesenho: 6, aquecimentoDesenho: 6 };
   palco.tamanho(plano.largura, plano.altura, 1);
   const gl = palco.render.getContext() as WebGL2RenderingContext, relogio = new RelogioGpu(gl);
   try {
-    for (const carga of [null, 250, 1000]) {
-      const m = carga === null ? base : criarMundo(plano.semente, carga), blocos = new Map<Variante, MedidaDesenho[]>(VARIANTES.map((v) => [v, []]));
+    for (const carga of ['ladeira', 250, 1000] as const) {
+      const m = carga === 'ladeira' ? base : criarMundo(plano.semente, carga), blocos = new Map<Variante, MedidaDesenho[]>(VARIANTES.map((v) => [v, []]));
       await aquecer(m, plano.aquecimento, respiro);
       palco.montar(m); sujar(palco, m);
       for (let r = 0; r < RODADAS; r++) for (const v of r % 2 ? [...VARIANTES].reverse() : VARIANTES) {

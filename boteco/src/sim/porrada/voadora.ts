@@ -30,7 +30,7 @@ export function saltar(m: Mundo, p: Pessoa): void {
   const fx = sen(p.dir), fz = cosseno(p.dir);
   if (p.tEstado > 4 * DT) for (const i of m.gentePerto.perto(p.x, p.z)) {
     const v = m.pessoas[i], d = dist(p, v); if (v === p || !consciente(v) || deitado(v) || noAr(v) || d > 0.86 || ((v.x - p.x) * fx + (v.z - p.z) * fz) / (d || 1) < 0.45 || !m.alcanca(p.x, p.z, v.x, v.z)) continue;
-    const alvo = p.alvo; m.contagem.golpes++; m.direcaoDe(p).golpes++; p.kx *= 0.15; p.kz *= 0.15; p.vx = p.vz = 0; p.tPerseguindo = 0;
+    const alvo = p.alvo; m.contagem.golpes++; m.direcao.golpes++; p.kx *= 0.15; p.kz *= 0.15; p.vx = p.vz = 0; p.tPerseguindo = 0;
     m.evento('golpe', p.id, v.id, { c: alvo, x: v.x - fx * 0.3, y: v.y + (alturaCorpo(v) - v.y) * 0.65, z: v.z - fz * 0.3, forca: 1.4, causa: 'golpe', golpe: 'voadora', dir: p.dir, credito: p.id });
     m.envolver(p.id, 'deu', v.id, p.causa); m.envolver(v.id, 'recebeu', p.id, 'golpe');
     ferir(m, v, p.id, V.dano + p.forca * V.porForca, fx, fz, V.forca, 'golpe', 0.6);

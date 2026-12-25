@@ -50,8 +50,8 @@ export interface Bairro {
   ruas?: readonly Limite[];
   /** Quem pode morar aqui além do elenco do bar. Sem isto, os vizinhos de sempre. */
   moradores?: readonly Ficha[];
-  /** Onde nasce quem começa a caminho de algum lugar. null usa as calçadas do quarteirão. */
-  calcadas: readonly Limite[] | null;
+  /** Onde nasce quem começa a caminho de algum lugar. */
+  calcadas: readonly Limite[];
   regiaoEm: (x: number, z: number) => number;
   /** Distância a pé aproximada, passando pelas portas, e o primeiro ponto desse caminho. */
   caminhada: (de: Ponto, ate: Ponto, aberturas?: readonly (readonly Porta[])[]) => { d: number; por: Ponto };

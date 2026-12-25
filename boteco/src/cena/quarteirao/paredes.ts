@@ -1,54 +1,7 @@
 import * as T from 'three';
-import type { Bairro, Trecho, Vidraca } from '../../sim/bairro/tipos.ts';
+import type { Vidraca } from '../../sim/bairro/tipos.ts';
 import type { Mundo } from '../../sim/mundo.ts';
-import type { Planta } from '../../sim/planta.ts';
 import { Molde, tela } from '../malha.ts';
-
-/**
- * Paredes altas ao fundo e à esquerda, onde não escondem ninguém. As que ficariam na frente de alguém são cortadas como numa maquete:
- * uma mureta na altura da cintura, com colunas finas marcando portas e vidros. A parede física continua inteira.
- */
-const ALTA = 2.75, MURETA = 0.62, COLUNA = 1.46;
-interface Comercio { parede: string; barra: string; topo: string }
-const COR: Record<string, Comercio> = {
-  padaria: { parede: '#f3c98b', barra: '#b5562c', topo: '#8c4f2b' }, boteco: { parede: '#f6d9a0', barra: '#1f8f8a', topo: '#8c4f2b' },
-  farmacia: { parede: '#e9f3ef', barra: '#2f9d63', topo: '#3b7d5a' }, mercado: { parede: '#f7e2d6', barra: '#c8362a', topo: '#a02a20' },
-};
-const corDe = (x: number, z: number) => (z > 10 ? COR.mercado : x < -8 ? COR.padaria : x < 8.2 ? COR.boteco : COR.farmacia);
-
-function parede(m: Molde, r: Trecho): void {
-  const w = r.x1 - r.x0, d = r.z1 - r.z0, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2, c = corDe(x, z), h = r.baixa ? MURETA : ALTA;
-  m.caixa(c.parede, w, h, d, x, h / 2, z);
-  m.caixa(c.barra, w + 0.02, r.baixa ? 0.2 : 0.95, d + 0.02, x, r.baixa ? 0.1 : 0.475, z);
-  m.caixa(c.topo, w + 0.06, 0.08, d + 0.08, x, h + 0.03, z);
-}
-/** Coluna em cada ponta de trecho, para o vão da porta ficar claro. */
-function colunas(m: Molde, r: Trecho): void {
-  if (!r.baixa) return;
-  const c = corDe((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2);
-  const pontas = r.eixo === 'x' ? [[r.x0 + 0.07, (r.z0 + r.z1) / 2], [r.x1 - 0.07, (r.z0 + r.z1) / 2]] : [[(r.x0 + r.x1) / 2, r.z0 + 0.07], [(r.x0 + r.x1) / 2, r.z1 - 0.07]];
-  for (const [x, z] of pontas) m.caixa(c.topo, 0.2, COLUNA, 0.4, x, COLUNA / 2, z, 0, r.eixo === 'x' ? 0 : Math.PI / 2);
-}
-
-/** Fundo do mapa: a parede de trás e a lateral esquerda de cada comércio. */
-function fundos(m: Molde, p: Planta): void {
-  const l = p.limite, z = l.z0 - 0.24, x = l.x0 - 0.24;
-  for (const [a, b] of [[l.x0 - 0.15, -8.15], [-7.85, 7.85], [10.85, l.x1 + 0.15]]) parede(m, { nome: 'parede', h: ALTA, eixo: 'x', baixa: false, x0: a, x1: b, z0: z - 0.09, z1: z + 0.09 });
-  parede(m, { nome: 'parede', h: ALTA, eixo: 'z', baixa: false, x0: x - 0.09, x1: x + 0.09, z0: l.z0 - 0.15, z1: 4.35 });
-  parede(m, { nome: 'parede', h: ALTA, eixo: 'z', baixa: false, x0: x - 0.09, x1: x + 0.09, z0: 15.6, z1: l.z1 + 0.15 });
-  m.caixa('#8b7f70', 2.4, ALTA, 0.18, 9.35, ALTA / 2, z); // fundo do beco
-}
-
-export function criarParedes(p: Planta, b: Bairro): T.BufferGeometry {
-  const m = new Molde();
-  fundos(m, p);
-  for (const r of b.paredes) { parede(m, r); colunas(m, r); }
-  for (const v of p.vidros) { // soleira e caixilho ficam mesmo depois de o vidro quebrar
-    const x = (v.x0 + v.x1) / 2, z = (v.z0 + v.z1) / 2, w = v.eixo === 'x' ? v.x1 - v.x0 : 0.3, d = v.eixo === 'x' ? 0.3 : v.z1 - v.z0;
-    m.caixa(corDe(x, z).topo, w, 0.07, d, x, 0.035, z).caixa(corDe(x, z).topo, v.eixo === 'x' ? w : 0.1, 0.07, v.eixo === 'x' ? 0.1 : d, x, COLUNA - 0.03, z);
-  }
-  return m.geometria();
-}
 
 /** Os materiais das vidraças. São os únicos assim no jogo: jogá-los fora a cada bairro faria a placa preparar tudo de novo, no começo da rodada e no primeiro vidro trincado. */
 export interface DeVidro { vidro: T.Material; trinca: T.Material; caco: T.Material }

@@ -46,9 +46,9 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   const partida = new Partida({ acontecer: (e: Evento, m: Mundo) => {
     palco.receber(e, m); automatica.receber(e); som.receber(e, camera.ouvir(e.x, e.z));
     if (e.tipo === 'fim') somar(m);
-    if (e.tipo === 'fim' && partida.rodada.mapa !== 'patio') { $('placar').hidden = false; opcoes.abrir(false); $('achar').hidden = true; resultado.mostrar(m); automatica.noFim(m); }
+    if (e.tipo === 'fim') { $('placar').hidden = false; opcoes.abrir(false); $('achar').hidden = true; resultado.mostrar(m); automatica.noFim(m); }
   }, chegar: (m) => { // depois de pular no tempo
-    palco.assentar(m, partida.cronica.eventos); automatica.limpar(m); somar(m); resultado.fechar(); $('placar').hidden = m.fase !== 'fim' || partida.rodada.mapa === 'patio';
+    palco.assentar(m, partida.cronica.eventos); automatica.limpar(m); somar(m); resultado.fechar(); $('placar').hidden = m.fase !== 'fim';
   } });
   partida.rodada = { ...inicial.rodada, semente: inicial.rodada.semente ?? sortear() };
   let estudio: Estudio | null = null; const foto = (f: Foto) => estudio!.foto(f);
@@ -74,7 +74,7 @@ export async function iniciarJogo(entrada: Entrada): Promise<void> {
   }
   const mudar = (r: Partial<Rodada>) => comecar({ ...partida.rodada, ...r }, true);
   /** O bairro enche conforme a lista de nomes. */
-  const encher = (moradores: number): Partial<Rodada> => { const { mapa } = partida.rodada; return mapa === 'patio' ? {} : { moradores: caber(mapa, Math.max(moradores, turma.nomes.length)) }; };
+  const encher = (moradores: number): Partial<Rodada> => { const { mapa } = partida.rodada; return { moradores: caber(mapa, Math.max(moradores, turma.nomes.length)) }; };
   const outra = () => mudar({ semente: sortear(), ensaio: null, ...encher(LOTACAO[partida.rodada.mapa].padrao) });
   function pausar(p: boolean): void { partida.pausada = p; $('pausar').textContent = p ? 'Continuar' : 'Pausar'; $('aviso-pausa').hidden = !p; som.pausar(p); }
   const entrar = () => { som.ligar(); $('abertura').hidden = true; $('barra').hidden = false; opcoes.comecar(); camera.enquadrar(); };

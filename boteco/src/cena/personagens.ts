@@ -197,4 +197,4 @@ export class Personagens {
 /** Sentado em alguma coisa: cadeira, rodas ou carro com a porta fechada. */
 const noBanco = (p: Pessoa) => p.sentadoEm >= 0 || p.rodas.em >= 0 || p.carona.fase === 'dentro';
 /** Quem vai derramar cerveja em alguém chega com o copo na mão. */
-const levandoCerveja = (m: Mundo, p: Pessoa) => p.estado === 'andando' && p.aoChegar === 'incidente' && m.direcaoDe(p).tipo === 'cerveja' && m.direcaoDe(p).a === p.id;
+const levandoCerveja = (m: Mundo, p: Pessoa) => p.estado === 'andando' && p.aoChegar === 'incidente' && m.direcao.tipo === 'cerveja' && m.direcao.a === p.id;

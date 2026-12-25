@@ -1,8 +1,7 @@
 import { type Ajustes, AJUSTES_PADRAO, DT } from './parametros.ts';
-import { ELENCO } from './elenco.ts';
 import { povoarBairro } from './bairro/povoar.ts';
-import { montarMoveis, montarPessoas } from './montagem.ts';
-import { BOTECO, type Limite, type Planta, type Salao } from './planta.ts';
+import { montarMoveis } from './montagem.ts';
+import type { Limite, Planta, Salao } from './planta.ts';
 import { Grade } from './rota.ts';
 import { Rng } from './rng.ts';
 import { type Ensaio, ensaiar, prepararEnsaio } from './ensaio.ts';
@@ -30,16 +29,16 @@ import type { Causa, Entrada, Estado, Evento, Fase, Morte, Objeto, Pessoa, Poca,
 import { angulo, hyp } from './util.ts';
 
 export interface OpcoesMundo {
-  /** Desavença liberada? Antes de "Iniciar" o boteco só vive a rotina. */
+  planta: Planta;
+  /** Desavença liberada? Antes de "Iniciar" o lugar só vive a rotina. */
   incidentes?: boolean;
   ajustes?: Ajustes;
-  planta?: Planta;
   habitantes?: number;
-  /** Demonstração provocada, só na ladeira. */
+  /** Demonstração provocada. Só a ladeira tem os lugares dela. */
   ensaio?: Ensaio | null;
 }
 
-/** Boteco cheio e o resto do quarteirão com gente bastante para nenhum lugar ficar vazio. */
+/** Bar cheio e o resto do bairro com gente bastante para nenhum lugar ficar vazio. */
 export const HABITANTES_DO_BAIRRO = 120;
 const PERTO_DO_VIDRO = 1.2; // folga do índice: o maior corpo e o quanto um vidro empurra
 
@@ -69,7 +68,7 @@ export class Mundo {
   botijoes: Botijao[];
   /** Qual demonstração está sendo provocada. null em toda rodada de verdade. */
   readonly ensaio: Ensaio | null;
-  /** Os carros que se revezam na rua. No quarteirão é um só; vazio sem trânsito. */
+  /** Os carros que se revezam na rua. Vazio sem trânsito. */
   carros: Carro[] = [];
   /** Cadeiras de rodas e carrinhos. */
   rodados: Rodado[] = [];
@@ -80,8 +79,8 @@ export class Mundo {
   registro: Entrada[] = [];
   mortes: Morte[] = [];
   fase: Fase = 'rotina';
-  /** Uma desavença por salão de origem. O boteco e o quarteirão têm uma só. */
-  direcoes: Direcao[];
+  /** A desavença que move a rodada. */
+  direcao: Direcao;
   tViolencia = -99;
   tPrimeiroGolpe = -1;
   tFim = -1;
@@ -99,12 +98,12 @@ export class Mundo {
   private vidrosTodos: Celulas<Limite & { i: number }>;
   private vidrosPerto!: Celulas<Planta['vidros'][number]>;
 
-  constructor(semente: number, opcoes: OpcoesMundo = {}) {
+  constructor(semente: number, opcoes: OpcoesMundo) {
     this.semente = semente >>> 0;
     this.incidentes = opcoes.incidentes ?? true;
     this.ajustes = { ...AJUSTES_PADRAO, ...opcoes.ajustes };
-    this.planta = opcoes.planta ?? BOTECO;
-    const regioes = this.planta.bairro?.regioes ?? this.planta.saloes;
+    this.planta = opcoes.planta;
+    const { bairro } = this.planta, { regioes } = bairro;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
     this.vidrosTodos = new Celulas(this.planta.vidros.map((v, i) => ({ i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO })), this.planta.limite, 2);
     this.vidros = this.planta.vidros.map(() => ({ quebrado: false, trinca: 0, t: -1, autor: -1 })); this.recontarVidros();
@@ -113,12 +112,11 @@ export class Mundo {
     this.objetos = montarMoveis(this.planta);
     this.quantosMoveis = this.objetos.findIndex((o) => o.tipo === 'garrafa');
     this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite);
-    const { bairro } = this.planta;
-    this.pessoas = bairro ? povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO) : montarPessoas(this, opcoes.habitantes ?? ELENCO.length);
+    this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);
     this.grade = new Grade(this.planta);
     this.atualizarGrade();
-    this.direcoes = this.planta.origens.map((i) => novaDirecao(this, i));
+    this.direcao = novaDirecao(this, 0);
     if (this.planta.bairro && this.ajustes.transito >= 0.5) { this.carros = novosCarros(this); ocuparCarros(this); }
     this.ensaio = this.planta.relevo ? opcoes.ensaio ?? null : null;
     if (this.ensaio) prepararEnsaio(this, this.ensaio);
@@ -126,9 +124,6 @@ export class Mundo {
   }
 
   get carro(): Carro | null { return this.carros[0] ?? null; }
-  get direcao(): Direcao { return this.direcoes[0]; }
-  /** A desavença ligada a esta pessoa. No quarteirão há uma só para todo mundo. */
-  direcaoDe(p: Pessoa): Direcao { return this.direcoes[this.planta.bairro ? 0 : p.salao]; }
   salao(p: Pessoa): Salao { return this.planta.saloes[p.salao]; }
   /** O salão em que a pessoa está pisando, ou null na rua e nos outros comércios. */
   salaoAtual(p: Pessoa): Salao | null { return this.planta.saloes[p.regiao] ?? null; }
@@ -143,13 +138,13 @@ export class Mundo {
   /** Dá para um braço ou um corpo chegar lá em linha reta? Vidro inteiro deixa ver, mas não deixa passar. Entre dois andares, ninguém alcança ninguém. */
   alcanca(x0: number, z0: number, x1: number, z1: number): boolean { return (!this.planta.relevo || Math.abs(this.chao(x0, z0) - this.chao(x1, z1)) < ALCANCE_VERTICAL) && this.passa(x0, z0, x1, z1); }
   vidrosEm(x: number, z: number): readonly { i: number }[] { return this.vidrosTodos.em(x, z); }
-  caminhada(de: { x: number; z: number }, ate: { x: number; z: number }): { d: number; por: { x: number; z: number } } { return this.planta.bairro!.caminhada(de, ate, this.aberturas); }
+  caminhada(de: { x: number; z: number }, ate: { x: number; z: number }): { d: number; por: { x: number; z: number } } { return this.planta.bairro.caminhada(de, ate, this.aberturas); }
   /** Uma vidraça quebrou: vira passagem para quem anda e para quem foge. */
   abrirVidro(_i: number): void { this.recontarVidros(); this.atualizarGrade(); }
   recontarVidros(): void {
     this.vidrosInteiros = this.planta.vidros.filter((_, i) => !this.vidros[i].quebrado);
     this.vidrosPerto = new Celulas(this.vidrosInteiros, this.planta.limite, 4);
-    this.aberturas = (this.planta.bairro?.regioes ?? []).map((_, r) => this.planta.vidros.filter((v, i) => this.vidros[i].quebrado && v.liga.includes(r)).map((v) => ({ x: (v.x0 + v.x1) / 2, z: (v.z0 + v.z1) / 2, largura: Math.max(v.x1 - v.x0, v.z1 - v.z0) })));
+    this.aberturas = this.planta.bairro.regioes.map((_, r) => this.planta.vidros.filter((v, i) => this.vidros[i].quebrado && v.liga.includes(r)).map((v) => ({ x: (v.x0 + v.x1) / 2, z: (v.z0 + v.z1) / 2, largura: Math.max(v.x1 - v.x0, v.z1 - v.z0) })));
   }
   private atualizarGrade(): void { this.grade.atualizar(this.objetos, this.vidrosInteiros, this.botijoes, [...this.carros.flatMap(bloqueioDe), ...this.rodados.flatMap(bloqueioDoRodado), ...this.chamas.map(bloqueioDaChama)]); }
   /** Algo ainda vai acontecer sozinho. A rodada não acaba antes disso. */

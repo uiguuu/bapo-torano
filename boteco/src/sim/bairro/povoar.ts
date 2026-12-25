@@ -31,7 +31,7 @@ export function povoarBairro(m: Mundo, b: Bairro, habitantes: number): Pessoa[] 
   while (lista.length < habitantes - andando && vagas.length) { const i = vagas.pop()!, q = b.paradas[i]; entra(q, i); }
   // Quem sobra começa na calçada, a caminho de algum lugar.
   while (cabe()) {
-    const a = b.calcadas ? r.um(b.calcadas) : null, x = a ? r.entre(a.x0, a.x1) : r.entre(-19, 19), z = a ? r.entre(a.z0, a.z1) : r.chance(0.5) ? r.entre(5.2, 6.7) : r.entre(13.4, 14.8), dir = r.sinal() * Math.PI / 2;
+    const a = r.um(b.calcadas), x = r.entre(a.x0, a.x1), z = r.entre(a.z0, a.z1), dir = r.sinal() * Math.PI / 2;
     if (livre(m, lista, x, z)) entra({ x, z, dir }).tRotina = r.entre(0, 1.5);
   }
   juntarAmigos(m, b, lista);

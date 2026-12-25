@@ -35,7 +35,7 @@ const NO_CHAO: Placa[] = [
 
 /** O bairro no morro: bar no andar de cima, rua descendo, escadaria, feira na rampa e praça no pé. */
 export function* montarLadeira(planta: Planta): Montagem {
-  const grupo = new T.Group(), bar = criarInterior(null); yield;
+  const grupo = new T.Group(), bar = criarInterior(); yield;
   const vidros = new Vidros(planta.vidros), botijoes = new Botijoes(), copas = new Copas(planta.fixos, planta.relevo), carros = new CarrosNaRua(); yield;
   const rodados = new Rodados(), fogo = new Fogo(), balas = new Balas(), vida = new Vida(), m = new Molde(); yield;
   bar.grupo.position.set(BAR_X, ALTO, 0);

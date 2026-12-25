@@ -4,7 +4,6 @@ import type { Ponto } from './util.ts';
 
 /**
  * A altura do chão. Cada ponto do mapa tem uma só: o andar de cima do bar é um piso alto, a escada é uma rampa curta e a rua é uma rampa comprida.
- * Mapas planos não têm relevo e o chão vale 0.
  */
 export interface Piso extends Limite {
   /** Altura no começo do eixo e no fim. Sem ate, é plano. */

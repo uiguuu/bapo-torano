@@ -36,18 +36,12 @@ export interface Ajustes {
   transito: number;
   /** Só na ladeira: alguns moradores armados. De 0,5 para cima, ligado. */
   tiroteio: number;
-  /** Só na ladeira: a briga da versão 6, com combinação, esquiva, chute, voadora e cadeirada. Em 0, a da versão 5, idêntica. */
-  briga: number;
-  /** Só na ladeira: fuga que sai do lugar, conhecidos que acodem e quem cobra o prejuízo. Em 0, como na versão 5. */
-  espalha: number;
-  /** Só na ladeira, com trânsito: moradores dirigem, pegam carona, estacionam e fogem de carro. Em 0, os carros da versão 6, sem ninguém dentro. */
-  motoristas: number;
 }
-export const AJUSTES_PADRAO: Readonly<Ajustes> = { agressividade: 1, coragem: 1, forca: 1, arremesso: 1, agarrao: 1, gravidade: 1, desmaio: 1, letalidade: 1, preparo: 1, contagio: 1, teimosia: 1, fragilidade: 1, perigos: 0, transito: 0, tiroteio: 0, briga: 0, espalha: 0, motoristas: 0 };
+export const AJUSTES_PADRAO: Readonly<Ajustes> = { agressividade: 1, coragem: 1, forca: 1, arremesso: 1, agarrao: 1, gravidade: 1, desmaio: 1, letalidade: 1, preparo: 1, contagio: 1, teimosia: 1, fragilidade: 1, perigos: 0, transito: 0, tiroteio: 0 };
 /** Faixa aceita por ajuste. O painel e o endereço da página usam os mesmos limites. */
 export const LIMITES_AJUSTE: Readonly<Record<keyof Ajustes, readonly [min: number, max: number]>> = {
   agressividade: [0.2, 2.5], coragem: [0.2, 2.5], forca: [0.4, 2.5], arremesso: [0, 3], agarrao: [0, 5], gravidade: [0.2, 2], desmaio: [0.2, 3], letalidade: [0, 3],
-  preparo: [0.2, 1.5], contagio: [0, 4], teimosia: [0.4, 4], fragilidade: [0.4, 3], perigos: [0, 1], transito: [0, 1], tiroteio: [0, 1], briga: [0, 1], espalha: [0, 1], motoristas: [0, 1],
+  preparo: [0.2, 1.5], contagio: [0, 4], teimosia: [0.4, 4], fragilidade: [0.4, 3], perigos: [0, 1], transito: [0, 1], tiroteio: [0, 1],
 };
 
 /** Medidas do corpo, em metros. Todos os moradores usam o mesmo modelo. */

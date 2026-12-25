@@ -24,18 +24,18 @@ const memoria = () => { const m = (performance as { memory?: { usedJSHeapSize: n
 /** De perto, a câmera mostra 9 m de altura em volta de quem está brigando. */
 export function posicionar(palco: Palco, m: Mundo, cena: Cena): void {
   const b = m.pessoas.filter(hostil), n = b.length || 1;
-  if (typeof cena === 'string' && cena.endsWith('perto')) palco.camera.focar(b.reduce((s, p) => s + p.x, 0) / n, b.reduce((s, p) => s + p.z, 0) / n, 9); else palco.camera.enquadrar();
+  if (cena === 'ladeira-perto') palco.camera.focar(b.reduce((s, p) => s + p.x, 0) / n, b.reduce((s, p) => s + p.z, 0) / n, 9); else palco.camera.enquadrar();
   palco.camera.quadro(30, { x: 0, y: 0 });
 }
 
 /** Bateria completa numa tela própria, de tamanho fixo e sem qualidade dinâmica. O jogo precisa estar parado. */
 export async function medirNoNavegador(plano: Plano, avisar: (texto: string) => void): Promise<Medicao> {
-  const canvas = document.createElement('canvas'), mundoBase = criarMundo(plano.semente, null), palco = new Palco(canvas, mundoBase.planta);
+  const canvas = document.createElement('canvas'), palco = new Palco(canvas, criarMundo(plano.semente, 'ladeira').planta);
   palco.tamanho(plano.largura, plano.altura, 1);
   const gl = palco.render.getContext() as WebGL2RenderingContext, relogio = new RelogioGpu(gl), linhas: LinhaMedida[] = [], sinteticos: LinhaSintetica[] = [];
   try {
-    for (const carga of [null, ...plano.cargas]) {
-      const m = carga === null ? mundoBase : criarMundo(plano.semente, carga), quem = nomeDaCena(carga);
+    for (const carga of plano.cargas) {
+      const m = criarMundo(plano.semente, carga), quem = nomeDaCena(carga);
       avisar(`Aquecendo ${quem}`); await aquecer(m, plano.aquecimento, respirar);
       palco.montar(m); posicionar(palco, m, carga);
       avisar(`Desenho: ${quem}`); const desenho = await medirDesenho(palco, m, relogio, plano, respirar);

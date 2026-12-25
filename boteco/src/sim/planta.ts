@@ -34,24 +34,22 @@ export interface Salao {
 }
 export interface Mesa extends Ponto { lugares: number; /** Sem valor, 2 ou 3. */ garrafas?: number }
 export interface Planta {
-  nome: 'boteco' | 'patio' | 'quarteirao' | 'ladeira' | 'vila'; limite: Limite; saloes: Salao[]; fixos: Ret[]; fixosPerto: (x: number, z: number) => readonly Ret[];
-  /** Salões onde nasce uma desavença. No quarteirão é um só para a rodada inteira. */
-  origens: readonly number[];
+  nome: 'ladeira' | 'vila'; limite: Limite; saloes: Salao[]; fixos: Ret[]; fixosPerto: (x: number, z: number) => readonly Ret[];
   /** Todas as mesas e garrafas soltas do mapa. As dos salões vêm primeiro. */
   mesas: readonly Mesa[]; garrafas: readonly Ponto[];
-  /** Tem parede fechada entre os dois pontos? No boteco e no pátio nada tapa a vista. */
+  /** Dá para ver um ponto do outro? Parede fechada e barranco tapam a vista. */
   enxerga: (x0: number, z0: number, x1: number, z1: number) => boolean;
   /** Só as paredes, sem olhar o relevo. */
   semParede: (x0: number, z0: number, x1: number, z1: number) => boolean;
   vidros: readonly Vidraca[];
   /** Botijões de cozinha. Só existem com os perigos ligados. */
   botijoes: readonly Ponto[];
-  /** Regiões, portas e paradas do quarteirão. null no boteco e no pátio. */
-  bairro: Bairro | null;
-  /** Altura do chão. null nos mapas planos. */
-  relevo: Relevo | null;
-  /** Como o trânsito anda aqui. null usa o do quarteirão. */
-  via: Via | null;
+  /** Regiões, portas e paradas. */
+  bairro: Bairro;
+  /** Altura do chão. */
+  relevo: Relevo;
+  /** Como o trânsito anda aqui. */
+  via: Via;
   /** Todas as avenidas, quando há mais de uma. A primeira é a mesma de via. */
   vias?: readonly Via[];
   /** Móvel empurrado por outro móvel numa rampa também procura o chão. A ladeira não faz isso, e mudar lá trocaria as rodadas já gravadas. */
@@ -64,13 +62,12 @@ export interface Planta {
   rodados: readonly VagaDeRodado[];
 }
 
-export const PORTA_Z = 4.2; // onde o piso do salão vira calçada
 export const TV = { x: 4.9, z: -4.95 };
 export const DIST_CADEIRA = 0.8;
 export const MESAS_POR_SALAO = 8;
 
-const LIMITE: Limite = { x0: -7.85, x1: 7.85, z0: -4.85, z1: 6.85 };
-const SALAO: Salao = {
+/** O salão do bar do elenco, com o meio em x = 0. Cada mapa leva este desenho para o lugar do seu bar. */
+export const SALAO: Salao = {
   origem: { x: 0, z: 0 },
   fixos: [
     // Encostados na parede vão até depois do limite, para ninguém ser espremido para fora.
@@ -115,30 +112,4 @@ export function indexarFixos(limite: Limite, fixos: Ret[]): Planta['fixosPerto']
     return fixos.filter((r) => r.x1 > x0 - FOLGA && r.x0 < x0 + LADO + FOLGA && r.z1 > z0 - FOLGA && r.z0 < z0 + LADO + FOLGA);
   });
   return (x, z) => regioes[lim(Math.floor((z - limite.z0) / LADO), 0, linhas - 1) * colunas + lim(Math.floor((x - limite.x0) / LADO), 0, colunas - 1)];
-}
-function planta(nome: Planta['nome'], limite: Limite, saloes: Salao[]): Planta {
-  const fixos = saloes.flatMap((s) => s.fixos);
-  return { nome, limite, saloes, fixos, fixosPerto: indexarFixos(limite, fixos), origens: saloes.map((_, i) => i), mesas: saloes.flatMap((s) => s.mesas), garrafas: saloes.flatMap((s) => s.garrafasBalcao), enxerga: () => true, semParede: () => true, vidros: [], botijoes: [], bairro: null, relevo: null, via: null, beirais: [], rodados: [] };
-}
-
-export const BOTECO: Planta = planta('boteco', LIMITE, [SALAO]);
-
-function deslocar(s: Salao, dx: number, dz: number): Salao {
-  const mover = <T extends Ponto>(l: T[]): T[] => l.map((p) => ({ ...p, x: p.x + dx, z: p.z + dz }));
-  return {
-    origem: { x: dx, z: dz },
-    fixos: s.fixos.map((r) => ({ ...r, x0: r.x0 + dx, x1: r.x1 + dx, z0: r.z0 + dz, z1: r.z1 + dz })),
-    mesas: mover(s.mesas), garrafasBalcao: mover(s.garrafasBalcao), balcao: mover(s.balcao), dono: mover(s.dono),
-    sinuca: mover(s.sinuca), mesaSinuca: mover([s.mesaSinuca])[0], passeio: mover(s.passeio), refugios: mover(s.refugios), voltas: mover(s.voltas),
-  };
-}
-
-/**
- * Cenário do teste de carga: vários salões iguais lado a lado, sem paredes entre eles.
- * A densidade de gente fica parecida com a do boteco, então o que cresce é só a quantidade.
- */
-export function patio(saloes: number): Planta {
-  const L = 16, P = 12, colunas = Math.ceil(Math.sqrt((saloes * P) / L)), linhas = Math.ceil(saloes / colunas);
-  const lista = Array.from({ length: saloes }, (_, i) => deslocar(SALAO, (i % colunas) * L, Math.floor(i / colunas) * P));
-  return planta('patio', { x0: LIMITE.x0, z0: LIMITE.z0, x1: LIMITE.x1 + (colunas - 1) * L, z1: LIMITE.z1 + (linhas - 1) * P }, lista);
 }

@@ -1,54 +1,44 @@
 import { MAXIMO, MINIMO } from '../sim/bairro/povoar.ts';
-import { QUARTEIRAO } from '../sim/bairro/quarteirao.ts';
-import { ELENCO } from '../sim/elenco.ts';
 import type { Ensaio } from '../sim/ensaio.ts';
 import { LADEIRA } from '../sim/ladeira/ladeira.ts';
 import { HABITANTES_DO_BAIRRO, Mundo } from '../sim/mundo.ts';
-import { type Ajustes, AJUSTES_PADRAO, DT } from '../sim/parametros.ts';
-import { DA_VILA, doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
-import { type Planta, patio } from '../sim/planta.ts';
+import { type Ajustes, DT } from '../sim/parametros.ts';
+import { DA_LADEIRA, DA_VILA } from '../sim/perfis.ts';
+import type { Planta } from '../sim/planta.ts';
 import type { Evento } from '../sim/tipos.ts';
 import { vilaDe } from '../sim/vila/vila.ts';
 import { Cronica } from './cronica.ts';
 import { Fita } from './fita.ts';
 
-export type Mapa = 'ladeira' | 'vila' | 'quarteirao' | 'boteco' | 'patio';
-/** Os mapas com vizinhança: regiões, portas, trânsito e população variável. A vila é outra a cada semente; os demais são sempre iguais. */
-const BAIRROS: Partial<Record<Mapa, (semente: number) => Planta>> = { ladeira: () => LADEIRA, quarteirao: () => QUARTEIRAO, vila: vilaDe };
-export const ehBairro = (mapa: Mapa) => !!BAIRROS[mapa];
+export type Mapa = 'ladeira' | 'vila';
+/** O bairro de cada mapa. A vila é outra a cada semente; a ladeira é sempre a mesma. */
+const BAIRROS: Record<Mapa, (semente: number) => Planta> = { ladeira: () => LADEIRA, vila: vilaDe };
 export interface Rodada {
   mapa: Mapa;
   semente: number;
   ajustes: Ajustes;
-  /** No boteco são sempre os 26 do elenco. */
   moradores: number;
   /** Demonstração provocada da ladeira. Rodada de verdade não tem isto. */
   ensaio?: Ensaio | null;
 }
 
-/** Quanta gente cada lugar aceita e quanta recebe se ninguém disser nada. O pátio é só teste de carga. */
+/** Quanta gente cada lugar aceita e quanta recebe se ninguém disser nada. */
 export const LOTACAO: Readonly<Record<Mapa, { min: number; max: number; padrao: number }>> = {
   ladeira: { min: MINIMO, max: MAXIMO, padrao: HABITANTES_DO_BAIRRO },
-  quarteirao: { min: MINIMO, max: MAXIMO, padrao: HABITANTES_DO_BAIRRO },
   vila: { min: MINIMO, max: 1000, padrao: 1000 },
-  boteco: { min: ELENCO.length, max: ELENCO.length, padrao: ELENCO.length },
-  patio: { min: 1, max: 1000, padrao: 250 },
 };
-/** Como o jogo abre. A ladeira abre no caos intenso com tiros, escolha do Igor depois de jogar a versão 5; o quarteirão e o boteco continuam como eram. */
-export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : mapa === 'vila' ? { ...DA_VILA } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
-
-/** 26 por salão. O pátio repete o salão quantas vezes precisar. */
-export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajustes = AJUSTES_PADRAO) =>
-  new Mundo(semente, { planta: patio(Math.ceil(habitantes / 26)), habitantes, ajustes });
+const AJUSTES: Readonly<Record<Mapa, Readonly<Ajustes>>> = { ladeira: DA_LADEIRA, vila: DA_VILA };
+/** Como o jogo abre. */
+export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => (
+  { mapa, semente, moradores: LOTACAO[mapa].padrao, ajustes: { ...AJUSTES[mapa] }, ensaio: null }
+);
 
 /** Deixa o bairro da rodada pronto antes de criar o mundo. Na abertura são dois trabalhos demorados, e a página responde entre eles. */
-export const plantar = (r: Rodada): void => { BAIRROS[r.mapa]?.(r.semente); };
+export const plantar = (r: Rodada): void => { BAIRROS[r.mapa](r.semente); };
 /** O começo de uma rodada. Mesmo pedido, mesmo mundo. */
-export function criarMundo(r: Rodada, incidentes = true): Mundo {
-  const planta = BAIRROS[r.mapa]?.(r.semente);
-  if (planta) return new Mundo(r.semente, { planta, habitantes: r.moradores, ajustes: r.ajustes, incidentes, ensaio: r.ensaio });
-  return r.mapa === 'boteco' ? new Mundo(r.semente, { incidentes, ajustes: r.ajustes }) : mundoDeCarga(r.semente, r.moradores, r.ajustes);
-}
+export const criarMundo = (r: Rodada, incidentes = true): Mundo => (
+  new Mundo(r.semente, { planta: BAIRROS[r.mapa](r.semente), habitantes: r.moradores, ajustes: r.ajustes, incidentes, ensaio: r.ensaio })
+);
 
 /** Milissegundos de simulação por quadro enquanto procura um instante. A tela continua respondendo. */
 const FOLEGO_DA_BUSCA = 30;
