@@ -1,6 +1,6 @@
 # Bapo Torano · A ladeira
 
-Protótipo descrito em `../GAME_DESIGN.md`. Um pedaço de bairro em descida, com 120 moradores, todos com o corpo do Bapinho e cada um com seu temperamento. O quarteirão da versão 4 e o boteco da versão 3 continuam lá dentro, com as mesmas regras e as mesmas rodadas. A Vila São Jorge, com 1000 moradores, abre só por endereço.
+Protótipo descrito em `../GAME_DESIGN.md`. Um pedaço de bairro em descida, com 120 moradores, todos com o corpo do Bapinho e cada um com seu temperamento. A Vila São Jorge, com 1000 moradores, abre só por endereço. Os mapas antigos (boteco, quarteirão e pátio) e as regras das versões passadas saíram do código; estão em `../arquivo/`.
 
 ## Assistir
 
@@ -33,11 +33,11 @@ As telas são as duas imagens aprovadas em `../propostas/visual-1/`: placa de bo
 - Cada peça é um elemento de verdade, com o texto dentro para leitor de tela. A pintura fica num canvas por baixo.
 - As caras dos cartazes são fotos do Bapinho do jogo, tiradas por `src/cena/retrato.ts`. A pose sai do que a pessoa mais fez na rodada.
 - As duas letras da lousa e dos botões são nossas: `npm run letras` as desenha a partir de `src/ui/tinta/tracos.ts`. As dos cartazes são Lilita One e Barlow Semi Condensed, com licença OFL. Vão todas dentro do HTML.
-- A conta de vizinhos da simulação ficou cerca de duas vezes mais rápida com 1.000 no pátio, sem mudar nenhuma rodada. Números em [`medicoes/v10/simulacao.txt`](medicoes/v10/simulacao.txt).
+- A conta de vizinhos da simulação ficou cerca de duas vezes mais rápida com 1.000 no pátio de testes da época, sem mudar nenhuma rodada. Números em [`medicoes/v10/simulacao.txt`](medicoes/v10/simulacao.txt).
 
 ## O corte da versão 9
 
-A oficina de testes saiu: Ajustes, comparação A e B, Rever, Jogadas, Momentos, Diagnóstico, os atalhos dela e o modo `?oficina`. As regras são as mesmas da versão 7: mesma rodada, mesmo resultado. Quem precisar daquelas telas abre `../arquivo/versoes-antigas/Ladeira-v8.html?oficina`; o código está em `../arquivo/v8-fontes/`.
+A oficina de testes saiu: Ajustes, comparação A e B, Rever, Jogadas, Momentos, Diagnóstico, os atalhos dela e o modo `?oficina`. As regras não mudaram com ela. Quem precisar daquelas telas abre `../arquivo/versoes-antigas/Ladeira-v8.html?oficina`; o código está em `../arquivo/v8-fontes/`.
 
 **Antes de pôr uma tela, um botão ou uma tecla:** faz falta a quem só quer assistir? Se não, não entra. O que os testes precisam fica em `window.boteco`, sem tela.
 
@@ -48,10 +48,10 @@ As versões anteriores, com roteiros, relatórios, fotos e registros, estão em 
 - **Altura.** O bar fica no andar de cima, com janelão sobre a rua. A rua desce, a escadaria tem patamar e embaixo há feira, oficina, mercadinho e largo com fonte. Quem cai de um andar se machuca conforme a queda. Quem perde o pé na escada rola até o patamar ou até embaixo. Ninguém bate em quem está em outro andar.
 - **Moradores ao volante.** Os carros são dirigidos por moradores de verdade, com nome, ficha e pontuação. Eles passeiam, estacionam, descem e voltam a andar por aí. Quem está a pé pode pegar um carro vazio, com carona de alguém da turma, e quem foge de uma briga também. Dá para clicar em quem está sentado. Motorista desmaiado solta o volante, capotamento joga gente para fora, e um carro pegando fogo é abandonado.
 - **Trânsito.** Vários carros descem a rua. Eles freiam, desviam e dão passagem. Um corpo no teto ou na frente, um objeto no para-brisa ou outra batida podem tirar o carro da pista. Batida fraca só amassa. Pancada forte de lado pode capotar. Só muito dano acumulado faz o motor fumegar e explodir.
-- **Explosões.** Botijão estoura seco e curto; carro explode maior, mais grave e com mais fumaça. As duas têm miolo quente, onda no chão, fagulhas, pedaços que caem e marca queimada. A força e o alcance na simulação são os mesmos da versão 6.
+- **Explosões.** Botijão estoura seco e curto; carro explode maior, mais grave e com mais fumaça. As duas têm miolo quente, onda no chão, fagulhas, pedaços que caem e marca queimada.
 - **Rodas.** Cadeiras de rodas com dono e carrinhos de feira usam a mesma física: embalam na descida, derrubam quem está na frente e tombam. Quem está sentado continua com vontade própria.
 - **Fogo.** Uma explosão ou uma batida feia pode começar um incêndio pequeno, com combustível que acaba. Os bombeiros descem a rua, apagam e às vezes molham quem ainda briga. O jato empurra, derruba e deixa poça. A mangueira pode escapar.
-- **Tiroteio.** Vem ligado desde a versão 6. Seis moradores têm uma arma de brinquedo com quatro balas lentas, com um risco curto e claro enquanto voam. Parede, móvel e carro param a bala, vidro quebra.
+- **Tiroteio.** Seis moradores têm uma arma de brinquedo com quatro balas lentas, com um risco curto e claro enquanto voam. Parede, móvel e carro param a bala, vidro quebra.
 
 Nada disso tem hora marcada. A frequência medida em rodadas normais está no relatório.
 
@@ -74,17 +74,17 @@ Quem pede menos movimento no sistema operacional tem a câmera sempre parada. Qu
 
 O endereço da página leva a rodada: `#mapa=ladeira&rodada=5&moradores=120&…`. Quem abrir o mesmo endereço vê a mesma coisa. `node testes/apoio/endereco.ts 5 intenso` escreve um pronto.
 
-- `mapa`: `ladeira`, `vila`, `quarteirao`, `boteco` ou `patio`. **Outra rodada** continua no mesmo lugar.
+- `mapa`: `ladeira` ou `vila`. **Outra rodada** continua no mesmo lugar. Um mapa que saiu do jogo abre a ladeira.
 - `t=52.5` abre naquele segundo. `olhar=x,z,altura` põe a câmera num ponto e `olhar=auto` liga a automática.
 - `demonstracao=janela`, `escada`, `cadeira` ou `incendio` arma uma cena na ladeira. Ela não entra no placar geral.
 - Uma lista com mais nomes do que moradores faz o bairro crescer, e a rodada passa a ser outra.
 
-As regras também cabem no endereço, para os testes. Em 1 tudo é igual à versão 3. A vila é a exceção: o que não for dito fica como em `DA_VILA`, em `src/sim/perfis.ts`.
+As regras também cabem no endereço, para os testes. Num endereço da ladeira que traz alguma delas, as que faltam valem 1; na vila, valem o que está em `DA_VILA`.
 
 - `preparo`: a espera antes de acertar. `contagio`: até onde uma briga puxa gente. `teimosia`: quanto demora para cansar e fugir. `fragilidade`: quanto cada pancada machuca. `letalidade`: quanto do estrago vira morte em vez de desmaio.
-- `perigos`, `transito`, `tiroteio`, `motoristas`, `briga` e `espalha`: 1 liga. Os três últimos são os moradores ao volante, a briga da versão 6 e a briga que anda pelo bairro.
+- `perigos`, `transito` e `tiroteio`: 1 liga. `motoristas`, `briga`, `espalha` e `rotas`, dos endereços antigos, são ignorados.
 
-Os perfis prontos estão em `src/sim/perfis.ts`. A ladeira abre no caos intenso.
+As regras de cada mapa estão em `src/sim/perfis.ts`.
 
 ## Pixel art
 
@@ -99,13 +99,10 @@ Limites:
 - Durante o zoom os contornos se refazem. Parado ou arrastando, não.
 - Em janelas de altura fora do comum, o número de linhas muda um pouco para a escala continuar inteira.
 
-## Perigos do quarteirão
-
-Valem para o mapa da versão 4, que não mudou.
+## Perigos
 
 - **Vidraças** trincam e quebram com impacto. Gente e objeto atravessam com a força que sobrar e podem acertar quem está do outro lado. Quem empurrou leva a conta. Quebrada, a vitrine vira passagem e dá para ver e bater através dela.
 - **Botijões** aguentam pancada fraca. Com pancada forte, chiam por um instante e explodem: empurram, machucam conforme a distância, quebram vidro e disparam outros botijões. Parede protege.
-- **Um carro por vez** passa na rua. Ele freia, buzina e dá a vez a quem atravessa. Se alguém é jogado na frente, atropela ou desvia. Uma explosão ao lado, um corpo ou um objeto no para-brisa podem fazer o carro perder a linha, bater, capotar, pegar fogo e explodir. Capotar é raro: só aconteceu em teste provocado, nenhuma vez em mais de 700 rodadas normais.
 
 Nada disso tem hora marcada: só acontece se a briga chegar lá. A rodada só termina quando não há mais perigo ativo. Os valores estão em `VIDRO`, `EXPLOSAO` e `TRANSITO`, em `src/sim/parametros.ts`.
 
@@ -152,14 +149,16 @@ Precisa de Node 24 ou mais novo. Os testes de navegador usam o Edge com a placa 
 npm install
 npm run dev         # servidor local; /modelo.html mostra o Bapinho em todas as poses
 npm run build       # confere tipos e gera ../Ladeira-v11.html. Nunca escreve nos HTML das versões anteriores
-npm test            # regras, boteco igual à versão 3, quarteirão, revisão, fronteiras do código
+npm test            # regras, as rodadas gravadas, o equilíbrio da ladeira, revisão, fronteiras do código
+node testes/ouro/gravar.ts # regrava as rodadas de conferência. Só quando uma regra mudar de propósito, num commit que diga por quê
+node testes/apoio/equilibrio.ts 24 1 # duração, envolvidos, mortes e golpes da ladeira; quantas rodadas e a primeira
 npm run navegador   # testa o Ladeira-v11.html no Edge e o roteiro da v7; fotos em resultados/
 node testes/fotos-telas.mjs    # fotografa cada tela em resultados/v11/; aceita medidas, como 390x844
 node testes/fotos-extremos.mjs # o cartaz com nome comprido, figurinha, empate, ninguém vivo e ninguém brigando
 node testes/navegador-vila.mjs # só a vila no navegador; também vai no npm run navegador
 node testes/navegador-bairros.mjs [pasta] # trocar de bairro e de mapa dá a mesma imagem que abrir direto; também vai no npm run navegador
 node testes/apoio/fiscal-vila.ts 1-6 # rodadas da vila até o fim, conferindo se nada impossível acontece
-npm run comparar-versoes # mede a V10, a primeira V11 e a atual, e diz quantas vezes melhorou; só vale no PC, com o resto fechado
+npm run comparar-versoes # mede a V10, a primeira V11 e a atual, e diz quantas vezes melhorou; só vale no PC, com o resto fechado. O pátio só existe nas antigas
 node testes/contar-desenho.mjs nome=arquivo.html # triângulos e chamadas por quadro; vale sem placa de vídeo
 node testes/foto-vila.mjs pasta 1 70 bar:3,0,14 # pasta, semente, instante e nome:x,z,altura; altura 0 é o mapa inteiro
 node testes/mostruario.mjs pasta # fotografa várias saídas de cada receita
@@ -170,20 +169,15 @@ npm run endereco    # escreve o endereço de uma rodada da ladeira
 npm run estabilidade # troca de rodada, de lugar e de janela muitas vezes e confere a memória; a prova longa é com 30 3
 npm run letras      # refaz as duas letras da interface em src/ui/letras/
 npm run auditar     # muitas rodadas normais da ladeira conferidas passo a passo; aceita quantas, primeira semente, perfis e moradores
-npm run relatorio   # da versão 6. Reescreve ../arquivo/versoes-antigas/Relatorio-da-briga-v6.html: não rode sem querer trocar esse arquivo
-npm run pares       # as mesmas 40 sementes com e sem motoristas
 npm run volante     # carros e ocupantes conferidos passo a passo; aceita primeira e última semente
-npm run tremor      # quanto a câmera se mexe numa briga lotada, versão 6 contra 7
-npm run desempenho  # quadros por segundo no auge de uma briga
+npm run tremor      # quanto a câmera se mexe numa briga lotada, versão 6 contra a atual
 npm run escolher    # refaz testes/apoio/escolhidas.ts, depois de mudar uma regra
+npm run procurar    # sementes para as demonstrações e para os testes de cadeia; aceita quantas, primeira e quais
 npm run capturas    # tira as fotos do HTML final em resultados/capturas/
-npm run roteiro     # da versão 7. Reescreve ../arquivo/versoes-antigas/Roteiro-v7.html: não rode sem querer trocar esse arquivo
 npm run economia    # desenho antes e depois da economia, na mesma cena
 npm run medir       # desempenho; grava medicoes/v7/. Feche outros programas antes
 npm run comparar    # modelo da v2 contra o low poly, na mesma cena; cerca de 30 segundos
-npm run letalidade  # mortes, desmaios e sobreviventes; aceita quantidade, semente inicial e letalidade
 npm run modelo      # fotografa a folha de modelo do Bapinho
-npm run rodadas     # estatísticas de muitas rodadas; aceita quantidade, semente inicial e --detalhe
 ```
 
 `npm run navegador` e `npm run medir` usam o `Ladeira-v11.html` já empacotado. Rode `npm run build` antes.
@@ -205,8 +199,8 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | --- | --- |
 | Força, alcance, chances, gravidade, limites do endereço | `src/sim/parametros.ts` |
 | Quem são os moradores e o temperamento deles | `src/sim/elenco.ts` |
-| Os perfis prontos | `src/sim/perfis.ts` |
-| Posição de móveis do boteco | `src/sim/planta.ts` |
+| As regras de cada mapa | `src/sim/perfis.ts` |
+| Salão do bar da ladeira | `src/sim/planta.ts` |
 | Mapa da ladeira: alturas, lojas, móveis, paradas | `src/sim/ladeira/`; a regra de altura é `src/sim/relevo.ts` |
 | Mapa da vila: terreno, lotes, ruas, moradores | `src/sim/vila/`; desenho em `src/cena/vila/` |
 | Receitas dos lugares: bar, padaria, mercado e outros | `src/sim/receitas/`; desenho em `src/cena/receitas/` |
@@ -216,13 +210,13 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Limite e descanso do balanço da câmera | `src/cena/impulso.ts` |
 | Cadeira de rodas e carrinho | `src/sim/rodas/` |
 | Incêndio, jato de água e bombeiros | `src/sim/fogo/` |
-| Golpes, esquiva, cadeirada e espalhamento da versão 6 | `src/sim/porrada/`; números em `tabela.ts` |
-| Poses e tranco da briga nova | `src/cena/poses-briga.ts`, `tranco.ts` |
+| Golpes, esquiva, cadeirada e espalhamento | `src/sim/porrada/`; números em `tabela.ts` |
+| Poses e tranco da briga | `src/cena/poses-briga.ts`, `tranco.ts` |
 | Pombos, cachorro, bandeirinhas e varal | `src/cena/ladeira/vida.ts` |
 | Tiroteio | `src/sim/tiroteio/`; desenho em `src/cena/ladeira/balas.ts` |
 | Demonstrações provocadas | `src/sim/ensaio.ts` e `testes/apoio/demonstracoes.ts` |
 | Desenho da ladeira, fogo e água | `src/cena/ladeira/` |
-| Mapa do quarteirão: lojas, portas, vitrines, paradas, refúgios | `src/sim/bairro/regioes.ts`, `paradas.ts` |
+| Como um mapa é montado: paredes, portas, regiões, povoamento | `src/sim/bairro/` |
 | Vidro, botijão, explosão e carro | `src/sim/ambiente/` |
 | Contágio e testemunhas | `contagio.ts`, `testemunhas.ts`, em `src/sim/regras/` |
 | Quem revida, foge, assiste ou separa | `src/sim/regras/motivos.ts`, `fuga.ts`, `plateia.ts` |
@@ -241,7 +235,7 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Gestos e poses | `src/cena/poses.ts` |
 | Impactos, poeira e sangue | `src/cena/efeitos/` |
 | Pixel art: tons, contorno, tamanho do pixel | `src/cena/pixel/` |
-| Fachadas, placas, copas e carro | `src/cena/quarteirao/` |
+| Paredes, móveis de rua, copas e carro | `src/cena/quarteirao/` |
 | Cenário, luz, móveis, câmera | `src/cena/` |
 | Câmera automática, volta no tempo, nomes do chat, preferências | `src/jogo/` |
 | Rodadas para testar | `testes/apoio/escolhidas.ts` |
@@ -300,7 +294,6 @@ O auge de uma briga da versão 7, em quadros por segundo, está em [`medicoes/v7
 - Girar a câmera em passos.
 - Carros em mão dupla.
 - Conexão com a Twitch. A lista de participantes é só local.
-- Resumo de fim de rodada no pátio de carga.
 
 ## Definições provisórias
 
