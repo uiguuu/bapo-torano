@@ -6,8 +6,10 @@ import { vivo } from '../sim/estados.ts';
 import { dandoAVolta } from '../sim/volante/lugares.ts';
 import { sentarNoCarro } from './quarteirao/assento.ts';
 import { Lote } from './lote.ts';
-import { MAT, Molde } from './malha.ts';
+import { geoCopo, geoTaco, geoTrabuco, MAO } from './coisas.ts';
+import { MAT } from './malha.ts';
 import { MODELOS, type NomeModelo, pecasDe } from './modelos/catalogo.ts';
+import { faixaDe, faixas } from './modelos/faixa.ts';
 import { ESCALA, JUNTA } from './modelos/medidas.ts';
 import type { Pecas } from './modelos/modelo.ts';
 import type { Vista } from './moveis.ts';
@@ -32,10 +34,15 @@ interface Boneco {
   onde: Float32Array;
 }
 const novoRitmo = () => ({ parado: 0, falta: 0, naTela: false, levou: false, refeito: false, estado: null, acao: null, olhosAbertos: true });
+/** De pé, sem pose nem pancada. */
+const repouso = () => ({ deita: 0, torce: 0, rodopio: 0, amassa: 0, velAmassa: 0, tranco: novoTranco(), ...novoRitmo() });
 const CABECA = 0, TRONCO = 16, BRACO_E = 32, BRACO_D = 48, PERNA_E = 64, PERNA_D = 80;
 
 function montar(): Boneco {
-  const g = () => new T.Group(), b: Boneco = { raiz: g(), corpo: g(), tronco: g(), cabeca: g(), bracoE: g(), bracoD: g(), pernaE: g(), pernaD: g(), passada: 0, deita: 0, torce: 0, sentado: 0, rodopio: 0, amassa: 0, velAmassa: 0, tranco: novoTranco(), ...novoRitmo(), onde: new Float32Array(96) };
+  const g = () => new T.Group(), b: Boneco = {
+    raiz: g(), corpo: g(), tronco: g(), cabeca: g(), bracoE: g(), bracoD: g(), pernaE: g(), pernaD: g(),
+    passada: 0, sentado: 0, onde: new Float32Array(96), ...repouso()
+  };
   b.raiz.add(b.corpo); b.corpo.add(b.tronco, b.pernaE, b.pernaD); b.tronco.add(b.cabeca, b.bracoE, b.bracoD);
   b.cabeca.position.y = JUNTA.cabeca;
   b.bracoE.position.set(JUNTA.ombroX, JUNTA.ombroY, 0); b.bracoD.position.set(-JUNTA.ombroX, JUNTA.ombroY, 0);
@@ -43,18 +50,14 @@ function montar(): Boneco {
   return b;
 }
 
-const MAO = -JUNTA.bracoComprimento;
-const geoCopo = () => new Molde().tubo('#f7b733', 0.055, 0.047, 0.13, 0, MAO + 0.06, 0.1, Math.PI / 2).tubo('#fffaf0', 0.057, 0.057, 0.04, 0, MAO + 0.06, 0.18, Math.PI / 2).geometria();
-/** Trabuco de brinquedo: curto, gordo e com a boca laranja. O cano sai na direção do braço. */
-const geoTrabuco = () => new Molde().tubo('#3a6ea8', 0.05, 0.06, 0.3, 0, MAO - 0.14, 0.05).tubo('#ff8a1f', 0.1, 0.06, 0.1, 0, MAO - 0.32, 0.05).caixa('#8c5a2b', 0.07, 0.1, 0.18, 0, MAO + 0.02, -0.02).geometria();
-const geoTaco = () => new Molde().tubo('#d9a35c', 0.013, 0.028, 1.35, 0, MAO + 0.06, 0.35, Math.PI / 2 - 0.25, 0, 0, 8).geometria();
-
 /** Multiplica a cor de quem morreu: some o rosa vivo, fica um lilás apagado. */
 const PALIDO = new T.Color(0.42, 1.55, 0.72), VIVO = new T.Color(1, 1, 1);
 
-const Y = new T.Vector3(0, 1, 0), EIXO = new T.Vector3(), PIVO = new T.Vector3(), TORCAO = new T.Quaternion(), CENTRO_CORPO = 0.6, RAMPA = new T.Quaternion(), PARADA = new T.Quaternion();
+const Y = new T.Vector3(0, 1, 0), EIXO = new T.Vector3(), PIVO = new T.Vector3(), CENTRO_CORPO = 0.6;
+const TORCAO = new T.Quaternion(), RAMPA = new T.Quaternion(), PARADA = new T.Quaternion();
 
-type Corpo = Record<keyof Pecas, Lote>;
+/** faixa: uma por nível que tem marca. Só entra na conta quem chegou lá. */
+type Corpo = Record<keyof Pecas, Lote> & { faixa: Lote[] };
 /** As peças do corpo de todo mundo, numa das formas do modelo. */
 function vestir(modelo: NomeModelo, quantos: number, simples: boolean): Corpo {
   const g = pecasDe(modelo, simples), mat = MODELOS[modelo].material, pele = { sombra: true, recebe: true, cores: true }, l = {} as Corpo;
@@ -63,6 +66,7 @@ function vestir(modelo: NomeModelo, quantos: number, simples: boolean): Corpo {
     marcarDono(l[p].malha, 1, p === 'perna' ? 2 : 1); // na ordem em que as peças entram, a cópia n é sempre da mesma pessoa
   }
   for (const p of ['olhosAbertos', 'olhosFechados', 'olhosMortos'] as const) l[p] = new Lote(g[p], mat, quantos);
+  l.faixa = faixas(simples).map((f) => new Lote(f, mat, quantos));
   return l;
 }
 
@@ -82,21 +86,25 @@ export class Personagens {
     const coisa = { sombra: true, recebe: true };
     this.bonecos = Array.from({ length: quantos }, montar);
     this.inteiro = vestir(modelo, quantos, false); this.simples = vestir(modelo, quantos, true);
-    this.coisas = { copo: new Lote(geoCopo(), MAT, quantos, coisa), taco: new Lote(geoTaco(), MAT, quantos, coisa), trabuco: new Lote(geoTrabuco(), MAT, 4, coisa) };
-    this.lotes = [this.inteiro, this.simples, this.coisas].flatMap((l) => Object.values(l));
+    const lote = (g: T.BufferGeometry, n: number) => new Lote(g, MAT, n, coisa);
+    this.coisas = { copo: lote(geoCopo(), quantos), taco: lote(geoTaco(), quantos), trabuco: lote(geoTrabuco(), 4) };
+    this.lotes = [this.inteiro, this.simples, this.coisas].flatMap((l) => Object.values(l).flat());
     for (const l of this.lotes) this.grupo.add(l.malha);
   }
 
   novaRodada(m: Mundo): void {
     this.apoio.situar(m.planta);
-    m.pessoas.forEach((p, i) => Object.assign(this.bonecos[i], { passada: i * 1.7, deita: 0, torce: 0, sentado: noBanco(p) ? 1 : 0, rodopio: 0, amassa: 0, velAmassa: 0, tranco: novoTranco(), ...novoRitmo() }));
+    m.pessoas.forEach((p, i) => Object.assign(this.bonecos[i], { passada: i * 1.7, sentado: noBanco(p) ? 1 : 0, ...repouso() }));
   }
 
   /** Pancada: o corpo amassa e volta como mola. Com o golpe informado, o tranco muda conforme ele. Só visual. */
-  amassar(id: number, forca: number, golpe?: Acao): void { const b = this.bonecos[id]; b.velAmassa -= forca * 5; b.levou = true; if (golpe) sacudir(b.tranco, golpe, forca); }
+  amassar(id: number, forca: number, golpe?: Acao): void {
+    const b = this.bonecos[id]; b.velAmassa -= forca * 5; b.levou = true; if (golpe) sacudir(b.tranco, golpe, forca);
+  }
 
   atualizar(m: Mundo, k: number, dt: number, vista?: Vista): void {
-    const l = vista?.pequenos ? this.simples : this.inteiro, { copo, taco, trabuco } = this.coisas, comCor = m.mortes.length > 0 || m.contagem.golpes > 0;
+    const l = vista?.pequenos ? this.simples : this.inteiro, { copo, taco, trabuco } = this.coisas;
+    const comCor = m.mortes.length > 0 || m.contagem.golpes > 0;
     for (const lote of this.lotes) lote.limpar();
     for (let i = 0; i < m.pessoas.length; i++) {
       const p = m.pessoas[i], b = this.bonecos[i]; b.parado += dt; b.refeito = false;
@@ -105,6 +113,7 @@ export class Personagens {
       const { onde } = b, cor = comCor && !vivo(p) ? PALIDO : comCor ? corDaBriga(p, b.tranco) : VIVO;
       l.cabeca.copiar(onde, CABECA, cor); l.tronco.copiar(onde, TRONCO, cor);
       (!vivo(p) ? l.olhosMortos : b.olhosAbertos ? l.olhosAbertos : l.olhosFechados).copiar(onde, CABECA);
+      l.faixa[faixaDe(p.nivel)]?.copiar(onde, CABECA);
       l.bracoE.copiar(onde, BRACO_E, cor); l.bracoD.copiar(onde, BRACO_D, cor);
       l.perna.copiar(onde, PERNA_E, cor); l.perna.copiar(onde, PERNA_D, cor);
       if (p.item >= 0) continue;
@@ -140,15 +149,20 @@ export class Personagens {
   private mover(m: Mundo, p: Pessoa, b: Boneco, k: number, dt: number): void {
     const dir = p.pdir + difAng(p.dir, p.pdir) * k;
     b.passada += dt * (hyp(p.vx, p.vz) * 6.2);
-    const o = calcularPose(m, p, dir, b.passada), junto = this.poucosQuadros && !semPular(p) ? Math.max(dt, CADA) : dt, rumo = (v: number) => (dt <= 0 ? 0 : 1 - Math.exp(-v * junto)), a = rumo(o.rapidez); b.olhosAbertos = o.olhosAbertos;
+    const o = calcularPose(m, p, dir, b.passada), junto = this.poucosQuadros && !semPular(p) ? Math.max(dt, CADA) : dt;
+    const rumo = (v: number) => (dt <= 0 ? 0 : 1 - Math.exp(-v * junto)), a = rumo(o.rapidez); b.olhosAbertos = o.olhosAbertos;
     b.raiz.position.set(p.px + (p.x - p.px) * k, p.py + (p.y - p.py) * k, p.pz + (p.z - p.pz) * k);
     b.raiz.rotation.set(0, dir, 0); if (p.carona.fase === 'dentro') sentarNoCarro(m, m.carros[p.carona.em], p.carona.lugar, k, b.raiz);
-    if (b.deita > 0.05 && p.estado !== 'voando' && p.estado !== 'carregado') b.raiz.quaternion.premultiply(PARADA.identity().slerp(this.apoio.inclinar(p.x, p.z, RAMPA), Math.min(1, b.deita))); // deitado, o corpo encosta na rampa
+    // Deitado, o corpo encosta na rampa.
+    if (b.deita > 0.05 && p.estado !== 'voando' && p.estado !== 'carregado')
+      b.raiz.quaternion.premultiply(PARADA.identity().slerp(this.apoio.inclinar(p.x, p.z, RAMPA), Math.min(1, b.deita)));
 
     const junta = (j: T.Group, x: number, z: number) => { j.rotation.x += (x - j.rotation.x) * a; j.rotation.z += (z - j.rotation.z) * a; };
     junta(b.bracoE, o.bracoE.x, o.bracoE.abre); junta(b.bracoD, o.bracoD.x, -o.bracoD.abre);
     junta(b.pernaE, o.pernaE.x, o.pernaE.abre); junta(b.pernaD, o.pernaD.x, -o.pernaD.abre);
-    b.pernaE.scale.y += ((o.pernaE.x > o.pernaD.x && o.deita < 0.5 ? 1 : o.esticaPernas) - b.pernaE.scale.y) * a; b.pernaD.scale.y += ((o.pernaD.x > o.pernaE.x && o.deita < 0.5 ? 1 : o.esticaPernas) - b.pernaD.scale.y) * a; // só a perna que vai na frente estica
+    // Só a perna que vai na frente estica.
+    b.pernaE.scale.y += ((o.pernaE.x > o.pernaD.x && o.deita < 0.5 ? 1 : o.esticaPernas) - b.pernaE.scale.y) * a;
+    b.pernaD.scale.y += ((o.pernaD.x > o.pernaE.x && o.deita < 0.5 ? 1 : o.esticaPernas) - b.pernaD.scale.y) * a;
     b.bracoE.scale.y += (o.esticaE - b.bracoE.scale.y) * a; b.bracoD.scale.y += (o.esticaD - b.bracoD.scale.y) * a;
     junta(b.tronco, o.inclina * 0.8, o.lado);
     b.tronco.rotation.y += (o.giro - b.tronco.rotation.y) * a;
@@ -156,8 +170,10 @@ export class Personagens {
     b.tronco.scale.y = 1 + Math.sin(m.t * 2.1 + p.id) * o.respira;
     junta(b.cabeca, o.cabecaX, o.cabecaZ);
     b.cabeca.rotation.y += (o.cabecaY - b.cabeca.rotation.y) * a * 0.6;
-
-    if (b.tranco.vale > 0) { passarTranco(b.tranco, dt); b.tronco.rotation.x += b.tranco.x * a; b.tronco.rotation.y += b.tranco.y * a; b.cabeca.rotation.x += b.tranco.x * a * 1.4; b.cabeca.rotation.y += b.tranco.y * a; }
+    if (b.tranco.vale > 0) {
+      passarTranco(b.tranco, dt); b.tronco.rotation.x += b.tranco.x * a; b.tronco.rotation.y += b.tranco.y * a;
+      b.cabeca.rotation.x += b.tranco.x * a * 1.4; b.cabeca.rotation.y += b.tranco.y * a;
+    }
 
     b.deita += (o.deita - b.deita) * rumo(o.deita > b.deita ? 11 : 8);
     b.sentado += ((noBanco(p) ? 1 : 0) - b.sentado) * rumo(14);
@@ -167,7 +183,9 @@ export class Personagens {
     this.tombar(b, p.queda - dir, o.salto, a);
 
     // Mola do impacto.
-    for (let falta = Math.min(dt, 0.5); falta > 1e-6; falta -= 1 / 30) { const h = Math.min(falta, 1 / 30); b.velAmassa += (-b.amassa * 260 - b.velAmassa * 15) * h; b.amassa += b.velAmassa * h; }
+    for (let falta = Math.min(dt, 0.5); falta > 1e-6; falta -= 1 / 30) {
+      const h = Math.min(falta, 1 / 30); b.velAmassa += (-b.amassa * 260 - b.velAmassa * 15) * h; b.amassa += b.velAmassa * h;
+    }
     const e = Math.max(-0.3, Math.min(0.3, b.amassa));
     b.raiz.scale.set(ESCALA * (1 - e * 0.5), ESCALA * (1 + e), ESCALA * (1 - e * 0.5));
   }
@@ -187,7 +205,8 @@ export class Personagens {
     b.corpo.quaternion.setFromAxisAngle(EIXO, b.deita * 1.42 + b.rodopio).multiply(TORCAO.setFromAxisAngle(Y, b.torce * b.deita));
     PIVO.set(0, CENTRO_CORPO, 0).applyQuaternion(b.corpo.quaternion);
     const apoio = 0.2 + Math.abs(Math.sin(q - b.torce * b.deita)) * 0.07;
-    b.corpo.position.set(-PIVO.x, (CENTRO_CORPO - PIVO.y) - b.deita * (CENTRO_CORPO * (1 - Math.cos(1.42)) - apoio) + salto * 0.9 + (b.sentado * ALTURA_SENTADO) / ESCALA, -PIVO.z);
+    const desce = b.deita * (CENTRO_CORPO * (1 - Math.cos(1.42)) - apoio), sobe = salto * 0.9 + (b.sentado * ALTURA_SENTADO) / ESCALA;
+    b.corpo.position.set(-PIVO.x, (CENTRO_CORPO - PIVO.y) - desce + sobe, -PIVO.z);
   }
 
   /** As peças do corpo são compartilhadas entre rodadas e ficam; copo e taco são feitos aqui e saem aqui. */
