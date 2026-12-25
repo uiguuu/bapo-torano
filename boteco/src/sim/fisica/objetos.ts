@@ -33,7 +33,7 @@ function repousar(m: Mundo, o: Objeto): void {
   if (o.tipo === 'garrafa') return; // acompanha a mesa: acompanharMesas cuida disso no fim do passo
   if (o.estado === 'caida') escorrer(m, o);
   // Empurrado por outro móvel, ainda precisa achar o chão.
-  if (o.vx === 0 && o.vz === 0 && o.x === o.px && o.z === o.pz && (!m.planta.assenta || Math.abs(o.y - m.chao(o.x, o.z)) < 0.12)) return;
+  if (o.vx === 0 && o.vz === 0 && o.x === o.px && o.z === o.pz && Math.abs(o.y - m.chao(o.x, o.z)) < 0.12) return;
   if (o.ocupante >= 0) { o.vx = o.vz = 0; return; }
   o.x += o.vx * DT; o.z += o.vz * DT;
   const f = expo(-(o.tipo === 'mesa' ? 6 : 5) * DT);
@@ -109,7 +109,7 @@ function voar(m: Mundo, o: Objeto): void {
   const dirV = angulo(o.vx, o.vz);
   const chao = m.chao(o.x, o.z);
   if (o.ativo && o.y > chao + 0.1 && (acertarGente(m, o) || acertarMesa(m, o))) return;
-  if (preso(m, o)) { resgatar(m, o); if (o.y <= chao) tocarChao(m, o, dirV, chao); return; }
+  if (preso(o)) { resgatar(m, o); if (o.y <= chao) tocarChao(m, o, dirV, chao); return; }
   if (m.vidros.length && objetoNoVidro(m, o)) { if (o.tipo === 'garrafa') { pousou(m, o, 1); quebrar(m, o, 1); return; } o.ativo = false; }
   if (objetoNoBotijao(m, o)) o.ativo = false;
   if (acertarFixo(m, o)) return;
@@ -151,8 +151,6 @@ function acertarFixo(m: Mundo, o: Objeto): boolean {
     if (o.y > fixo.h - 0.35 && o.vy <= 0) { // caiu em cima
       const f = fixo.nome === 'balcao' ? 1.6 : 0.8;
       o.y = fixo.h; o.vy = 1.2; o.vx += f * (fixo.cai?.x ?? 0); o.vz += f * (fixo.cai?.z ?? 1); bateu = true;
-      // Em cima de um muro na borda, o empurrão para fora e a borda se anulavam, e a cadeira quicava para sempre sem deixar a rodada acabar. Desde a versão 7 ela desce para dentro do mapa.
-      if (o.tVoo > 4) { const dx = (l.x0 + l.x1) / 2 - o.x, dz = (l.z0 + l.z1) / 2 - o.z, d = hyp(dx, dz) || 1; o.vx = (dx / d) * 2; o.vz = (dz / d) * 2; }
     } else { colidirFixos(m.planta, o, o.y); bateu = o.x !== xa || o.z !== za; }
   }
   if (o.x < l.x0 + o.raio || o.x > l.x1 - o.raio || o.z < l.z0 + o.raio || o.z > l.z1 - o.raio) { colidirFixos(m.planta, o); bateu = true; }

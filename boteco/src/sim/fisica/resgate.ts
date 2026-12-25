@@ -11,8 +11,8 @@ import { hyp, lim } from '../util.ts';
 const PRESO = 3;
 const MALHA = 0.25, ALCANCES = [3, 9], FOLGA = 0.08, RITMO = 1.5, PULO = 1.2;
 
-/** Está preso no ar? Garrafa não precisa disto: quebra na primeira batida. Só na vila; os outros mapas têm o socorro deles em objetos.ts. */
-export const preso = (m: Mundo, o: Objeto) => !!m.planta.assenta && o.tVoo > PRESO && o.tipo !== 'garrafa';
+/** Está preso no ar? Garrafa não precisa disto: quebra na primeira batida. */
+export const preso = (o: Objeto) => o.tVoo > PRESO && o.tipo !== 'garrafa';
 
 const encosta = (r: Limite, x: number, z: number, f: number) => x > r.x0 - f && x < r.x1 + f && z > r.z0 - f && z < r.z1 + f;
 

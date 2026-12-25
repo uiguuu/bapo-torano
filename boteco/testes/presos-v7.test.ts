@@ -12,9 +12,9 @@ test('quem apazigua segura uma vez, decide e solta, sem agarrar de novo a mesma 
   for (const [s, ate] of [[123, 125], [131, 92]]) { const t = maiorAgarrao(s, ate); assert.ok(t > 1.9 && t < 2.4, `semente ${s}: ${t.toFixed(2)} s`); }
 });
 
-/** Na semente 102, uma cadeira caía em cima do muro da borda e quicava ali para sempre. A briga acabava e a rodada não. */
-test('nenhum objeto quica para sempre: a cadeira em cima do muro da borda desce para dentro do mapa', () => {
+/** Enquanto algo está no ar, a rodada não acaba. O caso da cadeira no muro da borda está montado em resgate.test.ts. */
+test('nenhum objeto quica para sempre', () => {
   const m = criarMundo(rodadaPadrao('ladeira', 102)); let maior = 0;
   while (m.fase !== 'fim' && m.t < 260) { m.passo(); m.drenar(); for (const o of m.objetos) if (o.estado === 'voando') maior = Math.max(maior, o.tVoo); }
-  assert.equal(m.fase, 'fim'); assert.ok(maior > 4 && maior < 8, `${maior.toFixed(1)} s no ar, e a rodada passou pelo caso`);
+  assert.equal(m.fase, 'fim'); assert.ok(maior < 8, `${maior.toFixed(1)} s no ar`);
 });

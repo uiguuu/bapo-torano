@@ -64,7 +64,7 @@ function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
   if (p && consciente(p) && emMarcha(p) && r.autor < 0) r.travada = false;
   if (r.travada && v < 0.6) {
     r.vx = r.vz = 0;
-    if (m.planta.assenta && m.t - r.tSolta > 0.6) r.autor = -1; // o empurrão já passou: sem isto o freio não soltava mais
+    if (m.t - r.tSolta > 0.6) r.autor = -1; // o empurrão já passou: sem isto o freio não soltava mais
     return;
   }
   r.vx -= s.x * g * DT; r.vz -= s.z * g * DT;

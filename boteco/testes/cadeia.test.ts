@@ -42,7 +42,7 @@ test('demonstração só existe na ladeira', () => {
 });
 
 /** Rodadas comuns, como o jogo abre, achadas com apoio/procurar-demonstracoes.ts. Se uma regra mudar e os testes daqui falharem, rode-o de novo e troque. */
-const BATE_DEPOIS_DO_FIM = 173, CADEIA = { semente: 136, tipos: ['agarrou', 'jogou', 'caiu-no-carro', 'atropelou', 'explodiu', 'incendio', 'bombeiros'] as TipoEvento[] };
+const BATE_DEPOIS_DO_FIM = 173, CADEIA = { semente: 88, tipos: ['agarrou', 'jogou', 'vidro', 'queda-alta', 'colidiu', 'capotou', 'explodiu', 'incendio', 'bombeiros'] as TipoEvento[] };
 
 /** Achado numa auditoria: um carro batia num carro quebrado depois do resultado, e o placar mudava. */
 test('depois do fim nada reabre a rodada nem mexe no placar', () => {

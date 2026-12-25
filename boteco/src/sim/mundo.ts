@@ -165,7 +165,7 @@ export class Mundo {
     moverObjetos(this);
     if (this.rodados.length) moverRodados(this);
     if (this.tiros.length) moverTiros(this);
-    cuidarDosBotijoes(this); cuidarDosCarros(this); if (this.planta.assenta) subirDegraus(this); acompanharMesas(this);
+    cuidarDosBotijoes(this); cuidarDosCarros(this); subirDegraus(this); acompanharMesas(this);
     if (this.tick % 30 === 0) this.pocas = this.pocas.filter((q) => this.t - q.t < 45);
   }
 

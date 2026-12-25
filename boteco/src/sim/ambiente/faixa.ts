@@ -63,7 +63,7 @@ function passarRente(m: Mundo, c: Carro, l: Livre): Livre {
 export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
   const { pista, contorno } = viaDe(m, c);
   if (c.manobra || c.destino >= 0) return l; // quem vai estacionar já escolheu por onde
-  if (m.planta.vias.length > 1 && m.tick % 12 === 0 && l.imovel && c.tBloqueado > SEM_SAIDA) return passarRente(m, c, l);
+  if (m.tick % 12 === 0 && l.imovel && c.tBloqueado > SEM_SAIDA) return passarRente(m, c, l);
   if (m.tick % 12 === 0) {
     const outra = c.faixa === pista ? contorno : pista, la = livre(m, c, outra);
     if (c.faixa === pista ? l.imovel && l.d < 10 && la.d > l.d + 5 : la.d > 9 && !m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - c.x) < 4)) { c.faixa = outra; return la; }
@@ -71,10 +71,10 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
   return l;
 }
 
-/** Quanto pode andar agora, já contando a paciência com um móvel caído e, onde há mais de uma avenida, com um corpo que não vai sair dali. */
+/** Quanto pode andar agora, já contando a paciência com um móvel caído e com um corpo que não vai sair dali. */
 export function velocidadeSegura(m: Mundo, c: Carro, l: Livre): number {
   const { velocidade } = viaDe(m, c);
-  if ((l.movel || (m.planta.vias.length > 1 && l.quem && !vivo(l.quem))) && c.tBloqueado > PACIENCIA) return EMPURRANDO;
+  if ((l.movel || (l.quem && !vivo(l.quem))) && c.tBloqueado > PACIENCIA) return EMPURRANDO;
   return Math.min(velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)), c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity);
 }
 

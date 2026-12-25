@@ -39,7 +39,7 @@ function montar(semente: number): PlantaDaVila {
   const lugares = sortearLugares(semente), [bar, ...vizinhanca] = lugares, salao = salaoDe(bar), muros = lugares.map((l) => murosDe(l, dosDoisLados, seNivelado)), dentro = lugares.map((l, i) => mobiliar(l, i, muros[i]));
   const rodados = [...RODADOS, ...dentro.flatMap((d) => d.rodados).slice(0, DE_LUGAR)], fora = deFora(muros.flatMap(portasDe), rodados), { x0, x1 } = LIMITE;
   const planta = construir({
-    nome: 'vila', limite: LIMITE, moradores: FICHAS_DA_VILA, insiste: { envolvidos: 300, vezes: 3 }, assenta: true, boteco: salao, relevo: PISOS, muros: muros.flat(), moveis: [...FIXOS_DE_FORA, ...vizinhanca.flatMap(moveisDe)],
+    nome: 'vila', limite: LIMITE, moradores: FICHAS_DA_VILA, insiste: { envolvidos: 300, vezes: 3 }, boteco: salao, relevo: PISOS, muros: muros.flat(), moveis: [...FIXOS_DE_FORA, ...vizinhanca.flatMap(moveisDe)],
     mesas: [...vizinhanca.flatMap(mesasDe), ...MESAS_DE_FORA], garrafas: [...vizinhanca.flatMap(garrafasDe), ...GARRAFAS_DE_FORA], botijoes: [...lugares.flatMap(botijoesDe), ...BOTIJOES_DE_FORA], beirais: BEIRAIS,
     paradas: [...dentro.flatMap((d) => d.paradas), ...fora.paradas], equipes: dentro.flatMap((d) => d.equipe ?? []), refugios: [...dentro.flatMap((d) => d.refugios), ...fora.refugios], passagens: fora.passagens, regioes: regioesDe(lugares),
     ruas: [{ x0, x1, ...RUA_Z }, { x0, x1, ...RUA2_Z }], faixas: [faixa(-31.2, RUA_Z), faixa(-5.6, RUA_Z), faixa(21.8, RUA_Z), faixa(-24.4, RUA2_Z), faixa(2.6, RUA2_Z), faixa(28, RUA2_Z)], vias: VIAS,

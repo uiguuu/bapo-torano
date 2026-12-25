@@ -42,30 +42,27 @@
   ]
  },
  "ladeira 3": {
-  "fim": "fim em 191.12",
-  "pontos": 1251,
+  "fim": "fim em 162.88",
+  "pontos": 1418,
   "marcas": [
    "2e7b1c09.384ea23c",
    "a427c56d.38b44816",
    "27be8591.9e32785f",
    "2c1af10c.639eb806",
-   "bc8eec4a.643730cd",
-   "783b58bf.c5a4eeca",
-   "5d930830.b2150b4b",
-   "b841c4dc.6929d796",
-   "9adeccae.ff7f4add",
-   "ff50b2d.1480e7e9",
-   "c32f44a5.245809e4",
-   "6d7cb2f4.96d2dcc5",
-   "4940475b.a60390e7",
-   "99fb64c4.828e965b",
-   "a721b70a.c78e359f",
-   "3df69d83.6c491154",
-   "bd308cc.6582fd80",
-   "93590f3.3e3e58a7",
-   "da701f1b.e93db832",
-   "cfa39058.e8895547",
-   "48e5d03.24fc78a"
+   "44201c7c.4eb403c3",
+   "34ed8ccc.5e8b25be",
+   "d52653ab.1f408540",
+   "3517b1fc.2f8b4227",
+   "f1c92e78.5c114ada",
+   "bc1422c6.8c66fdda",
+   "6546fd1d.a4f77d34",
+   "6fcf12ec.10ed0440",
+   "b364ceac.94342406",
+   "8ee46516.4490d18f",
+   "8b38949.2da4deaf",
+   "7cf4f3c2.fe4d4a50",
+   "3d1e7693.10339ffa",
+   "6ee66ea0.1a47ce1d"
   ]
  },
  "ladeira 7": {
@@ -92,8 +89,8 @@
   ]
  },
  "ladeira 12": {
-  "fim": "fim em 103.72",
-  "pontos": 1179,
+  "fim": "fim em 141.50",
+  "pontos": 1294,
   "marcas": [
    "17864167.1a44eabb",
    "5adbb535.8036b5f0",
@@ -104,37 +101,27 @@
    "c6bd1bb4.3ab9790a",
    "cf637037.2fa22aeb",
    "d97d3db.175b6747",
-   "8f3aca99.9343fa72",
-   "1a86261c.a96d9555",
-   "c2eb635f.3ae74a9c"
+   "fce93c63.af73d76",
+   "16fa219b.673303e",
+   "fc05ec08.6620779d",
+   "f63f951a.eb033026",
+   "6c38a9ff.8166987f",
+   "77415b81.b8f5fa3f",
+   "ee8f13b9.3fe7e677"
   ]
  },
  "ladeira 101": {
-  "fim": "fim em 204.62",
-  "pontos": 1253,
+  "fim": "fim em 65.78",
+  "pontos": 251,
   "marcas": [
    "e41cc5dc.1a44eae2",
    "ef948163.5a8daa01",
    "31228c8d.587e7652",
    "da13b5f.2f2a9dca",
-   "8bd334a.e114ef04",
-   "ed4be2c9.f4bbbb4c",
-   "84433c85.59c650a9",
-   "f9c63cbf.7e0696e9",
-   "4f17a52b.efebc32",
-   "3d31082c.81ed29ff",
-   "c4060376.cb22196a",
-   "ec013bad.f5d9b66d",
-   "16a29599.32120340",
-   "41a61499.839aaa30",
-   "8e81a170.875c5f6b",
-   "33154b86.4c223139",
-   "48509ce2.a8736937",
-   "b0fc6cd8.118e70e0",
-   "edc73300.750b628c",
-   "b7365f8a.c57a00b7",
-   "f64e0896.831418d7",
-   "1bc888ad.a67b1e51"
+   "2e8a3a48.64aacbdb",
+   "45af63d3.194abe9d",
+   "1445172.e253d5a4",
+   "cef6da53.8499d7d0"
   ]
  },
  "ladeira 118": {
@@ -147,79 +134,75 @@
   ]
  },
  "ladeira 5 com 146": {
-  "fim": "fim em 139.75",
-  "pontos": 1489,
+  "fim": "fim em 90.83",
+  "pontos": 1325,
   "marcas": [
    "c35091c5.6cf58f89",
    "e80977ba.98618f77",
    "4a3bd60a.731e293b",
    "549393fd.a0ff02b2",
-   "9ae27bb.4ff2ea65",
-   "b998d722.5d7a10b2",
-   "5851e4ac.df2597b5",
-   "a834408b.d88461bc",
-   "f0d52228.cde0ae89",
-   "93a2dd5b.11ed5fe",
-   "64fcce7e.74f479a3",
-   "3b921758.cf7745f1",
-   "648088bc.19609847",
-   "67f4da41.8c8fce13",
-   "58cc9536.1eaff133"
+   "bc5ca5fa.456b2156",
+   "c9497efd.bb66e173",
+   "272aae00.6c1b3fc4",
+   "cad2cb3a.c3da7578",
+   "81bb70aa.e4beac57",
+   "e4c5771e.6275ab32",
+   "133883f6.8b7ac6a9"
   ]
  },
  "ladeira 88, janela": {
-  "fim": "fim em 86.05",
-  "pontos": 1099,
+  "fim": "fim em 142.60",
+  "pontos": 1185,
   "marcas": [
    "3410f84e.384ea263",
    "a915d26.f41a4ed3",
    "d3d432ec.25fda584",
-   "e8ffd581.b116ecd1",
-   "e110a32f.2954b38a",
-   "674ec898.72bc75e2",
-   "abb0527f.f60395a8",
-   "c1d19191.9f348983",
-   "96b19224.95f99c26",
-   "4e621fcc.87d4fbb7"
+   "27d71f9e.ce396e75",
+   "aab522eb.627fae0d",
+   "a2174932.e46bfd0f",
+   "7e7b8de0.9a999382",
+   "870670f2.d45d06cc",
+   "9cf7ad6b.15bfceb0",
+   "413dad9c.de1482cc",
+   "ea5a4f36.b218fdce",
+   "dc902cff.853642f8",
+   "bfd0bee.839aaa35",
+   "14ef8e3c.6ef0bdf1",
+   "d4865127.7d07694e",
+   "4f814da7.37f9d4f8"
   ]
  },
  "ladeira 2, incendio": {
-  "fim": "fim em 207.02",
-  "pontos": 1368,
+  "fim": "fim em 131.58",
+  "pontos": 892,
   "marcas": [
    "a7f724dc.565859b9",
    "b298d68c.cf58786f",
    "22b7aa5f.810ff6bc",
    "d93a105.70dc229e",
    "bf85d36b.6390c2f5",
-   "56f17be1.cbb69fb4",
-   "d7f757ac.a3f06add",
-   "98fd02e9.88806ac5",
-   "7d93947d.3ee0d425",
-   "84b84daa.e6141ef",
-   "21864afe.490beb11",
-   "5c04c12a.5e0d881d",
-   "3ee4609b.d289999b",
-   "d26ce57b.3c68273",
-   "cd4d6b5e.2a7ba23c",
-   "c99213e5.b4bba8c3",
-   "bb5680a9.d52c44b6",
-   "b51c82fc.2c5301a3",
-   "9de3cead.68cc1675",
-   "35ad3b70.2e791e1b",
-   "17731df3.573d7193",
-   "db4e4f9b.1fa01ac1"
+   "246a7b98.587974d6",
+   "f4e98bf7.6358eead",
+   "5d3a0fdb.49ea2d32",
+   "6dde9be5.6f03b438",
+   "797a8a53.f5334873",
+   "242a5a49.19a661a0",
+   "ef96d402.ceb9ef4e",
+   "149219c7.e6e4c8ce",
+   "1a22b8ec.8b9fa483",
+   "958ec2d3.252c4950"
   ]
  },
  "ladeira 21, morna": {
-  "fim": "fim em 39.65",
-  "pontos": 17,
+  "fim": "fim em 44.32",
+  "pontos": 18,
   "marcas": [
    "1c5936e1.cef2d286",
    "294cc2c2.e636762e",
-   "5527014f.f64e6028",
-   "8b720b7e.fc521bff",
-   "d1be11d0.7350fc18"
+   "dbbb1501.f64e6028",
+   "f9127634.99ae6b19",
+   "bf8ffd07.1febf466",
+   "24328067.9274bc59"
   ]
  }
 }

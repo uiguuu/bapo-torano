@@ -35,14 +35,14 @@ export function desistir(m: Mundo, p: Pessoa, como: 'cansou' | 'desistiu'): void
   m.estado(p, 'ofegante', m.rng.entre(1.6, 2.6));
 }
 
-/** Quem já vinha correndo e só troca de alvo continua com o mesmo tempo para alcançar alguém. Num mapa grande, a corrida emendava sem fim. */
-export function outraCorrida(m: Mundo, p: Pessoa): void { if (!m.planta.insiste || p.estado !== 'perseguindo') p.tPerseguindo = 0; }
+/** Quem já vinha correndo e só troca de alvo continua com o mesmo tempo para alcançar alguém. Sem isto, a corrida emendava sem fim. */
+export function outraCorrida(p: Pessoa): void { if (p.estado !== 'perseguindo') p.tPerseguindo = 0; }
 
 /** Depois de apagar um rival, pode ir atrás do próximo da lista. */
 export function proximoRancor(m: Mundo, p: Pessoa): void {
   let id = -1, maior = 0.45;
   for (const [k, g] of p.rancor) if (g > maior && consciente(m.pessoas[k])) { maior = g; id = k; }
-  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) { p.alvo = id; p.causa = 'golpe'; outraCorrida(m, p); m.estado(p, 'perseguindo'); }
+  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) { p.alvo = id; p.causa = 'golpe'; outraCorrida(p); m.estado(p, 'perseguindo'); }
   else voltar(m, p);
 }
 

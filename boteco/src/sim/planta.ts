@@ -50,8 +50,6 @@ export interface Planta {
   relevo: Relevo;
   /** Como o trânsito anda em cada avenida. */
   vias: readonly Via[];
-  /** Móvel empurrado por outro móvel numa rampa também procura o chão. A ladeira não faz isso, e mudar lá trocaria as rodadas já gravadas. */
-  assenta?: boolean;
   /** Se a briga acabar com menos gente envolvida que isto, nasce outra desavença, até tantas vezes. Sem valor, uma desavença é a rodada. */
   insiste?: { envolvidos: number; vezes: number };
   /** Pontos logo depois de uma janela ou de um guarda-corpo, por onde dá vontade de jogar alguém. */
