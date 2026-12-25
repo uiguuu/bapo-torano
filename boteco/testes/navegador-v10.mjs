@@ -89,7 +89,7 @@ async function corte() {
 
 /** O endereço abre a mesma rodada: na abertura, no meio de outra e com o número de moradores de quem mandou. */
 async function endereco() {
-  const p = await pagina(1280, 720, ladeira(17)), rodada = () => p.evaluate(() => window.boteco.partida.rodada); await p.click('#iniciar'); assert.equal((await rodada()).semente, 17); assert.equal(await p.evaluate(() => location.hash), ladeira(17));
+  const p = await pagina(1280, 720, ladeira(17)), rodada = () => p.evaluate(() => window.boteco.partida.rodada); await p.click('#iniciar'); assert.equal((await rodada()).semente, 17); assert.equal(await p.evaluate(() => location.hash), ladeira(17).replace('&briga=1&espalha=1&motoristas=1', '')); // as chaves aposentadas somem do endereço
   await p.evaluate((h) => { location.hash = h; }, ladeira(2, 12)); await p.waitForFunction(() => window.boteco.partida.rodada.semente === 2); await chegou(p); assert.ok((await p.evaluate(() => window.boteco.mundo.t)) >= 11.9);
   await p.evaluate(() => { location.hash = '#mapa=lua&rodada=9'; }); await p.waitForTimeout(200); assert.equal((await rodada()).semente, 2); await p.close();
   for (const gente of [60, 146]) { const q = await pagina(1280, 720, ladeira(5).replace('moradores=120', `moradores=${gente}`)); await q.click('#iniciar'); assert.equal(await q.evaluate(() => window.boteco.mundo.pessoas.length), gente); await q.close(); }

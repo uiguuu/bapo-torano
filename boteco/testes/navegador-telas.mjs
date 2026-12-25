@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { criarMundo, rodadaPadrao } from '../src/jogo/partida.ts';
+import { classificar } from '../src/sim/placar.ts';
 import { abrirBoteco, fazer, naBarra } from './navegador/abrir.mjs';
 import { ladeira } from './navegador/endereco.mjs';
 
@@ -9,6 +11,11 @@ const pasta = fileURLToPath(new URL('../resultados/v11/testes/', import.meta.url
 const { b, pagina, erros, rede } = await abrirBoteco(), ok = (t) => console.log('ok  ', t), foto = (p, n) => p.screenshot({ path: `${pasta}${n}.png` });
 const semente = (p) => p.evaluate(() => window.boteco.partida.rodada.semente);
 const ateOFim = (p) => p.evaluate(() => { const g = window.boteco; while (g.mundo.fase !== 'fim') g.partida.passo(); g.partida.passo(); });
+/** Os dois primeiros da mesma rodada, corrida sem tela: é o que o cartaz tem de dizer. */
+function podio(semente) {
+  const m = criarMundo(rodadaPadrao('ladeira', semente)); while (m.fase !== 'fim') { m.passo(); m.drenar(); }
+  const { ranking: [um, dois] } = classificar(m.pessoas, m.mortes); assert.equal(dois.posicao, 2, 'escolha uma semente com um vencedor só'); return [um, dois];
+}
 /** O que sai da tela ou fica em cima de outra peça. */
 const sobras = (p, quais) => p.evaluate((quais) => {
   const l = quais.map((q) => [q, document.querySelector(q).getBoundingClientRect()]), r = l.filter(([, a]) => a.left < 0 || a.top < 0 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1 || !a.width).map(([q]) => `${q} fora da tela`);
@@ -45,7 +52,8 @@ async function acesso() {
   await p.waitForTimeout(60); assert.match(await p.textContent('#nomes-aviso'), /^2\.000 nomes/); const levou = Date.now() - antes; assert.ok(levou < 1500, `colar demorou ${levou} ms`); assert.equal(await p.evaluate(() => document.getElementById('nomes').scrollTop), 0, 'a lista colada começa pelo começo'); await foto(p, 'dois-mil-nomes');
   await p.fill('#nomes', ''); await p.waitForTimeout(80); assert.match(await p.textContent('#nomes-aviso'), /inventados/);
   await p.focus('#iniciar'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#abertura')); await p.keyboard.press('m'); await p.click('#ver-opcoes'); assert.equal(await p.isChecked('#op-som'), false); await p.click('#ver-opcoes'); await ateOFim(p); await p.waitForTimeout(300);
-  for (const [papel, nome] of [['heading', /Nenzinha/], ['button', /2º.*Marcílio Juízo.*38 pontos/], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
+  const [um, dois] = podio(136);
+  for (const [papel, nome] of [['heading', new RegExp(um.pessoa.nome)], ['button', new RegExp(`2º.*${dois.pessoa.nome}.*${dois.pontos} pontos`)], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
   await p.keyboard.press('Tab'); await p.focus(TIRAS[0]); await foto(p, 'foco-tira'); await p.focus('#mais-uma'); await foto(p, 'foco-outra'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#resumo')); const s = await semente(p); await p.keyboard.press('n'); await p.waitForTimeout(100); assert.notEqual(await semente(p), s);
   ok(`2.000 nomes colam em ${levou} ms, o teclado faz tudo e o leitor de tela lê o cartaz`); await p.close();
 }
