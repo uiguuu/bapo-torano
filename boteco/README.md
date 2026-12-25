@@ -111,9 +111,9 @@ Nada disso tem hora marcada: só acontece se a briga chegar lá. A rodada só te
 Cada pancada tira **vida** e soma **trauma**. A vida volta em parte quando a pessoa acorda; o trauma não volta até o fim da rodada. Quando a vida chega a zero, a pessoa desmaia. Ela morre, em vez de desmaiar, em dois casos:
 
 1. **Acumulou demais:** o trauma chegou a 88.
-2. **Pancada pesada demais:** o último impacto foi de cadeira, garrafa, mesa, parede ou queda após ser jogado, e passou em 14 ou mais do que restava de vida.
+2. **Pancada pesada demais:** o último impacto foi de cadeira, garrafa, mesa, parede ou queda após ser jogado (ou qualquer outro objeto), e passou em 14 ou mais do que restava de vida.
 
-O trauma é o dano multiplicado por um peso: soco 0,6; empurrão e encontrão 0,4; tropeço e escorregão 0,7; cadeira 0,9; mesa e garrafa 1,2; ser jogado 1,4; parede 1,5. Não há sorteio de morte. A `letalidade` multiplica trauma e sobra; no zero ninguém morre. Tudo está em `LETALIDADE`, em `src/sim/parametros.ts`.
+O trauma é o dano multiplicado por um peso: soco 0,6; empurrão e encontrão 0,4; tropeço e escorregão 0,7; cadeira 0,9; mesa e garrafa 1,2; halter 1,3; ser jogado 1,4; parede 1,5. Não há sorteio de morte. A `letalidade` multiplica trauma e sobra; no zero ninguém morre. Tudo está em `LETALIDADE`, em `src/sim/parametros.ts`.
 
 Quem morre solta o que segurava, deixa de ser alvo e não age mais até a próxima rodada. No visual, o desmaiado continua rosa, de olhos fechados. O morto fica lilás, com X nos olhos, mesmo com o sangue desligado.
 
@@ -199,6 +199,7 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Quero mudar | Arquivo |
 | --- | --- |
 | Força, alcance, chances, gravidade, limites do endereço | `src/sim/parametros.ts` |
+| O que cada objeto faz, como é desenhado e como a tela fala dele | `src/sim/objetos/fichas.ts`, `src/cena/objetos.ts`, `src/ui/objetos.ts` |
 | Quem são os moradores e o temperamento deles | `src/sim/elenco.ts` |
 | As regras de cada mapa | `src/sim/perfis.ts` |
 | Salão do bar da ladeira | `src/sim/planta.ts` |
@@ -250,6 +251,17 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Pausa, reinício, endereço, som | `src/jogo/` |
 | O que a medição mede | `src/medicao/plano.ts` |
 
+## Como criar um objeto novo
+
+1. **O que ele faz:** acrescente o nome em `TipoObjeto` e uma ficha em `src/sim/objetos/fichas.ts`. Cada campo está explicado ali, e `null` quer dizer "não dá". Quanto machuca, quem consegue pegar, se quebra, se serve de escudo: tudo se decide na ficha.
+2. **O desenho:** uma forma em `src/cena/objetos.ts`, com a versão de longe.
+3. **O nome na tela:** as falas em `src/ui/objetos.ts`.
+4. **Onde aparece:** a receita do lugar, com `o.soltos.push({ tipo, x, z })`. Exemplo: `espalharHalteres`, em `src/sim/receitas/lazer.ts`.
+
+São esses quatro arquivos, mais o nome dele em `testes/apoio/anotacoes.ts`, que as ferramentas de medição usam. O TypeScript acusa o que faltar, e `testes/fichas.test.ts` confere se a ficha faz sentido. As rodadas dos bairros onde ele aparece mudam: regrave o ouro num commit só dele e suba o número em `src/sim/versao.ts`.
+
+Isto vale para o que os objetos já sabem fazer. Rolar, soltar outra coisa ou espirrar é regra nova: um campo a mais na ficha e o código dela, uma vez só.
+
 ## Trocar o modelo pela arte final
 
 1. Crie um arquivo em `src/cena/modelos/` que devolva as oito peças descritas em `modelo.ts`: cabeça, três pares de olhos, tronco, dois braços e perna. Cada peça tem a origem na própria junta.
@@ -286,7 +298,7 @@ O auge de uma briga da versão 7, em quadros por segundo, está em [`medicoes/v7
 ## Interações que vêm da versão 3
 
 - Empurrão que derruba o próximo da fila e pancada em mesa, balcão e parede.
-- Tropeço em cadeira ou gente caída e escorregão em poça, para quem corre.
+- Tropeço em cadeira derrubada, em halter ou em gente caída, e escorregão em poça, para quem corre.
 - Agarrar, erguer, girar e jogar outro morador, que pode derrubar gente e mesas.
 - Cadeira erguida como escudo contra soco e objeto.
 - Preparação mais longa antes do arremesso e giro próprio de cada objeto.

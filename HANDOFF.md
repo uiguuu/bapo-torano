@@ -22,9 +22,7 @@ O trabalho está na branch `claude/epic-thompson-4k900z`, no repositório privad
 5. Limpeza da arquitetura: saíram do código as regras de versões antigas e os mapas boteco, quarteirão e pátio, que continuam em `arquivo/`. Endereço antigo abre a Ladeira. A Ladeira agora segue as mesmas regras da Vila, e a cadeira de rodas dela não trava mais.
 6. Níveis de 1 a 5 no lugar dos pontos. Regras e tabela em `boteco/README.md`, "Níveis e quem vence".
 
-## Em andamento
-
-A ficha dos objetos: etapa 5 de `boteco/REVISAO-ARQUITETURA.md`.
+7. Ficha dos objetos: um objeto novo é uma ficha, um desenho, um nome e o lugar onde aparece. Passo a passo em `boteco/README.md`, "Como criar um objeto novo". O primeiro foi o halter, nas academias da Vila. Pneu, engradado, extintor e botijão de carregar esperam o Igor escolher.
 
 ## Falta
 

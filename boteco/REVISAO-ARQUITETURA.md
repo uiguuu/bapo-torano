@@ -7,8 +7,8 @@ Caminhos a partir de `boteco/`. **Li** = conclusão de leitura. **Rodei** = test
 | 1. Um ouro só | Feita |
 | 2. Apagar as chaves e os mapas antigos | Feita |
 | 3. Acabar com as versões disfarçadas | Feita |
-| 4. Níveis | Falta. Linhas conferidas no código novo |
-| 5. Ficha dos objetos | Falta. Linhas conferidas no código novo |
+| 4. Níveis | Feita |
+| 5. Ficha dos objetos | Feita, com o halter de prova |
 
 O texto das etapas 1 a 3 é o plano original, com as linhas do commit `d66b3e5`. O que saiu diferente está em "Como ficou", logo depois do resumo.
 
@@ -151,7 +151,17 @@ Os `if` de `bairro` só somem quando nenhum teste usar `new Mundo(n)`, que é o 
 
 **Testar:** ganho por nível da vítima; limite no 5; nada depois do fim; nível 5 que tropeça desmaia e nível 4 morre; voltar no tempo com `fotografar/revelar`; `Fiscal` conferindo que experiência bate com os créditos; `placar.test.ts` refeito. Nas medidas: quantos por nível e quantos chegam ao 5. Regravar o ouro.
 
-## Etapa 5. Ficha dos objetos
+## Etapa 5 (feita). Ficha dos objetos
+
+**Como ficou.** De 72 comparações de tipo sobraram 2, na mesma linha de `cena/manequim.ts`, que escolhe a cadeira e a garrafa dos retratos. O halter tocou 4 arquivos do jogo (ficha, desenho, nome e receita da academia) e 1 das ferramentas de teste. Diferenças do plano:
+
+- A ficha não tem `rola`, `explode` nem "o que solta": nenhum objeto de hoje usa, nem o halter.
+- "Apoio" virou parte de `vira`: só a mesa vira, e só nela se põem coisas em cima.
+- Encosto e faixa de pedestre continuam olhando todos os objetos: alcançam mais que os 2 m do índice.
+- Um lugar pode ter objetos soltos no chão (`soltos`, na obra e na planta). Sem isso o halter não teria onde ficar.
+- O limite de 160 colunas em `sim/regras`, `sim/porrada` e `sim/objetos` está em `arquitetura.test.ts`.
+
+O resto desta seção é o plano original.
 
 **Tamanho:** 1 arquivo novo em `sim`, ~29 arquivos de `sim` e ~6 de `cena`/`ui` tocados. É a maior etapa. **Risco:** médio; baixo se for feita por grupos com o ouro idêntico. **Sem isto:** cada objeto novo mexe em ~35 arquivos (72 comparações de tipo, contadas depois da etapa 3).
 
