@@ -65,7 +65,7 @@ const FEITOS: Record<Feito, [um: string, mais: string]> = {
   objeto: ['arremesso certeiro', 'arremessos certeiros'],
   cadeia: ['queda em cadeia', 'quedas em cadeia'],
   armadilha: ['tombo em armadilha', 'tombos em armadilha'],
-  queda: ['queda', 'quedas'],
+  queda: ['tombo causado', 'tombos causados'],
   garrafa: ['garrafa quebrada', 'garrafas quebradas'],
   vidro: ['vidraça quebrada', 'vidraças quebradas']
 };

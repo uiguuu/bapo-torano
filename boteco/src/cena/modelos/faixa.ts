@@ -10,8 +10,8 @@ import { CAB, potencia } from './medidas.ts';
 const PRIMEIRO = 4;
 /** O 5 é mais largo e tem as pontas do nó soltas atrás: dá para separar os dois também pela forma. */
 const FEITIO = [
-  { cor: '#f4f1e4', sombra: '#b9b6a8', de: 0.17, ate: 0.265, pontas: false },
-  { cor: '#ffd21f', sombra: '#d99a00', de: 0.165, ate: 0.315, pontas: true },
+  { cor: '#f4f1e4', sombra: '#b9b6a8', de: 0.17, ate: 0.265, longe: [0.15, 0.32], pontas: false },
+  { cor: '#ffd21f', sombra: '#d99a00', de: 0.165, ate: 0.315, longe: [0.08, 0.37], pontas: true },
 ];
 /** Qual faixa a pessoa usa, ou -1. */
 export const faixaDe = (nivel: number): number => nivel - PRIMEIRO;
@@ -29,12 +29,12 @@ function amarrar(g: T.BufferGeometry): T.BufferGeometry {
   g.computeVertexNormals(); return g;
 }
 function criar(f: (typeof FEITIO)[number], simples: boolean): T.BufferGeometry {
-  // De longe ela tem de sobrar em poucos pixels: mais alta e mais para fora.
-  const folga = simples ? 0.075 : 0.045, ate = f.ate + (simples ? 0.05 : 0), lados = simples ? 8 : 14, m = new Molde();
+  // De longe ela tem de sobrar em poucos pixels: bem mais alta e mais para fora.
+  const folga = simples ? 0.09 : 0.045, [de, ate] = simples ? f.longe : [f.de, f.ate], lados = simples ? 8 : 14, m = new Molde();
   const anel = (y: number, a: number): [number, number, number] => [y, CAB.x * volta(y) + a, CAB.z * volta(y) + a];
-  m.por(amarrar(empilhar([anel(f.de, folga * 0.6), anel(f.de + 0.02, folga), anel(ate - 0.02, folga), anel(ate, folga * 0.3)], lados, false, simples)), f.cor);
+  m.por(amarrar(empilhar([anel(de, folga * 0.6), anel(de + 0.02, folga), anel(ate - 0.02, folga), anel(ate, folga * 0.3)], lados, false, simples)), f.cor);
   if (!f.pontas) return m.geometria();
-  const y = f.de - CAI, z = -(CAB.z * volta(y) + folga);
+  const y = de - CAI, z = -(CAB.z * volta(y) + folga);
   if (!simples) m.caixa(f.sombra, 0.1, 0.1, 0.06, 0, y + 0.06, z - 0.01);
   for (const l of [-1, 1]) m.caixa(l > 0 ? f.cor : f.sombra, simples ? 0.11 : 0.085, 0.3, 0.025, l * 0.075, y - 0.07, z - 0.05, 0.3, 0, l * 0.3);
   return m.geometria();
