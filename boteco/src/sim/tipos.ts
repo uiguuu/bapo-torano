@@ -129,6 +129,8 @@ export interface Pessoa {
   // contagem
   envolvido: boolean; afetado: boolean; curioso: boolean;
   geracao: number; causadoPor: number;
+  /** De 1 a 5, e a experiência que levou até ele. Só derrubar gente dá experiência. Ver porrada/nivel.ts. */
+  nivel: number; experiencia: number;
   bagunca: { dano: number; vitimas: Set<number>; feitos: Record<Feito, number> };
 }
 

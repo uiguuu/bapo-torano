@@ -1,5 +1,6 @@
 import type { Mundo } from '../mundo.ts';
 import { AGARRAO } from '../parametros.ts';
+import { habilidade } from '../porrada/nivel.ts';
 import type { Pessoa } from '../tipos.ts';
 
 /** Quanto tempo o corpo gasta antes do contato e quanta vontade gasta depois. O valor 1 é o ritmo de base. */
@@ -28,8 +29,8 @@ export function temposDoAgarrao(m: Mundo): { alcancar: number; erguer: number; g
   };
 }
 
-/** Gasta vontade de brigar. Gente teimosa gasta menos. */
-export function cansar(m: Mundo, p: Pessoa, quanto: number): void { p.disposicao -= quanto / m.ajustes.teimosia; }
+/** Gasta vontade de brigar. Gente teimosa e gente de nível alto gastam menos. */
+export function cansar(m: Mundo, p: Pessoa, quanto: number): void { p.disposicao -= (quanto * habilidade(p).cansa) / m.ajustes.teimosia; }
 
 /** 1 no contágio normal; cresce com o que passar disso. Abaixo de 1, encolhe junto. */
 export const alem = (m: Mundo, porUnidade: number) => Math.max(0, 1 + (m.ajustes.contagio - 1) * (m.ajustes.contagio < 1 ? 1 : porUnidade));

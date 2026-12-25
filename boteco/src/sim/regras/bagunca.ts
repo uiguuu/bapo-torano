@@ -1,5 +1,6 @@
 import type { Mundo } from '../mundo.ts';
 import { BAGUNCA } from '../parametros.ts';
+import { aprender } from '../porrada/nivel.ts';
 import type { Feito, Pessoa } from '../tipos.ts';
 
 /**
@@ -20,6 +21,7 @@ export function creditar(m: Mundo, autor: number, feito: Feito, vitima = -1): vo
   b.feitos[feito]++;
   if (vitima >= 0) b.vitimas.add(vitima);
   const p = m.pessoas[vitima >= 0 ? vitima : autor];
+  if (feito === 'nocaute' || feito === 'eliminacao') aprender(m.pessoas[autor], p);
   m.evento('pontuou', autor, vitima, { x: p.x, z: p.z, feito, credito: autor });
 }
 

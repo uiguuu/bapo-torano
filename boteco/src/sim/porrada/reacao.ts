@@ -5,6 +5,7 @@ import type { Pessoa } from '../tipos.ts';
 import { angulo, dist, lim } from '../util.ts';
 import { recuar } from './caca.ts';
 import { armar, emCima, partirPraCima } from './golpe.ts';
+import { habilidade } from './nivel.ts';
 import { JEITOS, PORRADA } from './tabela.ts';
 
 /** Assim que volta a mandar no corpo: revida na hora, sai fora se está cercado, ou deixa a regra de sempre decidir. */
@@ -26,7 +27,10 @@ export function revidar(m: Mundo, p: Pessoa): boolean {
 
 /** Saiu da frente. Quem errou ficou aberto. */
 export function contraAtacar(m: Mundo, p: Pessoa, q: Pessoa | null): void {
-  if (q && consciente(q) && !deitado(q) && !noAr(q) && dist(p, q) < 1.4 && m.alcanca(p.x, p.z, q.x, q.z) && m.rng.chance(PORRADA.contra)) { p.combo = JEITOS[p.temperamento].emenda > 2 ? 2 : 1; return armar(m, p, q, 'contra'); }
+  const aberto = q && consciente(q) && !deitado(q) && !noAr(q) && dist(p, q) < 1.4 && m.alcanca(p.x, p.z, q.x, q.z);
+  if (aberto && m.rng.chance(PORRADA.contra * habilidade(p).contra)) {
+    p.combo = JEITOS[p.temperamento].emenda * habilidade(p).emenda > 2 ? 2 : 1; return armar(m, p, q, 'contra');
+  }
   if (q && hostil(p)) return recuar(m, p);
   m.estado(p, 'perseguindo');
 }

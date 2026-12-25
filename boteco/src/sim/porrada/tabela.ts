@@ -59,7 +59,7 @@ export const PORRADA = {
   bate: 1.08, colado: 1.0,
   /** Distância de guarda entre uma troca e outra. */
   guarda: 1.5, passeio: 1.15,
-  voadora: { de: 1.45, ate: 2.7, embalo: 5, espera: 7, dano: 7, porForca: 5, forca: 5.3, cai: 0.5 },
+  voadora: { de: 1.45, ate: 2.7, embalo: 5, espera: 7, dano: 7, porForca: 5, forca: 5.3, cai: 0.5, desvia: 0.9 },
   /** Dois ou mais em cima, ou quase apagando: a chance de sair fora. */
   cerco: 0.42, ferido: 0.5, esperaFuga: 5,
   /** No máximo tantos em cima da mesma pessoa. */

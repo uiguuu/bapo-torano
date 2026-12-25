@@ -8,6 +8,7 @@ import { machucar } from '../regras/ferimentos.ts';
 import { cansar } from '../regras/ritmo.ts';
 import type { Pessoa } from '../tipos.ts';
 import { angulo, difAng, dist } from '../util.ts';
+import { habilidade } from './nivel.ts';
 import { type Golpe, GOLPES, JEITOS, PORRADA, tempo } from './tabela.ts';
 
 /** Um golpe do começo ao fim: qual, quando pega, quem desvia e o que vem emendado. */
@@ -22,7 +23,7 @@ export const emCima = (m: Mundo, p: Pessoa, raio = 2.2) => {
 
 /** Primeiro golpe de uma sequência nova. */
 export function partirPraCima(m: Mundo, p: Pessoa, q: Pessoa): void {
-  const { emenda } = JEITOS[p.temperamento]; p.combo = Math.max(1, emenda - m.rng.int(2));
+  const emenda = Math.round(JEITOS[p.temperamento].emenda * habilidade(p).emenda); p.combo = Math.max(1, emenda - m.rng.int(2));
   // Cercado, o primeiro gesto é abrir espaço.
   if (emCima(m, p) >= 2 && m.rng.chance(0.55)) { p.combo = 1; return armar(m, p, q, 'empurrao'); }
   armar(m, p, q, p.combo > 1 ? 'soco' : fechar(m, p));
@@ -55,7 +56,7 @@ export function acertar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   const v = pisa
     ? (alvo.estado === 'caido' && dist(p, alvo) < g.alcance && m.alcanca(p.x, p.z, alvo.x, alvo.z) ? alvo : null)
     : quemEstaNaFrente(m, p, alvo, fx, fz, g.alcance);
-  p.folego = Math.max(0, p.folego - 5); cansar(m, p, PORRADA.gasto);
+  p.folego = Math.max(0, p.folego - 5 * habilidade(p).cansa); cansar(m, p, PORRADA.gasto);
   p.vx += fx * 1.3; p.vz += fz * 1.3;
   // Negativo só diz ao desenho com que mão foi
   if (!v) {
@@ -78,18 +79,20 @@ export function acertar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   m.envolver(p.id, 'deu', v.id, p.causa); m.envolver(v.id, 'recebeu', p.id, causa);
   if (pisa) { v.tEstado = Math.min(v.tEstado, Math.max(0, v.dur - 0.45)); }
   cansar(m, v, PORRADA.gasto * 0.6);
-  if (!aguentar(m, p, v, dano, fx, fz, forca)) ferir(m, v, p.id, dano, fx, fz, forca, causa, v === alvo ? 0.5 : 0.62);
+  if (!aguentar(m, p, v, dano, fx, fz, forca, causa)) ferir(m, v, p.id, dano, fx, fz, forca, causa, v === alvo ? 0.5 : 0.62);
   if (p.acao === 'empurrao') abrirEspaco(m, p, v, fx, fz);
   p.combo = Math.max(0, p.combo - 1); p.tPerseguindo = 0;
   m.estado(p, 'golpeando', p.combo > 0 ? tempo(m, g.segue) : r.entre(...g.fecha));
 }
 
-/** No meio da troca, um soco nem sempre para o outro: dói, mas o golpe dele também sai. */
-function aguentar(m: Mundo, p: Pessoa, v: Pessoa, dano: number, fx: number, fz: number, forca: number): boolean {
-  if (p.acao !== 'soco' || v.alvo !== p.id || !TROCANDO.has(v.estado) || v.vida < 30 || !m.rng.chance(PORRADA.aguenta + v.coragem * PORRADA.porCoragem))
-    return false;
+/** No meio da troca, um soco nem sempre para o outro: dói, mas o golpe dele também sai. De nível alto, às vezes nem um golpe pesado. */
+function aguentar(m: Mundo, p: Pessoa, v: Pessoa, dano: number, fx: number, fz: number, forca: number, causa: 'golpe' | 'empurrao' | 'cadeira'): boolean {
+  if (!TROCANDO.has(v.estado) || v.vida < 30) return false;
+  const h = habilidade(v), soco = p.acao === 'soco' && v.alvo === p.id;
+  if (!soco && !h.pesado) return false; // sem sorteio: no nível 1 não há o que decidir
+  if (!m.rng.chance(soco ? (PORRADA.aguenta + v.coragem * PORRADA.porCoragem) * h.aguenta : h.pesado)) return false;
   violencia(m, v.x, v.z, p.id, v.id); empurrar(m, v, fx, fz, forca * 0.45 * m.ajustes.forca, p.id); cansar(m, v, PORRADA.gasto);
-  machucar(m, v, dano * m.ajustes.forca, 'golpe', p.id); return true;
+  machucar(m, v, dano * m.ajustes.forca, causa, p.id); return true;
 }
 const TROCANDO: ReadonlySet<Pessoa['estado']> = new Set<Pessoa['estado']>(['preparando', 'golpeando', 'rondando', 'perseguindo', 'esquivando']);
 
@@ -108,14 +111,14 @@ function abrirEspaco(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number): vo
 }
 
 /** Viu o golpe vindo e saiu da frente. Depois de uma esquiva, precisa de um tempo para conseguir outra. */
-function esquivar(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number, desvia: number): boolean {
-  if (semControle(v) || deitado(v) || noAr(v) || v.sentadoEm >= 0 || v.rodas.em >= 0 || v.item >= 0 || v.carregando >= 0 || m.t - v.tEsquiva < PORRADA.folga)
-    return false;
+export function esquivar(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number, desvia: number): boolean {
+  if (semControle(v) || deitado(v) || noAr(v) || v.sentadoEm >= 0 || v.rodas.em >= 0 || v.item >= 0 || v.carregando >= 0) return false;
+  const h = habilidade(v); if (m.t - v.tEsquiva < PORRADA.folga * h.folga) return false;
   if (!hostil(v) && v.estado !== 'reagindo' && v.estado !== 'ofegante') return false; // quem está distraído não vê
   if (
     v.estado === 'preparando'
       || Math.abs(difAng(angulo(p.x - v.x, p.z - v.z), v.dir)) > 1.1
-      || !m.rng.chance((PORRADA.esquiva + v.agilidade * PORRADA.porAgilidade) * desvia)
+      || !m.rng.chance((PORRADA.esquiva + v.agilidade * PORRADA.porAgilidade) * desvia * h.desvia)
   )
     return false;
   // Para o lado em que há chão e espaço.
@@ -126,7 +129,8 @@ function esquivar(m: Mundo, p: Pessoa, v: Pessoa, fx: number, fz: number, desvia
     s = cabe(lado) ? lado : cabe(-lado) ? -lado : 0;
   if (!s) return false;
   v.tEsquiva = m.t; v.kx = fz * s * PORRADA.passoDeLado + fx * 0.8; v.kz = -fx * s * PORRADA.passoDeLado + fz * 0.8; v.empurradoPor = -1;
-  if (v.alvo < 0 || !hostil(v)) { v.causa = 'golpe'; v.causadoPor = p.id; } v.alvo = p.id; v.ofensa = null; v.rancor.set(p.id, (v.rancor.get(p.id) ?? 0) + 0.3);
+  if (v.alvo < 0 || !hostil(v)) { v.causa = 'golpe'; v.causadoPor = p.id; }
+  v.alvo = p.id; v.ofensa = null; v.rancor.set(p.id, (v.rancor.get(p.id) ?? 0) + 0.3);
   v.queda = s; m.estado(v, 'esquivando', PORRADA.tempo);
   m.contagem.errados++; m.contagem.esquivas++; m.evento('esquivou', v.id, p.id, { golpe: p.acao }); violencia(m, p.x, p.z, p.id, v.id);
   return true;

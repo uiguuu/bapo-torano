@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { consciente, emMarcha, hostil, noAr, vivo } from '../../src/sim/estados.ts';
 import type { Mundo } from '../../src/sim/mundo.ts';
+import { nivelDe, VALE } from '../../src/sim/porrada/nivel.ts';
 import { classificar } from '../../src/sim/placar.ts';
 import type { Estado, Evento } from '../../src/sim/tipos.ts';
 import { hyp } from '../../src/sim/util.ts';
@@ -16,6 +17,8 @@ export class Fiscal {
   emSi = 0;
   /** Quem tentou andar e ficou parado no mesmo canto. Não derruba o teste sozinho: quem chama decide quanto tolera. */
   travados: { t: number; quem: number; estado: Estado; x: number; z: number }[] = [];
+  /** A experiência refeita por fora, só com os créditos de derrubar alguém. */
+  private experiencia = new Map<number, number>();
   private m: Mundo;
   private fuga: Float32Array; private caca: Float32Array;
   private ancora: { x: number; z: number; t: number }[];
@@ -56,6 +59,9 @@ export class Fiscal {
     if (e.tipo === 'golpe') { const a = m.pessoas[e.a], b = m.pessoas[e.b]; assert.notEqual(antes[e.b], 'desmaiado', `golpe em quem estava apagado (${ctx()})`); assert.ok(m.alcanca(a.px, a.pz, b.px, b.pz), `golpe através da parede (${ctx()})`); }
     if (e.tipo === 'agarrou') { const a = m.pessoas[e.a], b = m.pessoas[e.b]; assert.ok(m.planta.enxerga(a.px, a.pz, b.px, b.pz), `agarrão através da parede (${ctx()})`); }
     if (e.tipo === 'impacto' && e.a === e.b) this.emSi++;
+    if (e.feito === 'nocaute' || e.feito === 'eliminacao') {
+      const x = this.experiencia; x.set(e.a, (x.get(e.a) ?? 0) + VALE[nivelDe(x.get(e.b) ?? 0) - 1]);
+    }
     if (e.credito !== undefined && e.credito >= 0) assert.ok(m.pessoas[e.credito], `crédito para ninguém (${ctx()})`);
   }
 
@@ -116,7 +122,11 @@ export class Fiscal {
     assert.ok(soma('vidro') <= m.contagem.vidros, `vidro contado duas vezes (${ctx()})`); assert.ok(!m.perigoAtivo, `acabou com perigo ativo (${ctx()})`);
     assert.ok(soma('nocaute') <= m.contagem.apagoes && soma('mesa') <= m.contagem.mesas && soma('garrafa') <= m.contagem.garrafas);
     assert.equal(soma('objeto'), m.contagem.acertos - this.emSi, `arremesso sem crédito (${ctx()})`); assert.equal(soma('eliminacao'), m.mortes.filter((x) => x.autor >= 0).length);
-    const placar = () => JSON.stringify(m.pessoas.map((p) => [p.bagunca.dano, p.bagunca.feitos, p.estado === 'morto'])), antes = placar();
+    for (const p of m.pessoas) {
+      assert.equal(p.experiencia, this.experiencia.get(p.id) ?? 0, `experiência de ${p.nome} não bate com os créditos (${ctx()})`);
+      assert.equal(p.nivel, nivelDe(p.experiencia), `nível de ${p.nome} não bate com a experiência (${ctx()})`);
+    }
+    const placar = () => JSON.stringify(m.pessoas.map((p) => [p.bagunca.dano, p.bagunca.feitos, p.experiencia, p.estado === 'morto'])), antes = placar();
     for (let i = 0; i < 60 * 8; i++) { m.passo(); m.drenar(); }
     assert.equal(placar(), antes, `o placar mudou depois do fim (${ctx()})`);
   }

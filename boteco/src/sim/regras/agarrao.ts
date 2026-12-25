@@ -2,6 +2,7 @@ import { cosseno, sen } from '../contas.ts';
 import { deitado, noAr } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { AGARRAO, BRIGA, CORPO, DT } from '../parametros.ts';
+import { habilidade } from '../porrada/nivel.ts';
 import type { Pessoa } from '../tipos.ts';
 import { angulo, difAng, dist, lim } from '../util.ts';
 import { violencia } from './combate.ts';
@@ -38,7 +39,7 @@ export function agarrar(m: Mundo, p: Pessoa, q: Pessoa | null): boolean {
 }
 
 function pegarPessoa(m: Mundo, p: Pessoa, q: Pessoa): void {
-  if (dist(p, q) > BRIGA.alcance + 0.1 || !m.alcanca(p.x, p.z, q.x, q.z) || m.rng.chance(0.12 + q.agilidade * 0.25)) {
+  if (dist(p, q) > BRIGA.alcance + 0.1 || !m.alcanca(p.x, p.z, q.x, q.z) || m.rng.chance((0.12 + q.agilidade * 0.25) * habilidade(q).desvia)) {
     m.contagem.errados++;
     m.evento('escapuliu', q.id, p.id);
     violencia(m, p.x, p.z, p.id, q.id);
@@ -62,7 +63,7 @@ function jogar(m: Mundo, p: Pessoa): void {
   const v = (AGARRAO.velocidade + p.forca * AGARRAO.velocidadePorForca) * m.ajustes.forca;
   empurrar(m, q, sen(a), cosseno(a), v, p.id);
   q.y = p.y + CORPO.maos; q.vy = AGARRAO.subida; q.lancado = true;
-  p.dir = p.dirAlvo = a; p.folego = Math.max(0, p.folego - 20); cansar(m, p, 0.1); p.tPerseguindo = 0;
+  p.dir = p.dirAlvo = a; p.folego = Math.max(0, p.folego - 20 * habilidade(p).cansa); cansar(m, p, 0.1); p.tPerseguindo = 0;
   m.contagem.jogados++;
   m.evento('jogou', p.id, q.id, { y: q.y, forca: v, credito: p.id });
   violencia(m, p.x, p.z, p.id, q.id);

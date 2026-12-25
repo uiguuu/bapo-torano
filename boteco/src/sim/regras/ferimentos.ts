@@ -1,6 +1,7 @@
 import { hostil, vivo } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { LETALIDADE } from '../parametros.ts';
+import { habilidade } from '../porrada/nivel.ts';
 import { PORRADA } from '../porrada/tabela.ts';
 import type { CausaDano, Pessoa } from '../tipos.ts';
 import { creditar, creditarDano } from './bagunca.ts';
@@ -24,7 +25,8 @@ export function machucar(m: Mundo, v: Pessoa, dano: number, causa: CausaDano, au
   creditarDano(m, autor, v.id, real);
   m.evento('ferido', v.id, autor, { forca: dano, dano: causa, credito: autor });
   if (v.vida > 0) return true;
-  if (ehFatal(m, v.trauma, dano - antes, causa)) morrer(m, v, causa, autor); else desmaiar(m, v, causa, autor);
+  const escapa = habilidade(v).firme && acidenteBobo(v, causa, autor);
+  if (!escapa && ehFatal(m, v.trauma, dano - antes, causa)) morrer(m, v, causa, autor); else desmaiar(m, v, causa, autor);
   return false;
 }
 
@@ -33,6 +35,10 @@ export function ehFatal(m: Mundo, trauma: number, sobra: number, causa: CausaDan
   const k = m.ajustes.letalidade;
   return trauma * k >= LETALIDADE.traumaFatal || (LETALIDADE.pesadas.has(causa) && sobra * k >= LETALIDADE.sobraFatal);
 }
+
+/** Tropeçar, escorregar ou rolar a escada sem ninguém ter provocado. O trauma fica: a próxima pancada de verdade ainda pode matar. */
+const BOBOS: ReadonlySet<CausaDano> = new Set<CausaDano>(['tropeco', 'escorregao', 'escada']);
+export const acidenteBobo = (v: Pessoa, causa: CausaDano, autor: number): boolean => (autor < 0 || autor === v.id) && BOBOS.has(causa);
 
 function desmaiar(m: Mundo, v: Pessoa, causa: CausaDano, autor: number): void {
   v.apagoes++;

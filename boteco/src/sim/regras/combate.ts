@@ -11,6 +11,7 @@ import { arrancarDaCadeira, empurrar, largar } from './corpo.ts';
 import { aparar, armarDefesa, estaProtegido } from './defesa.ts';
 import { quebrar } from './garrafas.ts';
 import { ofender } from './motivos.ts';
+import { habilidade } from '../porrada/nivel.ts';
 import { cansar } from './ritmo.ts';
 import { testemunhar } from './testemunhas.ts';
 
@@ -76,7 +77,7 @@ export function arremessar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   // Quem vê o objeto vindo levanta uma cadeira ou se abaixa.
   if (semControle(alvo) || Math.abs(difAng(alvo.dir, a + Math.PI)) > 1.5) return;
   if (armarDefesa(m, alvo, p, T)) return;
-  if (r.chance(0.12 + alvo.agilidade * 0.34)) alvo.tAbaixar = m.t + Math.max(0.05, T - 0.24);
+  if (r.chance((0.12 + alvo.agilidade * 0.34) * habilidade(alvo).desvia)) alvo.tAbaixar = m.t + Math.max(0.05, T - 0.24);
 }
 
 /** Um objeto arremessado chegou em alguém. */

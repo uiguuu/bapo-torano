@@ -4,6 +4,7 @@ import type { Mundo } from '../mundo.ts';
 import { pessoaNoBotijao } from '../ambiente/botijoes.ts';
 import { vidroNoCaminho } from '../ambiente/vidros.ts';
 import { CADEIA, CONTAGIO, DT, FISICA, LADEIRA } from '../parametros.ts';
+import { habilidade } from '../porrada/nivel.ts';
 import { alem } from '../regras/ritmo.ts';
 import { derrubar } from '../regras/cadeia.ts';
 import { bater } from '../regras/quedas.ts';
@@ -57,7 +58,7 @@ function integrar(m: Mundo, p: Pessoa): void {
 }
 function girar(p: Pessoa): void {
   p.dir += lim(difAng(p.dirAlvo, p.dir), -11 * DT, 11 * DT);
-  p.folego = lim(p.folego + (hyp(p.vx, p.vz) > 1.8 ? -7.5 : 5) * DT, 0, 100);
+  p.folego = lim(p.folego + (hyp(p.vx, p.vz) > 1.8 ? -7.5 * habilidade(p).cansa : 5) * DT, 0, 100);
   p.raiva = Math.max(0, p.raiva - 0.012 * DT);
 }
 
