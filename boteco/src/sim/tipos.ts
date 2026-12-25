@@ -30,6 +30,8 @@ export interface Morte {
   autor: number;
   /** Quem mais machucou esta pessoa na rodada, ou -1. */
   quemMaisFeriu: number;
+  /** No tropeço, a coisa que estava no caminho. */
+  tropecouEm?: TipoObjeto;
 }
 
 export type Estado =

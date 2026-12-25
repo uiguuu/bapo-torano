@@ -1,6 +1,6 @@
 import { consciente, noAr } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
-import type { Causa, CausaDano, Feito, Pessoa } from '../tipos.ts';
+import type { Causa, CausaDano, Feito, Pessoa, TipoObjeto } from '../tipos.ts';
 import { lim } from '../util.ts';
 import { creditar } from './bagunca.ts';
 import { largar, levantar, soltarPessoa } from './corpo.ts';
@@ -27,10 +27,12 @@ export function cairNoChao(m: Mundo, p: Pessoa, dur: number, autor: number, feit
 }
 
 /** Tombo contra o chão ou a parede: dói, derruba e, com motivo, deixa rancor de quem provocou. */
-export function bater(m: Mundo, p: Pessoa, autor: number, dano: number, dur: number, causa: CausaDano, motivo: Causa | null, feito: Feito = 'queda'): void {
+export function bater(
+  m: Mundo, p: Pessoa, autor: number, dano: number, dur: number, causa: CausaDano, motivo: Causa | null, feito: Feito = 'queda', tropecouEm?: TipoObjeto,
+): void {
   if (!consciente(p)) return;
   largar(m, p);
-  if (!machucar(m, p, dano, causa, autor)) return;
+  if (!machucar(m, p, dano, causa, autor, tropecouEm)) return;
   if (p.estado !== 'caido') cairNoChao(m, p, dur, autor, feito);
   if (motivo && autor >= 0) ofender(m, p, autor, motivo, 0.65);
 }

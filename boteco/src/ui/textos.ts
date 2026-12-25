@@ -1,5 +1,6 @@
 import type { Causa, CausaDano, Entrada, Feito, Morte, Pessoa } from '../sim/tipos.ts';
 import { plural } from './dom.ts';
+import { FALAS, LEVOU_O_OBJETO, MORTE_POR_OBJETO, MOTIVO_DO_OBJETO } from './objetos.ts';
 
 export const INICIO: Partial<Record<Causa, string>> = {
   esbarrao: '{a} partiu pra cima de {b}', // só nas demonstrações provocadas
@@ -17,9 +18,7 @@ const MOTIVO: Record<Causa, string> = {
   conta: 'não gostou da conta',
   golpe: 'levou um golpe',
   empurrao: 'levou um empurrão',
-  cadeira: 'levou uma cadeirada',
-  garrafa: 'levou uma garrafada',
-  mesa: 'perdeu a mesa',
+  ...MOTIVO_DO_OBJETO,
   arremessado: 'foi arremessado longe',
   esbarrao: 'levou um encontrão',
   amigo: 'defendeu alguém da mesa',
@@ -34,23 +33,21 @@ const MOTIVO: Record<Causa, string> = {
   prejuizo: 'cobrou o prejuízo'
 };
 const LEVOU: Partial<Record<string, string>> = {
-  golpe: 'um golpe',
-  empurrao: 'um empurrão',
-  cadeira: 'uma cadeirada',
-  garrafa: 'uma garrafada',
-  mesa: 'uma mesa em cima, virada',
-  vidro: 'um empurrão contra o vidro',
-  explosao: 'uma explosão causada',
-  atropelado: 'um carro por cima, por causa',
-  rodas: 'uma rodada em cheio',
-  tiro: 'um pipoco',
-  batida: 'uma batida de carro por causa'
+  golpe: 'um golpe de',
+  empurrao: 'um empurrão de',
+  ...LEVOU_O_OBJETO,
+  vidro: 'um empurrão contra o vidro de',
+  explosao: 'uma explosão causada por',
+  atropelado: 'um carro por cima, por causa de',
+  rodas: 'uma rodada em cheio de',
+  tiro: 'um pipoco de',
+  batida: 'uma batida de carro por causa de'
 };
 export function entrada(e: Entrada, ps: Pessoa[]): string {
   const q = ps[e.quem].nome,
     o = ps[e.outro].nome;
   if (e.papel === 'recebeu' && e.causa === 'arremessado') return `${q} voou pelas mãos de ${o}`;
-  if (e.papel === 'recebeu') return `${q} levou ${LEVOU[e.causa] ?? LEVOU.golpe} ${e.causa === 'mesa' || e.causa === 'explosao' ? 'por' : 'de'} ${o}`;
+  if (e.papel === 'recebeu') return `${q} levou ${LEVOU[e.causa] ?? LEVOU.golpe} ${o}`;
   if (e.porCausaDe < 0) return `${q} atacou ${o} e causou a confusão`;
   return `${q} atacou ${o}: ${MOTIVO[e.causa]}${e.porCausaDe !== e.outro ? ` (por ${ps[e.porCausaDe].nome})` : ''}`;
 }
@@ -79,13 +76,11 @@ export const oQueFez = (p: Pessoa): string =>
 const MORTE: Record<CausaDano, [comAutor: string, semAutor: string]> = {
   golpe: ['Soco de', 'Soco'],
   empurrao: ['Empurrão de', 'Empurrão'],
-  cadeira: ['Cadeirada de', 'Cadeirada'],
-  garrafa: ['Garrafada de', 'Garrafada'],
-  mesa: ['Mesa virada por', 'Mesa virada'],
+  ...MORTE_POR_OBJETO,
   arremessado: ['Jogado no chão por', 'Queda do alto'],
   esbarrao: ['Tranco de', 'Tranco'],
   parede: ['Foi parar na parede por causa de', 'Bateu na parede sozinho'],
-  tropeco: ['Tropeçou na cadeira largada por', 'Tropeçou e caiu mal'],
+  tropeco: ['Tropeçou por causa de', 'Tropeçou e caiu mal'], // com o objeto anotado, a fala é a dele
   escorregao: ['Escorregou na bebida derramada por', 'Escorregou e caiu mal'],
   vidro: ['Atravessou o vidro por causa de', 'Atravessou o vidro'],
   explosao: ['Explosão causada por', 'Explosão'],
@@ -98,7 +93,7 @@ const MORTE: Record<CausaDano, [comAutor: string, semAutor: string]> = {
 };
 /** Causa e responsável. Num acidente, diz quem já tinha machucado a pessoa, sem dar o crédito a ele. */
 export function comoMorreu(x: Morte, ps: Pessoa[]): string {
-  if (x.autor >= 0) return `${MORTE[x.causa][0]} ${ps[x.autor].nome}`;
+  if (x.autor >= 0) return `${(x.tropecouEm && FALAS[x.tropecouEm].tropeco) ?? MORTE[x.causa][0]} ${ps[x.autor].nome}`;
   return MORTE[x.causa][1] + (x.quemMaisFeriu >= 0 ? `. Já vinha machucado por ${ps[x.quemMaisFeriu].nome}` : '');
 }
 

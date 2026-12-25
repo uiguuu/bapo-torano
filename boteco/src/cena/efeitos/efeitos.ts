@@ -3,6 +3,7 @@ import type { Mundo } from '../../sim/mundo.ts';
 import type { Acao, Evento } from '../../sim/tipos.ts';
 import type { Planta } from '../../sim/planta.ts';
 import { Apoio } from '../apoio.ts';
+import { DESENHOS } from '../objetos.ts';
 import { Explosao } from '../explosao/explosao.ts';
 import { Almas } from './almas.ts';
 import { type Lugares, Marcas } from './marcas.ts';
@@ -62,12 +63,14 @@ export class Efeitos {
         this.amassar(e.b, forca); marcas.estourar(e.x, e.y, e.z, 0.55 + forca * 0.6); p.soltar(e.x, e.y, e.z, { n: 4, cores: ['#fff', '#ffd23f'], vel: 2.6, dur: 0.4, tam: 0.7 }); break;
       case 'impacto':
         this.amassar(e.b, 1.2); marcas.estourar(e.x, e.y, e.z, 1.35);
-        if (e.objeto === 'cadeira') p.soltar(e.x, e.y, e.z, { n: 9, cores: LASCAS, vel: 3.2, dur: 9, tam: 0.8, pousa: true }); break;
+        if (e.objeto && DESENHOS[e.objeto].lascas) p.soltar(e.x, e.y, e.z, { n: 9, cores: LASCAS, vel: 3.2, dur: 9, tam: 0.8, pousa: true }); break;
       case 'bloqueou': this.amassar(e.a, 0.5); marcas.estourar(e.x, e.y, e.z, 0.9); p.soltar(e.x, e.y, e.z, { n: 10, cores: LASCAS, vel: 3, dur: 9, tam: 0.7, pousa: true }); break;
       case 'bateu': this.amassar(e.a, Math.min(1.3, forca / 3.5)); marcas.estourar(e.x, e.y, e.z, 0.8); p.soltar(e.x, e.y, e.z, poeira(8, 2)); break;
       case 'trombada': this.amassar(e.b, Math.min(1, forca / 4)); p.soltar(e.x, piso + 0.7, e.z, poeira(5, 1.8)); break;
       case 'jogou': p.soltar(e.x, piso + 0.1, e.z, poeira(8, 1.6)); break;
-      case 'aterrissou': p.soltar(e.x, Math.max(piso + 0.05, e.y), e.z, poeira(6, 1.5)); if (e.objeto === 'cadeira') marcas.onda(e.x, e.z, 0.7); break;
+      case 'aterrissou': {
+        const onda = e.objeto ? DESENHOS[e.objeto].onda : 0;
+        p.soltar(e.x, Math.max(piso + 0.05, e.y), e.z, poeira(6, 1.5)); if (onda) marcas.onda(e.x, e.z, onda); break; }
       case 'quebrou': p.soltar(e.x, e.y, e.z, { n: 12, cores: CACOS, vel: 2.6, dur: 26, tam: 0.75, pousa: true }); p.soltar(e.x, e.y, e.z, { n: 9, cores: CERVEJA, vel: 2.8, dur: 0.7, tam: 0.75 }); break;
       case 'mesa-virou': marcas.onda(e.x, e.z, 1.5); p.soltar(e.x, piso + 0.3, e.z, poeira(16, 2.6)); break;
       case 'escorregou': p.soltar(e.x, piso + 0.05, e.z, { n: 10, cores: CERVEJA, vel: 2.4, dur: 0.6, tam: 0.7 }); break;

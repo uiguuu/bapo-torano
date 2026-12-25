@@ -5,6 +5,7 @@ import { pressa, temposDoAgarrao } from '../sim/regras/ritmo.ts';
 import type { Pessoa } from '../sim/tipos.ts';
 import { angulo, difAng, hyp, lim } from '../sim/util.ts';
 import { bracos, erguer, pernas } from './juntas.ts';
+import { DESENHOS } from './objetos.ts';
 import { posarBriga, rolarEscada } from './poses-briga.ts';
 
 /**
@@ -105,8 +106,8 @@ function agir(m: Mundo, p: Pessoa, o: Pose, t: number, s: number, sentado: boole
     case 'virando-mesa': o.rapidez = 20; bracos(o, -0.5 - s * 1.6, 0.35); o.inclina = 0.45 - s * 0.75; o.agacha = 0.1 * (1 - s); break;
     case 'pegando': o.inclina = 0.7; bracos(o, -1.1, 0.25); o.agacha = 0.08; break;
     case 'mirando': { // recua o corpo todo antes de soltar
-      o.rapidez = p.dur < 0.45 ? 34 : 18; const cadeira = p.item >= 0 && m.objetos[p.item].tipo === 'cadeira';
-      if (cadeira) { erguer(o, 0.1 + s * 0.35); o.inclina = 0.05 - s * 0.42; o.pernaE.x = -s * 0.5; o.agacha = Math.sin(s * Math.PI) * 0.07; }
+      o.rapidez = p.dur < 0.45 ? 34 : 18; const erguido = p.item >= 0 && DESENHOS[m.objetos[p.item].tipo].segura === 'duas-maos';
+      if (erguido) { erguer(o, 0.1 + s * 0.35); o.inclina = 0.05 - s * 0.42; o.pernaE.x = -s * 0.5; o.agacha = Math.sin(s * Math.PI) * 0.07; }
       else { o.bracoD = { x: 0.35 + s * 0.35, abre: 2.15 }; o.esticaD = 1.25; o.bracoE = { x: -1.5, abre: 0.3 }; o.giro = -0.3 - s * 0.75; o.inclina = -s * 0.28; o.pernaE.x = -s * 0.6; }
       break; }
     case 'defendendo': bracos(o, -1.45, 0.28); o.inclina = -0.12; o.agacha = 0.09; pernas(o, -0.35, 0.35); o.rapidez = 24; break;

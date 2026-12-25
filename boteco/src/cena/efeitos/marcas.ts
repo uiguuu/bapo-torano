@@ -3,6 +3,7 @@ import type { Mundo } from '../../sim/mundo.ts';
 import { Lote } from '../lote.ts';
 import { Molde } from '../malha.ts';
 import type { Apoio } from '../apoio.ts';
+import { DESENHOS } from '../objetos.ts';
 
 const MAX_POCAS = 400, MAX_SOMBRAS = 60, MAX_ESTOUROS = 40;
 
@@ -39,7 +40,7 @@ export class Marcas {
     });
     o.rotation.set(0, 0, 0);
     const sombra = (x: number, z: number, e: number) => { this.apoio.deitar(o, x, z, 0.03); o.scale.setScalar(e); o.updateMatrix(); this.sombras.por(o.matrix); };
-    for (const b of m.objetos) if (b.estado === 'voando') sombra(b.x, b.z, b.tipo === 'garrafa' ? 0.55 : 1.2);
+    for (const b of m.objetos) if (b.estado === 'voando') sombra(b.x, b.z, DESENHOS[b.tipo].sombra);
     for (const p of m.pessoas) if (p.estado === 'voando' && p.y - m.chao(p.x, p.z) > 0.1) sombra(p.x, p.z, 1.7);
 
     this.vivos = this.vivos.filter((v) => (v.t += dt) < v.dur);

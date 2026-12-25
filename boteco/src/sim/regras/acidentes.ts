@@ -2,7 +2,7 @@ import { deitado, noAr, semControle } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { FICHAS } from '../objetos/fichas.ts';
 import { ACIDENTE, DT, LADEIRA } from '../parametros.ts';
-import type { CausaDano, Objeto, Pessoa } from '../tipos.ts';
+import type { CausaDano, Objeto, Pessoa, TipoObjeto } from '../tipos.ts';
 import { angulo, dist, hyp } from '../util.ts';
 import { bater } from './quedas.ts';
 
@@ -18,7 +18,7 @@ export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
   const coisa = coisaNoCaminho(m, p);
   if (coisa || alguemNoCaminho(m, p)) {
     p.tAcidente = m.t;
-    if (m.rng.chance(ACIDENTE.chanceTropecar * (1.35 - p.agilidade * 0.6))) { tropecar(m, p, coisa?.autor ?? -1); return true; }
+    if (m.rng.chance(ACIDENTE.chanceTropecar * (1.35 - p.agilidade * 0.6))) { tropecar(m, p, coisa?.autor ?? -1, coisa?.tipo); return true; }
   }
   return errarODegrau(m, p);
 }
@@ -51,18 +51,20 @@ function escorregar(m: Mundo, p: Pessoa, autor: number): void {
 }
 
 /** Cai de cara, no embalo da corrida. */
-function tropecar(m: Mundo, p: Pessoa, autor: number): void {
+function tropecar(m: Mundo, p: Pessoa, autor: number, em?: TipoObjeto): void {
   m.contagem.tropecos++;
   m.evento('tropecou', p.id, -1, { credito: autor });
-  despencar(m, p, angulo(p.vx, p.vz), 1.15, 1.2, 'tropeco', ACIDENTE.danoTropeco, autor);
+  despencar(m, p, angulo(p.vx, p.vz), 1.15, 1.2, 'tropeco', ACIDENTE.danoTropeco, autor, em);
 }
 
 /** autor é quem deixou a bebida ou a cadeira no caminho, ou -1. Cair na própria armadilha não é culpa de ninguém. */
-function despencar(m: Mundo, p: Pessoa, queda: number, embalo: number, dur: number, causa: CausaDano, danoPorVelocidade: number, autor: number): void {
+function despencar(
+  m: Mundo, p: Pessoa, queda: number, embalo: number, dur: number, causa: CausaDano, danoPorVelocidade: number, autor: number, em?: TipoObjeto,
+): void {
   if (autor === p.id) autor = -1;
   const dano = hyp(p.vx, p.vz) * danoPorVelocidade;
   p.queda = queda;
   p.kx = p.vx * embalo; p.kz = p.vz * embalo; p.vx = p.vz = 0;
   p.empurradoPor = autor; p.tEmpurrao = m.t; // se derrubar alguém no embalo, a sequência é de quem armou
-  bater(m, p, autor, dano, dur, causa, null, 'armadilha');
+  bater(m, p, autor, dano, dur, causa, null, 'armadilha', em);
 }
