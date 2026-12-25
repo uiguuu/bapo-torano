@@ -15,13 +15,22 @@ import { JEITOS, PORRADA } from './tabela.ts';
 const V = PORRADA.voadora, DURA = 0.46;
 
 export function tentarVoadora(m: Mundo, p: Pessoa, q: Pessoa, d: number): boolean {
-  if (d < V.de || d > V.ate || hyp(p.vx, p.vz) < 1.8 || m.t - p.tSalto < V.espera || p.folego < 25 || p.item >= 0 || p.rodas.em >= 0 || p.rodas.empurra >= 0 || q.rodas.em >= 0 || q.sentadoEm >= 0 || deitado(q) || noAr(q)) return false;
+  if (
+    d < V.de
+      || d > V.ate || hyp(p.vx, p.vz) < 1.8 || m.t - p.tSalto < V.espera || p.folego < 25 || p.item >= 0
+      || p.rodas.em >= 0 || p.rodas.empurra >= 0 || q.rodas.em >= 0 || q.sentadoEm >= 0 || deitado(q) || noAr(q)
+  )
+    return false;
   // Só em chão plano e sem nada no caminho: ninguém pula por cima de uma mesa nem para fora do andar.
-  for (const f of [0.5, 1, 1.45]) { const x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f; if (Math.abs(m.chao(x, z) - p.y) > 0.3 || !m.alcanca(p.x, p.z, x, z)) return false; }
+  for (const f of [0.5, 1, 1.45]) {
+    const x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f;
+    if (Math.abs(m.chao(x, z) - p.y) > 0.3 || !m.alcanca(p.x, p.z, x, z)) return false;
+  }
   if (m.objetos.some((o) => o.tipo === 'mesa' && dist(o, { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }) < d / 2 + 0.2)) return false;
   p.tSalto = m.t; if (!m.rng.chance(JEITOS[p.temperamento].voadora * (0.5 + p.agilidade * 0.6))) return false;
   largar(m, p); const a = angulo(q.x + q.vx * 0.25 - p.x, q.z + q.vz * 0.25 - p.z);
-  p.acao = 'voadora'; p.combo = 0; p.dir = p.dirAlvo = a; p.kx = sen(a) * V.embalo; p.kz = cosseno(a) * V.embalo; p.vx = sen(a) * 2.6; p.vz = cosseno(a) * 2.6; p.empurradoPor = -1; p.tEmpurrao = -9;
+  p.acao = 'voadora'; p.combo = 0; p.dir = p.dirAlvo = a; p.kx = sen(a) * V.embalo; p.kz = cosseno(a) * V.embalo;
+  p.vx = sen(a) * 2.6; p.vz = cosseno(a) * 2.6; p.empurradoPor = -1; p.tEmpurrao = -9;
   p.queda = a + Math.PI; p.folego -= 18; cansar(m, p, 0.05); m.contagem.voadoras++; m.estado(p, 'saltando', DURA); return true;
 }
 
@@ -29,9 +38,21 @@ export function tentarVoadora(m: Mundo, p: Pessoa, q: Pessoa, d: number): boolea
 export function saltar(m: Mundo, p: Pessoa): void {
   const fx = sen(p.dir), fz = cosseno(p.dir);
   if (p.tEstado > 4 * DT) for (const i of m.gentePerto.perto(p.x, p.z)) {
-    const v = m.pessoas[i], d = dist(p, v); if (v === p || !consciente(v) || deitado(v) || noAr(v) || d > 0.86 || ((v.x - p.x) * fx + (v.z - p.z) * fz) / (d || 1) < 0.45 || !m.alcanca(p.x, p.z, v.x, v.z)) continue;
+    const v = m.pessoas[i], d = dist(p, v);
+    if (
+      v === p
+        || !consciente(v) || deitado(v) || noAr(v) || d > 0.86
+        || ((v.x - p.x) * fx + (v.z - p.z) * fz) / (d || 1) < 0.45 || !m.alcanca(p.x, p.z, v.x, v.z)
+    )
+      continue;
     const alvo = p.alvo; m.contagem.golpes++; m.direcao.golpes++; p.kx *= 0.15; p.kz *= 0.15; p.vx = p.vz = 0; p.tPerseguindo = 0;
-    m.evento('golpe', p.id, v.id, { c: alvo, x: v.x - fx * 0.3, y: v.y + (alturaCorpo(v) - v.y) * 0.65, z: v.z - fz * 0.3, forca: 1.4, causa: 'golpe', golpe: 'voadora', dir: p.dir, credito: p.id });
+    m.evento(
+      'golpe', p.id, v.id,
+      {
+        c: alvo, x: v.x - fx * 0.3, y: v.y + (alturaCorpo(v) - v.y) * 0.65, z: v.z - fz * 0.3, forca: 1.4,
+        causa: 'golpe', golpe: 'voadora', dir: p.dir, credito: p.id
+      }
+    );
     m.envolver(p.id, 'deu', v.id, p.causa); m.envolver(v.id, 'recebeu', p.id, 'golpe');
     ferir(m, v, p.id, V.dano + p.forca * V.porForca, fx, fz, V.forca, 'golpe', 0.6);
     if (m.rng.chance(V.cai)) { p.queda = p.dir + Math.PI; cairNoChao(m, p, 0.75, -1); } else m.estado(p, 'golpeando', 0.55);

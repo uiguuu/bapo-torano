@@ -17,8 +17,13 @@ export function paraLonge(m: Mundo, b: Bairro, p: Pessoa, q: Ponto): Ponto {
   let melhor: Ponto = p, maior = -1e9;
   for (const r of b.refugios) {
     const { d, por } = m.caminhada(p, r); if (d > LONGE.ate) continue;
-    const quente = m.t - m.violenciaEm[r.regiao] < 5, amigo = m.gentePerto.perto(r.x, r.z).some((i) => m.pessoas[i] !== p && calmo(m.pessoas[i]) && dist(m.pessoas[i], r) < 3.5 && conhecidos(m, p, m.pessoas[i]));
-    const nota = notaDeFuga(m, p, q, r, d, por) + d * LONGE.compensa + (r.regiao !== p.regiao ? LONGE.sai : 0) - (quente ? LONGE.quente : 0) + (amigo ? LONGE.amigo : 0);
+    const quente = m.t - m.violenciaEm[r.regiao] < 5,
+      amigo = m.gentePerto.perto(r.x, r.z).some(
+        (i) => m.pessoas[i] !== p && calmo(m.pessoas[i]) && dist(m.pessoas[i], r) < 3.5 && conhecidos(m, p, m.pessoas[i])
+      );
+    const nota = notaDeFuga(m, p, q, r, d, por) + d * LONGE.compensa + (
+      r.regiao !== p.regiao ? LONGE.sai : 0
+    ) - (quente ? LONGE.quente : 0) + (amigo ? LONGE.amigo : 0);
     if (nota > maior) { maior = nota; melhor = r; }
   }
   return melhor;

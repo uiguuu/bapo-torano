@@ -53,7 +53,9 @@ function preparar(m: Mundo, d: Direcao): boolean {
     m.evento('gol', a.id);
     for (const p of daqui) if (p !== b && (p === a || r.chance(0.35)) && p.gesto === 'nada') { p.gesto = 'vibrar'; p.tGesto = p === a ? 2.6 : 1.6; }
   } else {
-    const a = tipo === 'conta' ? daqui.find((p) => p.papel === 'garcom') : r.um(r.chance(0.3) ? daqui.filter((p) => p.papel === 'balcao' || p.papel === 'ambulante') : outros);
+    const a = tipo === 'conta'
+      ? daqui.find((p) => p.papel === 'garcom')
+      : r.um(r.chance(0.3) ? daqui.filter((p) => p.papel === 'balcao' || p.papel === 'ambulante') : outros);
     if (!a) return false;
     d.a = a.id; d.b = b.id;
     const c = m.objetos[b.sentadoEm], mesa = m.objetos[c.mesa], n = dist(c, mesa) || 1;
@@ -123,7 +125,8 @@ const FORA_DE_ACAO: ReadonlySet<Estado> = new Set<Estado>(['desmaiado', 'acordan
 /** Num bairro grande, uma briga que morreu com pouca gente não é a rodada: o bar volta à rotina e dali a pouco nasce outra desavença. */
 function recomecar(m: Mundo, { envolvidos, vezes }: { envolvidos: number; vezes: number }): boolean {
   const d = m.direcao; if ((d.vezes ?? 0) >= vezes || m.registro.length >= envolvidos || !m.incidentes) return false;
-  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(0.3, 1), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 }); m.fase = 'rotina'; m.tFim = -1; return true;
+  Object.assign(d, { ...novaDirecao(m, d.salao), tInicio: m.t + m.rng.entre(0.3, 1), tEtapa: m.t, vezes: (d.vezes ?? 0) + 1 });
+  m.fase = 'rotina'; m.tFim = -1; return true;
 }
 
 /** Confusão, calmaria e fim da rodada. */

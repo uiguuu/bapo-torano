@@ -42,7 +42,9 @@ export function outraCorrida(p: Pessoa): void { if (p.estado !== 'perseguindo') 
 export function proximoRancor(m: Mundo, p: Pessoa): void {
   let id = -1, maior = 0.45;
   for (const [k, g] of p.rancor) if (g > maior && consciente(m.pessoas[k])) { maior = g; id = k; }
-  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) { p.alvo = id; p.causa = 'golpe'; outraCorrida(p); m.estado(p, 'perseguindo'); }
+  if (id >= 0 && p.disposicao > 0.35 && m.rng.chance(1 - 0.5 / m.ajustes.teimosia)) {
+    p.alvo = id; p.causa = 'golpe'; outraCorrida(p); m.estado(p, 'perseguindo');
+  }
   else voltar(m, p);
 }
 
@@ -104,7 +106,11 @@ export function apelar(m: Mundo, p: Pessoa, q: Pessoa, d: number, outros: number
     }
   }
   if (d < 2.6 && m.t - p.tVirar > 5) {
-    const mesa = m.objetos.find((o) => o.tipo === 'mesa' && o.estado === 'pe' && dist(o, p) < 1.15 && m.alcanca(p.x, p.z, o.x, o.z) && ((o.x - p.x) * (q.x - p.x) + (o.z - p.z) * (q.z - p.z)) / (d * dist(o, p) || 1) > 0.6);
+    const mesa = m.objetos.find(
+      (o) => o.tipo === 'mesa'
+        && o.estado === 'pe' && dist(o, p) < 1.15 && m.alcanca(p.x, p.z, o.x, o.z)
+        && ((o.x - p.x) * (q.x - p.x) + (o.z - p.z) * (q.z - p.z)) / (d * dist(o, p) || 1) > 0.6
+    );
     if (mesa) {
       p.tVirar = m.t;
       if (r.chance(0.2 + p.forca * 0.35)) { p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, PESO.mesa)); return true; }

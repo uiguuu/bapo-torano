@@ -88,7 +88,9 @@ export function arrumar(m: Mundo, p: Pessoa): void {
   if (p.tEstado < p.dur) return;
   const o = p.quer >= 0 ? m.objetos[p.quer] : null;
   p.quer = -1; if (o?.reserva === p.id) o.reserva = -1; // nem sempre sobrou o que arrumar: outro pode ter levantado antes
-  if (o && o.estado === 'caida') { o.estado = 'pe'; o.autor = -1; o.vx = o.vz = 0; o.reserva = -1; m.evento('arrumou', p.id, -1, { obj: o.id, objeto: o.tipo }); }
+  if (o?.estado === 'caida') {
+    o.estado = 'pe'; o.autor = -1; o.vx = o.vz = 0; o.reserva = -1; m.evento('arrumou', p.id, -1, { obj: o.id, objeto: o.tipo });
+  }
   if (o?.tipo === 'cadeira' && p.aoChegar === 'sentar' && o.estado === 'pe' && o.ocupante < 0) return sentar(m, p, o);
   voltar(m, p);
 }
@@ -149,8 +151,7 @@ function comoCliente(m: Mundo, p: Pessoa, calma: boolean): void {
   const r = m.rng;
   if (calma && clienteVaiEmbora(m, p)) return;
   if (p.sentadoEm < 0) {
-    if (r.chance(0.7)) return voltar(m, p);
-    return gesto(p, r.chance(0.5) ? 'beber' : 'falar', 1.4);
+    return r.chance(0.7) ? voltar(m, p) : gesto(p, r.chance(0.5) ? 'beber' : 'falar', 1.4);
   }
   const passeando = m.pessoas.reduce((s, q) => s + (q.salao === p.salao && q.papel === 'cliente' && q.sentadoEm < 0 ? 1 : 0), 0);
   if (calma && passeando < 3 && r.chance(0.1)) {
@@ -171,8 +172,7 @@ function noBalcao(m: Mundo, p: Pessoa, calma: boolean): void {
 function naSinuca(m: Mundo, p: Pessoa): void {
   const { mesaSinuca: mesa, sinuca } = m.salao(p);
   if (dist(p, mesa) >= 2.6 || m.rng.chance(0.55)) { const s = m.rng.um(sinuca); return mandar(m, p, s.x, s.z, angulo(mesa.x - s.x, mesa.z - s.z), 'ficar'); }
-  m.olhar(p, mesa.x, mesa.z);
-  p.tRotina = 2;
+  m.olhar(p, mesa.x, mesa.z); p.tRotina = 2;
   gesto(p, m.rng.chance(0.6) ? 'tacada' : 'falar', 1.2);
 }
 
@@ -195,8 +195,7 @@ function comoGarcom(m: Mundo, p: Pessoa): void {
 function comoDono(m: Mundo, p: Pessoa): void {
   const { dono } = m.salao(p);
   if (p.z > dono[0].z + 0.45 || m.rng.chance(0.5)) return passear(m, p, dono, 0);
-  p.dirAlvo = 0;
-  gesto(p, 'limpar', 1.8);
+  p.dirAlvo = 0; gesto(p, 'limpar', 1.8);
 }
 
 function comoAmbulante(m: Mundo, p: Pessoa): void {
@@ -213,6 +212,8 @@ function comoMorador(m: Mundo, p: Pessoa): void {
 }
 
 function comoAtendente(m: Mundo, p: Pessoa): void {
-  if (m.rng.chance(0.45) || hyp(p.x - p.destX, p.z - p.destZ) > 0.6) { const q = postoDaEquipe(m, p, m.planta.bairro); return mandar(m, p, q.x, q.z, q.dir, 'ficar'); }
+  if (m.rng.chance(0.45) || hyp(p.x - p.destX, p.z - p.destZ) > 0.6) {
+    const q = postoDaEquipe(m, p, m.planta.bairro); return mandar(m, p, q.x, q.z, q.dir, 'ficar');
+  }
   gesto(p, m.rng.um(['servir', 'limpar', 'falar'] as const), 1.6);
 }

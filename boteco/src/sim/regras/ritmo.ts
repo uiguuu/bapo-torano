@@ -22,7 +22,10 @@ export const cambalear = (m: Mundo, v: Pessoa, base: number) => base * (v.tCamba
 
 /** Duração de cada parte do agarrão nesta rodada. */
 export function temposDoAgarrao(m: Mundo): { alcancar: number; erguer: number; girar: number } {
-  return { alcancar: preparo(m, AGARRAO.alcancar, PESO.alcancar), erguer: preparo(m, AGARRAO.erguer, PESO.erguer), girar: preparo(m, AGARRAO.girar, PESO.girar) };
+  return {
+    alcancar: preparo(m, AGARRAO.alcancar, PESO.alcancar), erguer: preparo(m, AGARRAO.erguer, PESO.erguer),
+    girar: preparo(m, AGARRAO.girar, PESO.girar)
+  };
 }
 
 /** Gasta vontade de brigar. Gente teimosa gasta menos. */

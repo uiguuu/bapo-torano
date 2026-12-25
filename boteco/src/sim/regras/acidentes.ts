@@ -24,7 +24,9 @@ export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
 
 /** Só olha quem está por perto, na mesma ordem da lista toda. */
 function cadeiraNoCaminho(m: Mundo, p: Pessoa): Objeto | null {
-  for (const i of m.moveisPerto.perto(p.x, p.z)) { const o = m.objetos[i]; if (o.tipo === 'cadeira' && o.estado === 'caida' && dist(o, p) < o.raio + p.raio + 0.06) return o; }
+  for (const i of m.moveisPerto.perto(p.x, p.z)) {
+    const o = m.objetos[i]; if (o.tipo === 'cadeira' && o.estado === 'caida' && dist(o, p) < o.raio + p.raio + 0.06) return o;
+  }
   return null;
 }
 function alguemNoCaminho(m: Mundo, p: Pessoa): boolean {

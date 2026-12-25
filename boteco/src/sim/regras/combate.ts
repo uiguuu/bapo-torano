@@ -27,7 +27,10 @@ export function violencia(m: Mundo, x: number, z: number, autor: number, vitima:
  * Dano e força chegam no ritmo de base; o ajuste de força entra aqui.
  * autor é quem provocou de verdade e leva o crédito. culpado é de quem a vítima fica com raiva, que pode se enganar.
  */
-export function ferir(m: Mundo, v: Pessoa, autor: number, dano: number, dx: number, dz: number, forca: number, causa: Exclude<CausaDano, 'parede' | 'tropeco' | 'escorregao' | 'escada' | 'fogo'>, gravidade: number, culpado = autor): void {
+export function ferir(
+  m: Mundo, v: Pessoa, autor: number, dano: number, dx: number, dz: number, forca: number,
+  causa: Exclude<CausaDano, 'parede' | 'tropeco' | 'escorregao' | 'escada' | 'fogo'>, gravidade: number, culpado = autor
+): void {
   dano *= m.ajustes.forca; forca *= m.ajustes.forca;
   violencia(m, v.x, v.z, autor, v.id);
   arrancarDaCadeira(m, v, dx, dz, forca, autor);

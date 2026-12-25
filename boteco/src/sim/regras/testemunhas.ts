@@ -25,7 +25,11 @@ export function testemunhar(m: Mundo, x: number, z: number, autor: number, vitim
     if (m.t - q.tDecisao < 3.2) continue;
     q.tDecisao = m.t;
     const gas = lim(q.disposicao, 0, 1);
-    if (a && v && d < 5 * alcance && conhecidos(m, q, v) && !conhecidos(m, q, a) && !q.rancor.has(a.id) && !lotado(m, q.regiao, 1) && m.rng.chance((0.1 + q.coragem * 0.5) * gas * amigo)) {
+    if (
+      a
+        && v && d < 5 * alcance && conhecidos(m, q, v) && !conhecidos(m, q, a) && !q.rancor.has(a.id)
+        && !lotado(m, q.regiao, 1) && m.rng.chance((0.1 + q.coragem * 0.5) * gas * amigo)
+    ) {
       ofender(m, q, a.id, 'amigo', 0.5);
       continue;
     }

@@ -18,7 +18,10 @@ export function assistir(m: Mundo, p: Pessoa): void {
   if (p.tRotina <= 0) { // segue o foco mais próximo
     p.tRotina = 0.8;
     let md = 1e9;
-    for (const q of m.pessoas) if (hostil(q) && dist(p, q) < md && m.planta.enxerga(p.x, p.z, q.x, q.z)) { md = dist(p, q); p.destX = q.x; p.destZ = q.z; p.olhando = q.id; }
+    for (const q of m.pessoas)
+      if (hostil(q) && dist(p, q) < md && m.planta.enxerga(p.x, p.z, q.x, q.z)) {
+        md = dist(p, q); p.destX = q.x; p.destZ = q.z; p.olhando = q.id;
+      }
     if (m.rng.chance(0.3)) { p.gesto = m.rng.chance(0.6) ? 'vibrar' : 'rir'; p.tGesto = 1; }
   }
   const d = hyp(p.destX - p.x, p.destZ - p.z);
@@ -39,7 +42,9 @@ export function apaziguar(m: Mundo, p: Pessoa): void {
     return;
   }
   if (p.tEstado > 4.5 && p.tPerseguindo === 0) return voltar(m, p); // não conseguiu entrar no meio: desiste em vez de ficar empurrando
-  if (dist(p, q) < 1.1 && m.alcanca(p.x, p.z, q.x, q.z)) { largar(m, q); p.vx = p.vz = 0; p.tPerseguindo = 0; m.estado(q, 'segurado', 2.1); m.olhar(q, p.x, p.z); return; }
+  if (dist(p, q) < 1.1 && m.alcanca(p.x, p.z, q.x, q.z)) {
+    largar(m, q); p.vx = p.vz = 0; p.tPerseguindo = 0; m.estado(q, 'segurado', 2.1); m.olhar(q, p.x, p.z); return;
+  }
   irPara(m, p, q.x, q.z, 2.5, 0.75);
 }
 

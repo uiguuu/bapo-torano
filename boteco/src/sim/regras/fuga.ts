@@ -34,7 +34,11 @@ export function correr(m: Mundo, p: Pessoa): void {
   const atras = m.pessoas.find((q) => q.alvo === p.id && hostil(q)) ?? null;
   // Às vezes quem foge pega o que estiver no caminho e devolve.
   const deCarro = p.carona.quer >= 0; if (deCarro && !aindaEspera(m, p)) return tomarRumo(m, p, atras ? atras.id : Math.max(0, p.olhando));
-  if (atras && !deCarro && p.tFuga > 1 && m.tick % 40 === p.id % 40 && dist(p, atras) > 2.3 && p.disposicao > 0.3 && r.chance((0.12 + p.coragem * 0.3) * m.ajustes.arremesso)) {
+  if (
+    atras
+      && !deCarro && p.tFuga > 1 && m.tick % 40 === p.id % 40 && dist(p, atras) > 2.3 && p.disposicao > 0.3
+      && r.chance((0.12 + p.coragem * 0.3) * m.ajustes.arremesso)
+  ) {
     const o = acharArma(m, p, 1.2);
     if (o) { encarar(p, atras); p.quer = o.id; o.reserva = p.id; m.estado(p, 'buscando'); return; }
   }

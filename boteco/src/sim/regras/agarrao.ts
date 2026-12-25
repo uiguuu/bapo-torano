@@ -81,6 +81,12 @@ function escolherDestino(m: Mundo, p: Pessoa): number {
   for (const q of m.pessoas) if (q !== p && q.id !== p.carregando && !deitado(q) && !noAr(q) && q.grupo !== p.grupo) considerar(q.x, q.z, 1.3);
   for (const o of m.objetos) { if (o.tipo !== 'mesa') break; if (o.estado === 'pe') considerar(o.x, o.z, 1.5); }
   // Uma janela ou um guarda-corpo logo ali é tentador.
-  for (const b of m.planta.beirais) if (Math.abs(p.y - m.chao(b.x, b.z)) > 1) { const d = dist(b, p), a = angulo(b.x - p.x, b.z - p.z), n = AGARRAO.beiral - Math.abs(difAng(a, p.dir)) * 0.3 - Math.abs(d - 2) * 0.08; if (d < 5.2 && n > nota && m.planta.semParede(p.x, p.z, b.x, b.z)) { nota = n; melhor = a; } }
+  for (const b of m.planta.beirais)
+    if (Math.abs(p.y - m.chao(b.x, b.z)) > 1) {
+      const d = dist(b, p),
+        a = angulo(b.x - p.x, b.z - p.z),
+        n = AGARRAO.beiral - Math.abs(difAng(a, p.dir)) * 0.3 - Math.abs(d - 2) * 0.08;
+      if (d < 5.2 && n > nota && m.planta.semParede(p.x, p.z, b.x, b.z)) { nota = n; melhor = a; }
+    }
   return melhor;
 }

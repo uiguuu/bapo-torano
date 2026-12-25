@@ -94,7 +94,9 @@ function buscar(m: Mundo, p: Pessoa, alvo: Pessoa | null): void {
   const perdeu = !o || o.ocupante >= 0 || o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada' || p.tEstado > 2.6;
   if (!alvo || !consciente(alvo) || perdeu) { largar(m, p); return continuar(m, p); }
   const perto = o.tipo === 'garrafa' ? 0.95 : 0.6;
-  if ((dist(o, p) < perto && m.alcanca(p.x, p.z, o.x, o.z)) || irPara(m, p, o.x, o.z, 2.3, perto)) { m.olhar(p, o.x, o.z); m.estado(p, 'pegando', preparo(m, 0.32, o.tipo === 'garrafa' ? PESO.garrafa : PESO.cadeira)); }
+  if ((dist(o, p) < perto && m.alcanca(p.x, p.z, o.x, o.z)) || irPara(m, p, o.x, o.z, 2.3, perto)) {
+    m.olhar(p, o.x, o.z); m.estado(p, 'pegando', preparo(m, 0.32, o.tipo === 'garrafa' ? PESO.garrafa : PESO.cadeira));
+  }
 }
 
 function pegar(m: Mundo, p: Pessoa): void {

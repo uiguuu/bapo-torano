@@ -8,7 +8,10 @@ import type { Feito, Pessoa } from '../tipos.ts';
  * Não sorteia nem muda decisões: a rodada seria igual sem o placar.
  */
 
-export const novaBagunca = (): Pessoa['bagunca'] => ({ dano: 0, vitimas: new Set(), feitos: { objeto: 0, queda: 0, jogado: 0, cadeia: 0, armadilha: 0, mesa: 0, garrafa: 0, vidro: 0, nocaute: 0, eliminacao: 0 } });
+export const novaBagunca = (): Pessoa['bagunca'] => ({
+  dano: 0, vitimas: new Set(),
+  feitos: { objeto: 0, queda: 0, jogado: 0, cadeia: 0, armadilha: 0, mesa: 0, garrafa: 0, vidro: 0, nocaute: 0, eliminacao: 0 }
+});
 
 /** Efeitos de quem já saiu de cena ainda contam para ele: a cadeira que jogou continua sendo dele. */
 export function creditar(m: Mundo, autor: number, feito: Feito, vitima = -1): void {

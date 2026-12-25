@@ -27,7 +27,10 @@ export const GOLPES: Record<Golpe, Ficha> = {
 };
 
 /** O jeito de brigar de cada um: quantos golpes emenda, o que prefere e o quanto larga o osso. */
-export interface Jeito { emenda: number; soco: number; gancho: number; chute: number; empurrao: number; voadora: number; cadeira: number; recua: number; vibra: number; insiste: number }
+export interface Jeito {
+  emenda: number; soco: number; gancho: number; chute: number; empurrao: number; voadora: number; cadeira: number;
+  recua: number; vibra: number; insiste: number
+}
 export const JEITOS: Record<Temperamento, Jeito> = {
   esquentado: { emenda: 3, soco: 1.3, gancho: 0.35, chute: 0.45, empurrao: 0.15, voadora: 0.55, cadeira: 0.5, recua: 0.3, vibra: 0.25, insiste: 0.8 },
   valente: { emenda: 2, soco: 0.8, gancho: 0.8, chute: 0.4, empurrao: 0.3, voadora: 0.3, cadeira: 0.65, recua: 0.45, vibra: 0.7, insiste: 0.45 },
