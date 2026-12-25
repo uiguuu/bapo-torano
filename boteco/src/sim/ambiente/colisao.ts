@@ -30,10 +30,18 @@ export function perderControle(m: Mundo, c: Carro, autor: number, onde: number, 
 export function bater(m: Mundo, c: Carro): void {
   for (const r of rodasDe(c)) {
     for (let i = 0; i < m.vidros.length; i++) {
-      const v = m.planta.vidros[i]; if (m.vidros[i].quebrado || (v.base !== undefined && c.y + 1.3 < v.base) || r.x < v.x0 - r.raio || r.x > v.x1 + r.raio || r.z < v.z0 - r.raio || r.z > v.z1 + r.raio) continue;
+      const v = m.planta.vidros[i];
+      if (
+        m.vidros[i].quebrado
+          || (v.base !== undefined && c.y + 1.3 < v.base) || r.x < v.x0 - r.raio || r.x > v.x1 + r.raio
+          || r.z < v.z0 - r.raio || r.z > v.z1 + r.raio
+      )
+        continue;
       if (hyp(c.vx, c.vz) > 1.5) { quebrarVidro(m, i, c.autor, r.x, r.z, 60); c.vx *= 0.85; c.vz *= 0.85; c.dano += 3; }
     }
-    for (const b of m.botijoes) if (b.estado === 'inteiro' && Math.abs(b.y - c.y) < 1 && hyp(b.x - r.x, b.z - r.z) < r.raio + 0.25) baterNoBotijao(m, b, c.autor, hyp(c.vx, c.vz) * 1.5);
+    for (const b of m.botijoes)
+      if (b.estado === 'inteiro' && Math.abs(b.y - c.y) < 1 && hyp(b.x - r.x, b.z - r.z) < r.raio + 0.25)
+        baterNoBotijao(m, b, c.autor, hyp(c.vx, c.vz) * 1.5);
     for (const f of m.planta.fixos) {
       const dx = r.x - lim(r.x, f.x0, f.x1), dz = r.z - lim(r.z, f.z0, f.z1), d = hyp(dx, dz);
       if (d >= r.raio || d < 1e-6 || c.y > f.h) continue;
@@ -54,7 +62,10 @@ export function choque(m: Mundo, c: Carro, nx: number, nz: number, dentro: numbe
   if (k < 1.2) return;
   c.dano += k * k;
   // Preso num canto, o carro treme contra a parede: uma pancada só para quem conta e para quem ouve.
-  if (m.t - c.tBatida > 0.3) { c.tBatida = m.t; m.evento('colidiu', c.autor, -1, { x: c.x - nx * C.raio, y: c.y + 0.7, z: c.z - nz * C.raio, forca: k, credito: c.autor }); }
+  if (m.t - c.tBatida > 0.3) {
+    c.tBatida = m.t;
+    m.evento('colidiu', c.autor, -1, { x: c.x - nx * C.raio, y: c.y + 0.7, z: c.z - nz * C.raio, forca: k, credito: c.autor });
+  }
   violencia(m, c.x, c.z, c.autor, -1);
   if (k > C.capota && c.vtomb === 0) capotar(m, c, k, alavanca);
 }

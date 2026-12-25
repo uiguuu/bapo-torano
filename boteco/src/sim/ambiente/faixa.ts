@@ -20,7 +20,10 @@ export const NA_FRENTE = C.raio + 0.42;
 /** Tanto tempo parado por causa de um móvel ou de um corpo no asfalto, e o motorista empurra com o para-choque. */
 const PACIENCIA = 6, EMPURRANDO = 1.6;
 
-/** Já esperou 2 s: por 4 s quem está na calçada é que dá a vez. Depois passam as pessoas, e assim por diante, porque o que segura o carro pode nunca sair da frente. */
+/**
+ * Já esperou 2 s: por 4 s quem está na calçada é que dá a vez. Depois passam as pessoas, e assim por diante, porque o que segura o carro
+ * pode nunca sair da frente.
+ */
 export const minhaVez = (c: Carro) => c.tipo === 'bombeiros' || c.tBloqueado % 8 > 2 && c.tBloqueado % 8 < 6;
 
 /** Nem correndo ou voando alguém entra na pista vindo de mais longe que isto no tempo que o motorista prevê. */
@@ -30,19 +33,32 @@ export interface Livre { d: number; quem: Pessoa | null; imovel: boolean; movel:
 export function livre(m: Mundo, c: Carro, pista = c.faixa): Livre {
   const v = Math.max(1, c.vx), r: Livre = { d: 99, quem: null, imovel: false, movel: false };
   for (const p of m.pessoas) {
-    const dx = p.x - c.x - C.frente; if (dx < -0.6 || dx > 14 || Math.abs(p.z - pista) > LONGE_DA_PISTA || p.estado === 'embarcado' || p.y - m.chao(p.x, p.z) > 1) continue;
-    const t = Math.min(1.1, Math.max(0, dx) / v), z = p.z + p.vz * t, agora = Math.abs(p.z - pista) < NA_FRENTE, depois = Math.abs(z - pista) < NA_FRENTE || (p.z - pista) * (z - pista) < 0;
+    const dx = p.x - c.x - C.frente;
+    if (dx < -0.6 || dx > 14 || Math.abs(p.z - pista) > LONGE_DA_PISTA || p.estado === 'embarcado' || p.y - m.chao(p.x, p.z) > 1)
+      continue;
+    const t = Math.min(1.1, Math.max(0, dx) / v),
+      z = p.z + p.vz * t, agora = Math.abs(p.z - pista) < NA_FRENTE,
+      depois = Math.abs(z - pista) < NA_FRENTE || (p.z - pista) * (z - pista) < 0;
     if ((agora || (depois && !minhaVez(c))) && dx - p.raio < r.d) { r.d = dx - p.raio; r.quem = p; r.imovel = deitado(p); }
   }
   for (const o of m.objetos) {
     if (o.tipo === 'garrafa' || o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada') continue;
-    const dx = o.x - c.x - C.frente; if (dx > -0.6 && dx < 14 && Math.abs(o.z - pista) < C.raio + o.raio && dx - o.raio < r.d) { r.d = dx - o.raio; r.imovel = r.movel = true; }
+    const dx = o.x - c.x - C.frente;
+    if (dx > -0.6 && dx < 14 && Math.abs(o.z - pista) < C.raio + o.raio && dx - o.raio < r.d) {
+      r.d = dx - o.raio; r.imovel = r.movel = true;
+    }
   }
   for (const o of m.rodados) {
-    const dx = o.x - c.x - C.frente; if (dx > -0.6 && dx < 14 && Math.abs(o.z - pista) < C.raio + 0.4 && dx - 0.4 < r.d) { r.d = dx - 0.4; r.quem = o.ocupante >= 0 ? m.pessoas[o.ocupante] : null; r.movel = o.ocupante < 0; r.imovel = r.movel; }
+    const dx = o.x - c.x - C.frente;
+    if (dx > -0.6 && dx < 14 && Math.abs(o.z - pista) < C.raio + 0.4 && dx - 0.4 < r.d) {
+      r.d = dx - 0.4; r.quem = o.ocupante >= 0 ? m.pessoas[o.ocupante] : null; r.movel = o.ocupante < 0; r.imovel = r.movel;
+    }
   }
   for (const o of m.carros) {
-    const dx = o.x - c.x - C.frente * 2; if (o !== c && o.estado !== 'fora' && dx > -C.frente && dx < 14 && Math.abs(o.z - pista) < C.raio * 2.1 && dx < r.d) { r.d = dx; r.quem = null; r.imovel = o.estado === 'parado' || o.estado === 'queimado'; r.movel = false; }
+    const dx = o.x - c.x - C.frente * 2;
+    if (o !== c && o.estado !== 'fora' && dx > -C.frente && dx < 14 && Math.abs(o.z - pista) < C.raio * 2.1 && dx < r.d) {
+      r.d = dx; r.quem = null; r.imovel = o.estado === 'parado' || o.estado === 'queimado'; r.movel = false;
+    }
   }
   return r;
 }
@@ -66,7 +82,13 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
   if (m.tick % 12 === 0 && l.imovel && c.tBloqueado > SEM_SAIDA) return passarRente(m, c, l);
   if (m.tick % 12 === 0) {
     const outra = c.faixa === pista ? contorno : pista, la = livre(m, c, outra);
-    if (c.faixa === pista ? l.imovel && l.d < 10 && la.d > l.d + 5 : la.d > 9 && !m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - c.x) < 4)) { c.faixa = outra; return la; }
+    if (
+      c.faixa === pista
+        ? l.imovel && l.d < 10 && la.d > l.d + 5
+        : la.d > 9 && !m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - c.x) < 4)
+    ) {
+      c.faixa = outra; return la;
+    }
   }
   return l;
 }
@@ -75,7 +97,10 @@ export function escolherFaixa(m: Mundo, c: Carro, l: Livre): Livre {
 export function velocidadeSegura(m: Mundo, c: Carro, l: Livre): number {
   const { velocidade } = viaDe(m, c);
   if ((l.movel || (l.quem && !vivo(l.quem))) && c.tBloqueado > PACIENCIA) return EMPURRANDO;
-  return Math.min(velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)), c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity);
+  return Math.min(
+    velocidade, Math.sqrt(2 * C.freio * 0.8 * Math.max(0, l.d - 0.5)),
+    c.parar < Infinity ? Math.sqrt(2 * C.freio * 0.5 * Math.max(0, c.parar - c.x)) : Infinity
+  );
 }
 
 /** Escorrega para a faixa escolhida enquanto anda e aponta o bico para onde vai. */

@@ -27,11 +27,18 @@ const solta = (r: Rodado) => r.empurrador < 0;
 export const rodadoPerigoso = (r: Rodado) => r.estado === 'voando' || (solta(r) && r.autor >= 0 && hyp(r.vx, r.vz) > 0.8);
 
 /** Largada no meio do caminho, os outros dão a volta. */
-export const bloqueioDoRodado = (r: Rodado): Limite[] => (r.empurrador >= 0 || r.ocupante >= 0 || hyp(r.vx, r.vz) > 0.4 ? [] : [{ x0: r.x - 0.2, x1: r.x + 0.2, z0: r.z - 0.2, z1: r.z + 0.2 }]);
+export const bloqueioDoRodado = (r: Rodado): Limite[] => (
+  r.empurrador >= 0 || r.ocupante >= 0 || hyp(r.vx, r.vz) > 0.4
+    ? [] : [{ x0: r.x - 0.2, x1: r.x + 0.2, z0: r.z - 0.2, z1: r.z + 0.2 }]
+);
 
 function rodar(m: Mundo, r: Rodado): void {
   const dono = r.ocupante >= 0 ? m.pessoas[r.ocupante] : null, quem = r.empurrador >= 0 ? m.pessoas[r.empurrador] : null;
-  if (dono) { r.x += dono.x - dono.px; r.z += dono.z - dono.pz; r.vx += dono.kx * 0.55; r.vz += dono.kz * 0.55; if (hyp(dono.kx, dono.kz) > 1.5 && dono.empurradoPor >= 0) r.autor = dono.empurradoPor; dono.kx = dono.kz = 0; } // empurrão em quem está sentado vai para as rodas
+  // Empurrão em quem está sentado vai para as rodas
+  if (dono) {
+    r.x += dono.x - dono.px; r.z += dono.z - dono.pz; r.vx += dono.kx * 0.55; r.vz += dono.kz * 0.55;
+    if (hyp(dono.kx, dono.kz) > 1.5 && dono.empurradoPor >= 0) r.autor = dono.empurradoPor; dono.kx = dono.kz = 0;
+  }
   if (quem) seguirQuemEmpurra(m, r, quem); else { rolar(m, r, dono); r.x += r.vx * DT; r.z += r.vz * DT; }
   encontrarVidros(m, r); encontrarCoisas(m, r); baterNosFixos(m, r);
   if (!m.passa(r.px, r.pz, r.x, r.z)) { r.x = r.px; r.z = r.pz; r.vx = r.vz = 0; }
@@ -45,7 +52,9 @@ function rodar(m: Mundo, r: Rodado): void {
 function seguirQuemEmpurra(m: Mundo, r: Rodado, p: Pessoa): void {
   r.dir += lim(difAng(p.dir, r.dir), -9 * DT, 9 * DT);
   const ax = p.x + sen(r.dir) * RODAS.braco, az = p.z + cosseno(r.dir) * RODAS.braco, k = Math.min(1, DT * 16);
-  const dx = (ax - r.x) * k + p.vx * DT * (1 - k), dz = (az - r.z) * k + p.vz * DT * (1 - k), d = hyp(dx, dz), v = hyp(p.vx, p.vz), passo = (v + 1.4) * DT, f = d > passo ? passo / d : 1;
+  const dx = (ax - r.x) * k + p.vx * DT * (1 - k),
+    dz = (az - r.z) * k + p.vz * DT * (1 - k), d = hyp(dx, dz), v = hyp(p.vx, p.vz), passo = (v + 1.4) * DT,
+    f = d > passo ? passo / d : 1;
   r.x += dx * f; r.z += dz * f; r.vx = sen(r.dir) * v; r.vz = cosseno(r.dir) * v; // a força da batida é a do passo de quem empurra, não a do ajuste de posição
   if (hyp(r.x - p.x, r.z - p.z) > 1.4 || !m.passa(p.x, p.z, r.x, r.z)) soltar(m, r);
 }
@@ -71,7 +80,10 @@ function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
   let segura: number = RODAS.atrito;
   if (p && consciente(p)) {
     const tocando = emMarcha(p) && r.autor < 0;
-    if (tocando) { const k = RODAS.impulso * DT, dx = p.vx - r.vx, dz = p.vz - r.vz, d = hyp(dx, dz) || 1; r.vx += (dx / d) * Math.min(d, k) + s.x * g * DT; r.vz += (dz / d) * Math.min(d, k) + s.z * g * DT; segura = 0; }
+    if (tocando) {
+      const k = RODAS.impulso * DT, dx = p.vx - r.vx, dz = p.vz - r.vz, d = hyp(dx, dz) || 1;
+      r.vx += (dx / d) * Math.min(d, k) + s.x * g * DT; r.vz += (dz / d) * Math.min(d, k) + s.z * g * DT; segura = 0;
+    }
     else if (m.t - r.tSolta > 0.5 + (1 - p.agilidade) * 1.1) { segura = RODAS.freio * (0.6 + p.forca * 0.5); desviar(m, r, p, v); }
   }
   const n = hyp(r.vx, r.vz), f = n > 0 ? Math.max(0, n - segura * DT) / n : 0; r.vx *= f; r.vz *= f;
@@ -83,7 +95,15 @@ function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
 /** Quem está sentado joga o corpo para o lado que tem espaço. */
 function desviar(m: Mundo, r: Rodado, p: Pessoa, v: number): void {
   if (v < 1.2) return;
-  const fx = r.vx / v, fz = r.vz / v, aberto = (l: number) => { const x = r.x + fx * 1.7 + fz * l, z = r.z + fz * 1.7 - fx * l; return m.planta.fixosPerto(x, z).some((f) => r.y < f.h && x > f.x0 - 0.35 && x < f.x1 + 0.35 && z > f.z0 - 0.35 && z < f.z1 + 0.35) ? 0 : 1; };
+  const fx = r.vx / v,
+    fz = r.vz / v,
+    aberto = (l: number) => {
+      const x = r.x + fx * 1.7 + fz * l, z = r.z + fz * 1.7 - fx * l;
+      return m.planta.fixosPerto(x, z).some(
+        (f) => r.y < f.h && x > f.x0 - 0.35 && x < f.x1 + 0.35 && z > f.z0 - 0.35 && z < f.z1 + 0.35
+      )
+        ? 0 : 1;
+    };
   if (aberto(0)) return;
   const lado = aberto(1) - aberto(-1), k = RODAS.desvio * (0.5 + p.agilidade) * DT * lado; r.vx += fz * k; r.vz -= fx * k;
 }
@@ -115,7 +135,10 @@ function voar(m: Mundo, r: Rodado): void {
 /** Deitada, só escorrega até parar. */
 function arrastar(m: Mundo, r: Rodado): void {
   r.tomb += (1 - r.tomb) * Math.min(1, DT * 9);
-  const v = hyp(r.vx, r.vz); if (v < 0.05) { r.vx = r.vz = 0; r.autor = -1; } else { const f = Math.max(0, v - 5 * DT) / v; r.vx *= f; r.vz *= f; r.x += r.vx * DT; r.z += r.vz * DT; }
+  const v = hyp(r.vx, r.vz);
+  if (v < 0.05) {
+    r.vx = r.vz = 0; r.autor = -1;
+  } else { const f = Math.max(0, v - 5 * DT) / v; r.vx *= f; r.vz *= f; r.x += r.vx * DT; r.z += r.vz * DT; }
   const c = { x: r.x, z: r.z, raio: RODAS.raioFixo }; colidirFixos(m.planta, c, r.y); r.x = c.x; r.z = c.z;
   if (!m.passa(r.px, r.pz, r.x, r.z)) { r.x = r.px; r.z = r.pz; r.vx = r.vz = 0; }
   const h = m.chao(r.x, r.z); if (r.y > h + DEGRAU) { r.estado = 'voando'; r.vy = 0; } else if (h > r.y + DEGRAU) { r.x = r.px; r.z = r.pz; } else r.y = h;

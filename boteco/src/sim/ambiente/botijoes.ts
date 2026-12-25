@@ -8,7 +8,12 @@ import { fugir } from '../regras/fuga.ts';
 import { explodir } from './explosao.ts';
 
 /** Botijões de cozinha. Uma pancada forte faz chiar e pular; pouco depois, explode. Quem está perto e percebe, corre. */
-export interface Botijao { x: number; y: number; z: number; estado: 'inteiro' | 'vazando' | 'explodiu'; /** Quem deu a pancada, ou -1. */ autor: number; tEstoura: number }
+export interface Botijao {
+  x: number; y: number; z: number; estado: 'inteiro' | 'vazando' | 'explodiu';
+  /** Quem deu a pancada, ou -1. */
+  autor: number;
+  tEstoura: number
+}
 export const RAIO_BOTIJAO = 0.22;
 
 export function bater(m: Mundo, b: Botijao, autor: number, forca: number): void {
@@ -32,9 +37,12 @@ export function botijaoNoCaminho(m: Mundo, c: { x: number; z: number; raio: numb
 }
 /** Há muito empurrão no ar: um corpo amortece a pancada no botijão, senão a rodada viraria uma fila de explosões. */
 const AMORTECE = 0.62;
-export const pessoaNoBotijao = (m: Mundo, p: Pessoa) => { if (!m.botijoes.length) return; botijaoNoCaminho(m, p, p.y, p.kx * AMORTECE, p.kz * AMORTECE, empurradaPor(m, p)); };
+export const pessoaNoBotijao = (m: Mundo, p: Pessoa) => {
+  if (!m.botijoes.length) return; botijaoNoCaminho(m, p, p.y, p.kx * AMORTECE, p.kz * AMORTECE, empurradaPor(m, p));
+};
 export function objetoNoBotijao(m: Mundo, o: Objeto): boolean {
-  if (!m.botijoes.length || !botijaoNoCaminho(m, o, o.y, o.vx * (o.tipo === 'garrafa' ? 0.45 : 1), o.vz * (o.tipo === 'garrafa' ? 0.45 : 1), o.autor)) return false;
+  if (!m.botijoes.length || !botijaoNoCaminho(m, o, o.y, o.vx * (o.tipo === 'garrafa' ? 0.45 : 1), o.vz * (o.tipo === 'garrafa' ? 0.45 : 1), o.autor))
+    return false;
   o.vx *= -0.3; o.vz *= -0.3;
   return true;
 }
@@ -45,11 +53,14 @@ export function cuidarDosBotijoes(m: Mundo): void {
     if (m.t >= b.tEstoura) { b.estado = 'explodiu'; explodir(m, b.x, b.z, b.autor, EXPLOSAO.raio); continue; }
     if (m.tick % 15 !== 0) continue;
     for (const p of m.pessoas) { // o chiado assusta quem está perto e ainda manda nas próprias pernas
-      if (!consciente(p) || noAr(p) || !(calmo(p) || p.estado === 'discutindo') || dist(p, b) > EXPLOSAO.raio + 0.6 || !m.planta.enxerga(p.x, p.z, b.x, b.z)) continue;
+      if (!consciente(p) || noAr(p) || !(calmo(p) || p.estado === 'discutindo') || dist(p, b) > EXPLOSAO.raio + 0.6 || !m.planta.enxerga(p.x, p.z, b.x, b.z))
+        continue;
       if (m.rng.chance(EXPLOSAO.susto * DT * 15)) fugirDoPerigo(m, p, b);
     }
   }
 }
 
 /** Corre para longe de um ponto. Quem não sabe de quem é a culpa foge do lugar. */
-export function fugirDoPerigo(m: Mundo, p: Pessoa, b: { x: number; z: number; autor: number }): void { fugir(m, p, b.autor >= 0 && b.autor !== p.id ? b.autor : -1, b); }
+export function fugirDoPerigo(m: Mundo, p: Pessoa, b: { x: number; z: number; autor: number }): void {
+  fugir(m, p, b.autor >= 0 && b.autor !== p.id ? b.autor : -1, b);
+}

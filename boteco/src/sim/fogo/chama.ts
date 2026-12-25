@@ -28,7 +28,14 @@ export const FOGO = {
   doBotijao: 0.75,
 } as const;
 /** Móveis presos no chão que queimam. */
-const DE_MADEIRA = new Set(['barraca', 'banca', 'estante-pao', 'gondola', 'quiosque', 'bancada', 'ponto', 'caixa', ...['altar', 'banco-igreja', 'bancada-espelho', 'bancada-oficina', 'balcao-bar', 'balcao-cafe', 'bomboniere', 'carro-alegorico', 'confessionario', 'estante-pao', 'fantasias', 'gondola', 'mesa-bolo', 'mesa-costura', 'mesa-quermesse', 'orgao', 'poltronas', 'retabulo', 'sinuca', 'sofa'].map((n) => `r:${n}`)]);
+const DE_MADEIRA = new Set([
+  'barraca', 'banca', 'estante-pao', 'gondola', 'quiosque', 'bancada', 'ponto', 'caixa',
+  ...[
+    'altar', 'banco-igreja', 'bancada-espelho', 'bancada-oficina', 'balcao-bar', 'balcao-cafe', 'bomboniere',
+    'carro-alegorico', 'confessionario', 'estante-pao', 'fantasias', 'gondola', 'mesa-bolo', 'mesa-costura',
+    'mesa-quermesse', 'orgao', 'poltronas', 'retabulo', 'sinuca', 'sofa'
+  ].map((n) => `r:${n}`)
+]);
 
 export function acender(m: Mundo, x: number, z: number, autor: number, geracao = 0): boolean {
   if (m.chamas.length >= FOGO.limite || m.contagem.chamas >= FOGO.porRodada || m.chamas.some((c) => hyp(c.x - x, c.z - z) < 0.8)) return false;
@@ -59,9 +66,14 @@ export function cuidarDoFogo(m: Mundo): void {
     c.sobra -= DT;
     c.forca = Math.min(c.sobra / FOGO.morre, 1, c.forca + DT / FOGO.cresce);
     if (m.tick % 30 === 0) queimar(m, c);
-    if (m.tick % 60 === 0 && c.geracao < FOGO.geracoes && c.forca > 0.7 && m.rng.chance(FOGO.passa * 4)) { const q = combustivelPerto(m, c.x, c.z, FOGO.alcance); if (q) acender(m, q.x, q.z, c.autor, c.geracao + 1); }
+    if (m.tick % 60 === 0 && c.geracao < FOGO.geracoes && c.forca > 0.7 && m.rng.chance(FOGO.passa * 4)) {
+      const q = combustivelPerto(m, c.x, c.z, FOGO.alcance); if (q) acender(m, q.x, q.z, c.autor, c.geracao + 1);
+    }
   }
-  if (m.chamas.some((c) => c.forca <= 0)) { for (const c of m.chamas) if (c.forca <= 0) m.evento('apagou', -1, -1, { x: c.x, y: c.y + 0.3, z: c.z }); m.chamas = m.chamas.filter((c) => c.forca > 0); }
+  if (m.chamas.some((c) => c.forca <= 0)) {
+    for (const c of m.chamas) if (c.forca <= 0) m.evento('apagou', -1, -1, { x: c.x, y: c.y + 0.3, z: c.z });
+    m.chamas = m.chamas.filter((c) => c.forca > 0);
+  }
 }
 
 /** Quem encosta se chamusca e sai correndo; quem está no chão vai se queimando. */
@@ -73,7 +85,10 @@ function queimar(m: Mundo, c: Chama): void {
       p.afetado = true; m.evento('queimou', p.id, c.autor, { x: p.x, y: p.y + 0.5, z: p.z, credito: c.autor });
       if (!machucar(m, p, FOGO.dano, 'fogo', c.autor)) continue;
       if (consciente(p) && p.estado !== 'fugindo' && !semControle(p) && !deitado(p) && p.papel !== 'bombeiro') correrDoFogo(m, p, c);
-    } else if (d < FOGO.alcanceDoSusto && calmo(p) && p.papel !== 'bombeiro' && m.planta.enxerga(p.x, p.z, c.x, c.z) && m.rng.chance(FOGO.susto * 0.5)) correrDoFogo(m, p, c);
+    } else if (
+      d < FOGO.alcanceDoSusto
+        && calmo(p) && p.papel !== 'bombeiro' && m.planta.enxerga(p.x, p.z, c.x, c.z) && m.rng.chance(FOGO.susto * 0.5)
+    ) correrDoFogo(m, p, c);
   }
 }
 const correrDoFogo = (m: Mundo, p: Pessoa, c: Chama) => fugir(m, p, c.autor >= 0 && c.autor !== p.id ? c.autor : -1, c);

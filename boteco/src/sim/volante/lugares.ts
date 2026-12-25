@@ -28,10 +28,14 @@ export const vagasDe = (v: Via) => ({ z: VAGA_Z + v.dz, x: v.vagas });
 /** Carros além dos que a via pede, porque alguns ficam parados à espera de motorista. */
 export const CARROS_A_MAIS = 1;
 
-export function noCarro(c: Carro, f: number, l: number): Ponto { const s = sen(c.dir), k = cosseno(c.dir); return { x: c.x + s * f - k * l, z: c.z + k * f + s * l }; }
+export function noCarro(c: Carro, f: number, l: number): Ponto {
+  const s = sen(c.dir), k = cosseno(c.dir); return { x: c.x + s * f - k * l, z: c.z + k * f + s * l };
+}
 export const ocupado = (c: Carro) => c.lugares.some((id) => id >= 0);
 /** Quem está sentado neste banco, já com a porta fechada. */
-export const sentadoEm = (m: Mundo, c: Carro, lugar: number): Pessoa | null => { const p = m.pessoas[c.lugares[lugar]]; return p && p.carona.em === c.id && p.carona.fase === 'dentro' ? p : null; };
+export const sentadoEm = (m: Mundo, c: Carro, lugar: number): Pessoa | null => {
+  const p = m.pessoas[c.lugares[lugar]]; return p && p.carona.em === c.id && p.carona.fase === 'dentro' ? p : null;
+};
 /** Deu a volta no quarteirão e ainda não reapareceu: está no jogo, mas não há o que desenhar. */
 export const dandoAVolta = (m: Mundo, p: Pessoa) => p.carona.em >= 0 && m.carros[p.carona.em].estado === 'fora';
 export const motorista = (m: Mundo, c: Carro) => sentadoEm(m, c, 0);
@@ -40,21 +44,40 @@ export const emPe = (c: Carro) => c.vtomb === 0 && cosseno(c.tomb) > 0.95;
 /** Dá para ligar e sair com ele? Carro amassado anda; tombado, em chamas ou atravessado, não. */
 export function dirigivel(m: Mundo, c: Carro): boolean {
   const dz = viaDe(m, c).dz;
-  return c.tipo === 'comum' && c.estado === 'parado' && c.tEstoura === Infinity && emPe(c) && sen(c.dir) > 0.35 && c.z > 7.2 + dz && c.z < 12.8 + dz && !m.chamas.some((f) => Math.abs(f.x - c.x) < 2.6 && Math.abs(f.z - c.z) < 2.2);
+  return c.tipo === 'comum'
+    && c.estado === 'parado' && c.tEstoura === Infinity && emPe(c) && sen(c.dir) > 0.35 && c.z > 7.2 + dz
+    && c.z < 12.8 + dz && !m.chamas.some((f) => Math.abs(f.x - c.x) < 2.6 && Math.abs(f.z - c.z) < 2.2);
 }
 /** Outro carro parado logo à frente do bico, dos dois lados da pista? Numa vaga sempre dá para sair de lado. */
 export function fechado(m: Mundo, c: Carro): boolean {
-  const dz = viaDe(m, c).dz; return c.vaga < 0 && m.carros.some((o) => o !== c && o.estado !== 'fora' && o.estado !== 'andando' && o.x > c.x && o.x < c.x + 5 && o.z > 6.6 + dz && o.z < 11 + dz);
+  const dz = viaDe(m, c).dz;
+  return c.vaga < 0
+    && m.carros.some(
+      (o) => o !== c
+        && o.estado !== 'fora' && o.estado !== 'andando' && o.x > c.x && o.x < c.x + 5 && o.z > 6.6 + dz
+        && o.z < 11 + dz
+    );
 }
-export function largarLugar(c: Carro, p: Pessoa): void { const i = c.lugares.indexOf(p.id); if (i >= 0) c.lugares[i] = -1; p.carona.em = p.carona.lugar = p.carona.quer = -1; p.carona.fase = 'fora'; }
+export function largarLugar(c: Carro, p: Pessoa): void {
+  const i = c.lugares.indexOf(p.id); if (i >= 0) c.lugares[i] = -1; p.carona.em = p.carona.lugar = p.carona.quer = -1;
+  p.carona.fase = 'fora';
+}
 
 /** Pontos de pé ao lado das portas em que cabe um corpo, do melhor para o pior. Em volta de um carro batido, tenta também a frente e a traseira. */
-const LADOS: readonly [f: number, l: number][] = [[0.1, 1.32], [-0.7, 1.32], [0.1, -1.32], [-0.7, -1.32], [0.9, 1.4], [0.9, -1.4], [-2.3, 0], [2.3, 0], [-1.6, 1.5], [-1.6, -1.5]];
+const LADOS: readonly [f: number, l: number][] = [
+  [0.1, 1.32], [-0.7, 1.32], [0.1, -1.32], [-0.7, -1.32], [0.9, 1.4], [0.9, -1.4], [-2.3, 0], [2.3, 0], [-1.6, 1.5], [-1.6, -1.5]
+];
 export function aoLado(m: Mundo, c: Carro, perto?: Ponto): Ponto | null {
   const l = m.planta.limite, y = m.chao(c.x, c.z); let melhor: Ponto | null = null, nota = Infinity;
   LADOS.forEach(([f, d], i) => {
-    const q = noCarro(c, f, d); if (q.x < l.x0 + 0.4 || q.x > l.x1 - 0.4 || q.z < l.z0 + 0.4 || q.z > l.z1 - 0.4 || Math.abs(m.chao(q.x, q.z) - y) > 0.9 || !m.passa(c.x, c.z, q.x, q.z)) return;
-    if (m.planta.fixosPerto(q.x, q.z).some((r) => q.x > r.x0 - 0.3 && q.x < r.x1 + 0.3 && q.z > r.z0 - 0.3 && q.z < r.z1 + 0.3) || m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - q.x) < 2.2 && Math.abs(o.z - q.z) < 1.1)) return;
+    const q = noCarro(c, f, d);
+    if (q.x < l.x0 + 0.4 || q.x > l.x1 - 0.4 || q.z < l.z0 + 0.4 || q.z > l.z1 - 0.4 || Math.abs(m.chao(q.x, q.z) - y) > 0.9 || !m.passa(c.x, c.z, q.x, q.z))
+      return;
+    if (
+      m.planta.fixosPerto(q.x, q.z).some((r) => q.x > r.x0 - 0.3 && q.x < r.x1 + 0.3 && q.z > r.z0 - 0.3 && q.z < r.z1 + 0.3)
+        || m.carros.some((o) => o !== c && o.estado !== 'fora' && Math.abs(o.x - q.x) < 2.2 && Math.abs(o.z - q.z) < 1.1)
+    )
+      return;
     const n = i * 0.3 + (perto ? dist(perto, q) : 0); if (n < nota) { nota = n; melhor = q; }
   });
   return melhor;
