@@ -6,7 +6,7 @@ import type { Limite, Planta, Salao } from './planta.ts';
 import { Grade } from './rota.ts';
 import { Rng } from './rng.ts';
 import { type Ensaio, ensaiar, prepararEnsaio } from './ensaio.ts';
-import { Vizinhanca } from './fisica/vizinhanca.ts';
+import { anotarVizinhos, Vizinhanca } from './fisica/vizinhanca.ts';
 import { acompanharMesas, moverObjetos, subirDegraus } from './fisica/objetos.ts';
 import { moverPessoas } from './fisica/pessoas.ts';
 import { type Botijao, cuidarDosBotijoes } from './ambiente/botijoes.ts';
@@ -55,9 +55,8 @@ export class Mundo {
   readonly incidentes: boolean;
   readonly rng: Rng;
   readonly grade: Grade;
-  /** Índices de pessoas e de mesas e cadeiras por região. Refeitos a cada passo. */
-  readonly gentePerto: Vizinhanca;
-  readonly moveisPerto: Vizinhanca;
+  /** Índices por região: pessoas, móveis e o que fica em cima dos móveis. Refeitos no começo de cada passo. */
+  readonly gentePerto: Vizinhanca; readonly moveisPerto: Vizinhanca; readonly miudosPerto: Vizinhanca;
   /** Os móveis são os primeiros da lista de objetos. Ver objetos/lista.ts. */
   readonly quantosMoveis: number;
   t = 0;
@@ -120,7 +119,7 @@ export class Mundo {
     this.rng = new Rng(this.semente);
     this.objetos = montarMoveis(this.planta);
     this.quantosMoveis = quantosMoveis(this.objetos);
-    this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite);
+    this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite); this.miudosPerto = new Vizinhanca(this.planta.limite);
     this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);
     this.grade = new Grade(this.planta); this.atualizarGrade();
@@ -185,7 +184,7 @@ export class Mundo {
       p.pdir = p.dir; p.regiao = bairro.regiaoEm(p.x, p.z);
     }
     for (const o of this.objetos) { o.px = o.x; o.py = o.y; o.pz = o.z; o.prot = o.rot; o.ptomb = o.tomb; }
-    this.gentePerto.anotar(this.pessoas); this.moveisPerto.anotar(this.objetos, this.quantosMoveis);
+    anotarVizinhos(this);
     if (this.tick % 20 === 0) this.atualizarGrade();
     if (this.ensaio) ensaiar(this);
     dirigir(this);

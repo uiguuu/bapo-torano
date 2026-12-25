@@ -1,3 +1,4 @@
+import { anotarVizinhos } from './fisica/vizinhanca.ts';
 import type { Mundo } from './mundo.ts';
 
 /**
@@ -24,5 +25,5 @@ export function revelar(m: Mundo, f: Foto): void {
   Object.assign(m, structuredClone(f.dados));
   m.rng.estado = f.sorte; m.grade.repor(f.chao); m.recontarVidros(); m.drenar();
   // Quem desenha pergunta por vizinhos antes do próximo passo, e os bombeiros podem ter deixado de existir
-  m.gentePerto.anotar(m.pessoas); m.moveisPerto.anotar(m.objetos, m.quantosMoveis);
+  anotarVizinhos(m);
 }

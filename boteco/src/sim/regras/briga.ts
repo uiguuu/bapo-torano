@@ -4,7 +4,7 @@ import type { Mundo } from '../mundo.ts';
 import { DT } from '../parametros.ts';
 import { empurrarContra } from '../rodas/arma.ts';
 import { sacar } from '../tiroteio/tiro.ts';
-import type { Pessoa } from '../tipos.ts';
+import type { Objeto, Pessoa } from '../tipos.ts';
 import { dist, lim } from '../util.ts';
 import { acharArma } from './armas.ts';
 import { largar, levantar } from './corpo.ts';
@@ -92,6 +92,16 @@ function empurrarDePeito(m: Mundo, p: Pessoa, q: Pessoa): void {
   p.acao = 'empurrao'; q.alvo = p.id; q.tPerseguindo = 0; m.estado(q, 'golpeando', 0.5); m.estado(p, 'preparando', preparo(m, 0.4, PESO.empurrao));
 }
 
+/** Mesa de pé ao alcance das mãos, entre as duas pessoas. */
+function mesaNoCaminho(m: Mundo, p: Pessoa, q: Pessoa, d: number): Objeto | null {
+  for (const i of m.moveisPerto.perto(p.x, p.z)) {
+    const o = m.objetos[i];
+    if (o.tipo !== 'mesa' || o.estado !== 'pe' || dist(o, p) >= 1.15 || !m.alcanca(p.x, p.z, o.x, o.z)) continue;
+    if (((o.x - p.x) * (q.x - p.x) + (o.z - p.z) * (q.z - p.z)) / (d * dist(o, p) || 1) > 0.6) return o;
+  }
+  return null;
+}
+
 /** De tempos em tempos, decide se apela pra um objeto ou pra mesa no caminho. */
 export function apelar(m: Mundo, p: Pessoa, q: Pessoa, d: number, outros: number): boolean {
   if (p.tDefender > 0) return false; // já reservou uma cadeira para se proteger
@@ -106,11 +116,7 @@ export function apelar(m: Mundo, p: Pessoa, q: Pessoa, d: number, outros: number
     }
   }
   if (d < 2.6 && m.t - p.tVirar > 5) {
-    const mesa = m.objetos.find(
-      (o) => o.tipo === 'mesa'
-        && o.estado === 'pe' && dist(o, p) < 1.15 && m.alcanca(p.x, p.z, o.x, o.z)
-        && ((o.x - p.x) * (q.x - p.x) + (o.z - p.z) * (q.z - p.z)) / (d * dist(o, p) || 1) > 0.6
-    );
+    const mesa = mesaNoCaminho(m, p, q, d);
     if (mesa) {
       p.tVirar = m.t;
       if (r.chance(0.2 + p.forca * 0.35)) { p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, PESO.mesa)); return true; }

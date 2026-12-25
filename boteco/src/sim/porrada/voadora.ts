@@ -28,7 +28,8 @@ export function tentarVoadora(m: Mundo, p: Pessoa, q: Pessoa, d: number): boolea
     const x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f;
     if (Math.abs(m.chao(x, z) - p.y) > 0.3 || !m.alcanca(p.x, p.z, x, z)) return false;
   }
-  if (m.objetos.some((o) => o.tipo === 'mesa' && dist(o, { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }) < d / 2 + 0.2)) return false;
+  const meio = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 };
+  if (m.moveisPerto.perto(meio.x, meio.z).some((i) => m.objetos[i].tipo === 'mesa' && dist(m.objetos[i], meio) < d / 2 + 0.2)) return false;
   p.tSalto = m.t; if (!m.rng.chance(JEITOS[p.temperamento].voadora * (0.5 + p.agilidade * 0.6))) return false;
   largar(m, p); const a = angulo(q.x + q.vx * 0.25 - p.x, q.z + q.vz * 0.25 - p.z);
   p.acao = 'voadora'; p.combo = 0; p.dir = p.dirAlvo = a; p.kx = sen(a) * V.embalo; p.kz = cosseno(a) * V.embalo;

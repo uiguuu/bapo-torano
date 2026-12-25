@@ -24,7 +24,12 @@ export function armarDefesa(m: Mundo, p: Pessoa, atirador: Pessoa, chegaEm: numb
 function cadeiraAoLado(m: Mundo, p: Pessoa): Objeto | null {
   // Quem está sentado levanta e usa a própria cadeira.
   if (p.sentadoEm >= 0) return m.objetos[p.sentadoEm];
-  return m.objetos.find((o) => o.tipo === 'cadeira' && (o.estado === 'pe' || o.estado === 'caida') && o.ocupante < 0 && o.reserva < 0 && dist(o, p) < ESCUDO.alcance && m.alcanca(p.x, p.z, o.x, o.z)) ?? null;
+  for (const i of m.moveisPerto.perto(p.x, p.z)) {
+    const o = m.objetos[i];
+    if (o.tipo !== 'cadeira' || (o.estado !== 'pe' && o.estado !== 'caida') || o.ocupante >= 0 || o.reserva >= 0) continue;
+    if (dist(o, p) < ESCUDO.alcance && m.alcanca(p.x, p.z, o.x, o.z)) return o;
+  }
+  return null;
 }
 
 /** Chegou a hora combinada em armarDefesa. */
