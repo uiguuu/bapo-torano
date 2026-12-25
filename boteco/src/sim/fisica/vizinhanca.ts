@@ -33,8 +33,11 @@ export class Vizinhanca {
     for (let i = 0; i < usadas.length; i++) usadas[i].length = 0;
     usadas.length = 0;
     for (let i = desde; i < quantos; i++) {
-      const c = this.coluna(coisas[i].x), l = this.linha(coisas[i].z), c0 = c > 0 ? c - 1 : 0, c1 = c < colunas - 1 ? c + 1 : c, l1 = l < this.linhas - 1 ? l + 1 : l;
-      for (let k = l > 0 ? l - 1 : 0; k <= l1; k++) for (let j = c0; j <= c1; j++) { const q = perto9[k * colunas + j]; if (q.length === 0) usadas.push(q); q.push(i); }
+      const c = this.coluna(coisas[i].x), l = this.linha(coisas[i].z), c0 = c > 0 ? c - 1 : 0, c1 = c < colunas - 1 ? c + 1 : c,
+        l1 = l < this.linhas - 1 ? l + 1 : l;
+      for (let k = l > 0 ? l - 1 : 0; k <= l1; k++) for (let j = c0; j <= c1; j++) {
+        const q = perto9[k * colunas + j]; if (q.length === 0) usadas.push(q); q.push(i);
+      }
     }
   }
 

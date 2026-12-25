@@ -12,7 +12,8 @@ import { cansar } from './ritmo.ts';
 
 /**
  * Machuca v e devolve true se continua consciente. autor é quem provocou de verdade, ou -1 num acidente sem dono.
- * tropecouEm só serve para contar depois em que a pessoa tropeçou. Quem zera a vida desmaia. Morre se o trauma acumulado passou do limite ou se a pancada final foi pesada e sobrou muito dano.
+ * tropecouEm só serve para contar depois em que a pessoa tropeçou.
+ * Quem zera a vida desmaia. Morre se o trauma acumulado passou do limite ou se a pancada final foi pesada e sobrou muito dano.
  */
 export function machucar(m: Mundo, v: Pessoa, dano: number, causa: CausaDano, autor: number, tropecouEm?: TipoObjeto): boolean {
   if (!vivo(v) || v.estado === 'desmaiado') return false;

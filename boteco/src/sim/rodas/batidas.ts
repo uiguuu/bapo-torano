@@ -28,7 +28,9 @@ export const responsavel = (r: Rodado) => (r.autor >= 0 ? r.autor : r.empurrador
 export function tombar(m: Mundo, r: Rodado, forca: number): void {
   const p = r.ocupante >= 0 ? m.pessoas[r.ocupante] : null, autor = r.autor;
   if (r.empurrador >= 0) { m.pessoas[r.empurrador].rodas.empurra = -1; r.empurrador = -1; }
-  if (r.estado === 'pe') { r.estado = 'tombado'; m.sujou = true; m.evento('rodas-tombou', autor, r.ocupante, { x: r.x, y: r.y + 0.4, z: r.z, forca, credito: autor, rodado: r.tipo }); }
+  if (r.estado === 'pe') {
+    r.estado = 'tombado'; m.sujou = true; m.evento('rodas-tombou', autor, r.ocupante, { x: r.x, y: r.y + 0.4, z: r.z, forca, credito: autor, rodado: r.tipo });
+  }
   r.travada = false;
   if (!p) return;
   descer(r, p); if (!vivo(p) || noAr(p)) return;
@@ -44,7 +46,10 @@ export function baterNosFixos(m: Mundo, r: Rodado): void {
   r.x = c.x; r.z = c.z; if (!b) return;
   if (r.empurrador < 0) { r.vx = c.kx; r.vz = c.kz; }
   if (b.forca < 1.6 || r.empurrador >= 0) return;
-  m.evento('rodas-bateu', r.autor, r.ocupante, { x: r.x - b.nx * RODAS.raioFixo, y: r.y + 0.4, z: r.z - b.nz * RODAS.raioFixo, forca: b.forca, credito: r.autor, rodado: r.tipo });
+  m.evento(
+    'rodas-bateu', r.autor, r.ocupante,
+    { x: r.x - b.nx * RODAS.raioFixo, y: r.y + 0.4, z: r.z - b.nz * RODAS.raioFixo, forca: b.forca, credito: r.autor, rodado: r.tipo }
+  );
   if (valendo(m)) violencia(m, r.x, r.z, r.autor, r.ocupante);
   if (b.forca > RODAS.tomba) { r.vx = -b.nx * b.forca * 0.4; r.vz = -b.nz * b.forca * 0.4; tombar(m, r, b.forca); r.vx *= -0.6; r.vz *= -0.6; }
 }
@@ -82,7 +87,8 @@ export function encontrarCoisas(m: Mundo, r: Rodado): void {
     const nx = dx / d, nz = dz / d, k = (r.vx - o.vx) * nx + (r.vz - o.vz) * nz;
     r.x -= nx * (rr - d) * 0.5; r.z -= nz * (rr - d) * 0.5;
     if (k <= 0.2) continue;
-    r.vx -= nx * k * 0.6; r.vz -= nz * k * 0.6; o.vx += nx * k * 0.7; o.vz += nz * k * 0.7; if (k > 1) { o.travada = false; o.autor = responsavel(r); o.tSolta = m.t; }
+    r.vx -= nx * k * 0.6; r.vz -= nz * k * 0.6; o.vx += nx * k * 0.7; o.vz += nz * k * 0.7;
+    if (k > 1) { o.travada = false; o.autor = responsavel(r); o.tSolta = m.t; }
   }
 }
 
@@ -91,7 +97,9 @@ export function encontrarGente(m: Mundo, r: Rodado): void {
     const p = m.pessoas[i]; if (p.id === r.ocupante || p.id === r.empurrador || noAr(p) || Math.abs(p.y - r.y) > 0.8 || p.rodas.em >= 0) continue;
     const dx = p.x - r.x, dz = p.z - r.z, d = hyp(dx, dz) || 0.001, rr = RODAS.raio + p.raio; if (d >= rr) continue;
     const nx = dx / d, nz = dz / d, k = (r.vx - p.vx * 0.5) * nx + (r.vz - p.vz * 0.5) * nz, chao = deitado(p);
-    if (k > RODAS.derruba && valendo(m) && !(m.t - (r.tocou[p.id] ?? -9) < 3)) { r.tocou[p.id] = m.t; atropelar(m, r, p, nx, nz, k); if (r.estado !== 'pe') return; continue; }
+    if (k > RODAS.derruba && valendo(m) && !(m.t - (r.tocou[p.id] ?? -9) < 3)) {
+      r.tocou[p.id] = m.t; atropelar(m, r, p, nx, nz, k); if (r.estado !== 'pe') return; continue;
+    }
     if (chao) continue; // devagar, contorna quem está no chão
     const s = rr - d; p.x += nx * s * 0.6; p.z += nz * s * 0.6; r.x -= nx * s * 0.4; r.z -= nz * s * 0.4;
     if (k > 0) { r.vx -= nx * k * 0.5; r.vz -= nz * k * 0.5; }
@@ -107,7 +115,9 @@ function atropelar(m: Mundo, r: Rodado, p: Pessoa, nx: number, nz: number, k: nu
   violencia(m, p.x, p.z, autor, p.id);
   if (vivo(p) && autor >= 0) { m.envolver(p.id, 'recebeu', autor, 'rodas'); m.envolver(autor, 'deu', p.id, 'rodas'); }
   largar(m, p); empurrar(m, p, nx, nz, (1.4 + k * 0.95) * PESO[r.tipo] * m.ajustes.forca, autor);
-  if (machucar(m, p, (RODAS.dano + k * RODAS.danoPorVelocidade) * PESO[r.tipo] * m.ajustes.forca, 'rodas', autor) && !caido) { p.queda = angulo(nx, nz); cairNoChao(m, p, m.rng.entre(1, 1.8), autor); if (autor >= 0) ofender(m, p, autor, 'rodas', 0.55); }
+  if (machucar(m, p, (RODAS.dano + k * RODAS.danoPorVelocidade) * PESO[r.tipo] * m.ajustes.forca, 'rodas', autor) && !caido) {
+    p.queda = angulo(nx, nz); cairNoChao(m, p, m.rng.entre(1, 1.8), autor); if (autor >= 0) ofender(m, p, autor, 'rodas', 0.55);
+  }
   r.vx -= nx * k * 0.45; r.vz -= nz * k * 0.45;
   if (k > RODAS.tomba * 1.3 || (caido && k > RODAS.tomba * 0.8)) tombar(m, r, k * 0.8);
 }

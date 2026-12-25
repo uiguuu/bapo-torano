@@ -16,14 +16,19 @@ import { cairNoChao } from '../regras/quedas.ts';
 export interface Vidro { quebrado: boolean; /** Energia que já levou sem quebrar. */ trinca: number; t: number; autor: number }
 
 /** Passa por cima do vidro, ou está na calçada embaixo da janela do andar de cima. */
-export const foraDaAltura = (m: Mundo, i: number, y: number, tamanho: number) => { const v = m.planta.vidros[i]; return y > v.h || (v.base !== undefined && y + tamanho < v.base); };
+export const foraDaAltura = (m: Mundo, i: number, y: number, tamanho: number) => {
+  const v = m.planta.vidros[i]; return y > v.h || (v.base !== undefined && y + tamanho < v.base);
+};
 
 interface Corpo { x: number; z: number; raio: number }
 /** Lado em que o corpo está e quanto falta para sair de cima do vidro. null se não encosta. */
 function encosta(m: Mundo, i: number, c: Corpo): { nx: number; nz: number; s: number } | null {
   const v = m.planta.vidros[i];
   if (c.x < v.x0 - c.raio || c.x > v.x1 + c.raio || c.z < v.z0 - c.raio || c.z > v.z1 + c.raio) return null;
-  if (v.eixo === 'x') { if (c.x < v.x0 || c.x > v.x1) return null; const meio = (v.z0 + v.z1) / 2, lado = c.z >= meio ? 1 : -1; return { nx: 0, nz: lado, s: c.raio + lado * ((lado > 0 ? v.z1 : v.z0) - c.z) }; }
+  if (v.eixo === 'x') {
+    if (c.x < v.x0 || c.x > v.x1) return null; const meio = (v.z0 + v.z1) / 2, lado = c.z >= meio ? 1 : -1;
+    return { nx: 0, nz: lado, s: c.raio + lado * ((lado > 0 ? v.z1 : v.z0) - c.z) };
+  }
   if (c.z < v.z0 || c.z > v.z1) return null;
   const meio = (v.x0 + v.x1) / 2, lado = c.x >= meio ? 1 : -1;
   return { nx: lado, nz: 0, s: c.raio + lado * ((lado > 0 ? v.x1 : v.x0) - c.x) };
@@ -33,7 +38,10 @@ function encosta(m: Mundo, i: number, c: Corpo): { nx: number; nz: number; s: nu
 function bater(m: Mundo, i: number, energia: number, autor: number, x: number, z: number): number {
   const v = m.vidros[i];
   if (energia < VIDRO.arranhao) return 0;
-  if (energia + v.trinca < VIDRO.resistencia) { v.trinca += energia; m.evento('trincou', autor, -1, { x, y: 1 + (m.planta.vidros[i].base ?? 0), z, obj: i, forca: energia, credito: autor }); return 0; }
+  if (energia + v.trinca < VIDRO.resistencia) {
+    v.trinca += energia; m.evento('trincou', autor, -1, { x, y: 1 + (m.planta.vidros[i].base ?? 0), z, obj: i, forca: energia, credito: autor });
+    return 0;
+  }
   const gasto = Math.max(0, VIDRO.resistencia - v.trinca) * VIDRO.custo;
   quebrarVidro(m, i, autor, x, z, energia);
   return Math.sqrt(Math.max(VIDRO.sobraMinima, 1 - gasto / energia));
@@ -61,7 +69,9 @@ export function vidroNoCaminho(m: Mundo, p: Pessoa): void {
     if (autor >= 0) { m.envolver(p.id, 'recebeu', autor, 'vidro'); m.envolver(autor, 'deu', p.id, 'vidro'); }
     if (!vivo(p) || p.estado === 'desmaiado') continue;
     largar(m, p);
-    if (machucar(m, p, Math.min(VIDRO.danoMaximo, VIDRO.dano + energia * 0.25) * m.ajustes.forca, 'vidro', autor) && !noAr(p) && p.estado !== 'caido') cairNoChao(m, p, m.rng.entre(1.1, 1.8), autor);
+    if (
+      machucar(m, p, Math.min(VIDRO.danoMaximo, VIDRO.dano + energia * 0.25) * m.ajustes.forca, 'vidro', autor) && !noAr(p) && p.estado !== 'caido'
+    ) cairNoChao(m, p, m.rng.entre(1.1, 1.8), autor);
   }
 }
 

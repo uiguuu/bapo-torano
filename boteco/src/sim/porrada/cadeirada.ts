@@ -28,7 +28,10 @@ export function brandir(m: Mundo, p: Pessoa, q: Pessoa | null): void {
     if (!deitado(q) && !noAr(q) && d < 5) { m.estado(p, 'mirando', preparo(m, 0.6, pesoDe(m.objetos[p.item]))); p.tEstado = 0.05; return; }
     largar(m, p); return continuar(m, p);
   }
-  if (d < 1.25 && m.alcanca(p.x, p.z, q.x, q.z)) { m.olhar(p, q.x, q.z); p.vx *= 0.7; p.vz *= 0.7; if (Math.abs(difAng(angulo(q.x - p.x, q.z - p.z), p.dir)) < 0.7) armar(m, p, q, 'cadeirada'); return; }
+  if (d < 1.25 && m.alcanca(p.x, p.z, q.x, q.z)) {
+    m.olhar(p, q.x, q.z); p.vx *= 0.7; p.vz *= 0.7; if (Math.abs(difAng(angulo(q.x - p.x, q.z - p.z), p.dir)) < 0.7) armar(m, p, q, 'cadeirada');
+    return;
+  }
   irPara(m, p, q.x, q.z, 2.3 + p.agilidade * 0.6, 0.9);
 }
 

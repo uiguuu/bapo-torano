@@ -39,7 +39,8 @@ export function calcularPose(m: Mundo, p: Pessoa, dir: number, passada: number):
   const vel = hyp(p.vx, p.vz), t = p.tEstado, s = Math.min(1, t / (p.dur || 1)), sentado = p.sentadoEm >= 0 || p.rodas.em >= 0 || p.carona.fase === 'dentro';
   const anda = Math.min(1, vel / 1.1), corre = lim((vel - 1.7) / 1, 0, 1), bal = Math.sin(passada);
   const o: Pose = {
-    bracoE: { x: bal * anda * (0.5 + corre * 0.5), abre: DESCANSO }, bracoD: { x: -bal * anda * (0.5 + corre * 0.5), abre: DESCANSO }, esticaE: 1, esticaD: 1, esticaPernas: 1,
+    bracoE: { x: bal * anda * (0.5 + corre * 0.5), abre: DESCANSO },
+    bracoD: { x: -bal * anda * (0.5 + corre * 0.5), abre: DESCANSO }, esticaE: 1, esticaD: 1, esticaPernas: 1,
     pernaE: { x: -bal * anda * (0.6 + corre * 0.35), abre: 0.02 }, pernaD: { x: bal * anda * (0.6 + corre * 0.35), abre: 0.02 },
     inclina: corre * 0.22, lado: Math.cos(passada) * anda * 0.09, giro: 0, agacha: 0, salto: Math.abs(Math.cos(passada)) * anda * 0.05,
     cabecaX: 0, cabecaY: 0, cabecaZ: 0, deita: 0, rodopio: 0, olhosAbertos: (m.t * 0.9 + p.id * 1.7) % 4.3 > 0.13, respira: 0.012, rapidez: 14,
@@ -51,7 +52,10 @@ export function calcularPose(m: Mundo, p: Pessoa, dir: number, passada: number):
   if (p.estado === 'embarcado') embarcado(m, p, o, t, s);
   if (p.rodas.em >= 0 && !deitado(p)) pernas(o, -1.42, -1.42, 0.12);
   if (p.rodas.empurra >= 0) { bracos(o, -1.25, 0.12); o.inclina = Math.max(o.inclina, 0.1 + corre * 0.2); } // mãos no guidão
-  if (p.papel === 'bombeiro' && !deitado(p) && m.brigada?.jatos.some((j) => j.quem === p.id && j.ligado)) { bracos(o, -1.1, 0.12); o.inclina = 0.2 + Math.sin(m.t * 31) * 0.02; pernas(o, -0.4, 0.45); } // firme contra o coice da mangueira
+  // firme contra o coice da mangueira
+  if (p.papel === 'bombeiro' && !deitado(p) && m.brigada?.jatos.some((j) => j.quem === p.id && j.ligado)) {
+    bracos(o, -1.1, 0.12); o.inclina = 0.2 + Math.sin(m.t * 31) * 0.02; pernas(o, -0.4, 0.45);
+  }
   return o;
 }
 
@@ -67,18 +71,36 @@ function naCadeiraDeRodas(m: Mundo, p: Pessoa, o: Pose, passada: number): void {
 /** Mãos no volante, que viram com o carro; passageiro à vontade. Sem controle, os dois jogam os braços para cima. Passando pela porta, um pulinho. */
 function embarcado(m: Mundo, p: Pessoa, o: Pose, t: number, s: number): void {
   const c = m.carros[p.carona.em]; o.salto = 0;
-  if (p.carona.fase !== 'dentro') { o.rapidez = 20; bracos(o, -0.9, 0.9); pernas(o, -1.1 * Math.sin(s * Math.PI), 0.4 * Math.sin(s * Math.PI), 0.15); o.inclina = 0.2; return; }
-  if (c.estado === 'desgovernado' || c.tEstoura < Infinity) { o.rapidez = 24; bracos(o, 0, 2.3 + Math.sin(t * 19 + p.id) * 0.35); o.inclina = -0.15; o.lado = lim(c.giro * 0.12, -0.35, 0.35); return; }
+  if (p.carona.fase !== 'dentro') {
+    o.rapidez = 20; bracos(o, -0.9, 0.9); pernas(o, -1.1 * Math.sin(s * Math.PI), 0.4 * Math.sin(s * Math.PI), 0.15);
+    o.inclina = 0.2; return;
+  }
+  if (c.estado === 'desgovernado' || c.tEstoura < Infinity) {
+    o.rapidez = 24; bracos(o, 0, 2.3 + Math.sin(t * 19 + p.id) * 0.35); o.inclina = -0.15; o.lado = lim(c.giro * 0.12, -0.35, 0.35);
+    return;
+  }
   const vira = lim(c.vz * 0.16, -0.4, 0.4); o.lado = -vira * 0.35;
-  if (p.carona.lugar === 0) { o.bracoE = { x: -1.3 + vira, abre: -0.08 }; o.bracoD = { x: -1.3 - vira, abre: -0.08 }; o.inclina = c.fuga ? 0.24 : 0.06; o.cabecaY = lim(vira * 1.4, -0.5, 0.5); }
-  else { o.bracoE = { x: -0.5, abre: 0.5 }; o.bracoD = c.vx > 5 ? { x: 0, abre: 2 + Math.sin(m.t * 7 + p.id) * 0.2 } : { x: -0.5, abre: 0.6 }; o.cabecaZ = Math.sin(m.t * 2.3 + p.id) * 0.08; }
+  if (p.carona.lugar === 0) {
+    o.bracoE = { x: -1.3 + vira, abre: -0.08 }; o.bracoD = { x: -1.3 - vira, abre: -0.08 }; o.inclina = c.fuga ? 0.24 : 0.06;
+    o.cabecaY = lim(vira * 1.4, -0.5, 0.5);
+  }
+  else {
+    o.bracoE = { x: -0.5, abre: 0.5 }; o.bracoD = c.vx > 5 ? { x: 0, abre: 2 + Math.sin(m.t * 7 + p.id) * 0.2 } : { x: -0.5, abre: 0.6 };
+    o.cabecaZ = Math.sin(m.t * 2.3 + p.id) * 0.08;
+  }
 }
 
 function gesticular(m: Mundo, p: Pessoa, o: Pose, sentado: boolean): void {
   switch (p.gesto) {
-    case 'beber': { const gole = Math.sin(Math.min(1, (1.5 - p.tGesto) * 1.2) * Math.PI); o.bracoD = { x: -1.35 - gole * 0.65, abre: -0.15 - gole * 0.25 }; o.cabecaX = -gole * 0.18; break; }
+    case 'beber': {
+      const gole = Math.sin(Math.min(1, (1.5 - p.tGesto) * 1.2) * Math.PI); o.bracoD = { x: -1.35 - gole * 0.65, abre: -0.15 - gole * 0.25 };
+      o.cabecaX = -gole * 0.18; break;
+    }
     case 'falar':
-      if (p.estado === 'discutindo') { o.bracoD = { x: -1.5 + Math.sin(m.t * 13) * 0.35, abre: 0.25 }; o.bracoE = { x: -0.5, abre: 1.0 + Math.sin(m.t * 10) * 0.3 }; o.inclina = 0.2; o.cabecaX = Math.sin(m.t * 13) * 0.08; }
+      if (p.estado === 'discutindo') {
+        o.bracoD = { x: -1.5 + Math.sin(m.t * 13) * 0.35, abre: 0.25 }; o.bracoE = { x: -0.5, abre: 1.0 + Math.sin(m.t * 10) * 0.3 };
+        o.inclina = 0.2; o.cabecaX = Math.sin(m.t * 13) * 0.08;
+      }
       else { o.bracoE = { x: -0.8 + Math.sin(m.t * 6 + p.id) * 0.35, abre: 0.7 }; o.cabecaZ = Math.sin(m.t * 5 + p.id) * 0.09; }
       break;
     case 'rir': o.cabecaX = -0.16 + Math.sin(m.t * 18) * 0.05; o.salto = Math.abs(Math.sin(m.t * 11)) * 0.05; break;
@@ -108,7 +130,10 @@ function agir(m: Mundo, p: Pessoa, o: Pose, t: number, s: number, sentado: boole
     case 'mirando': { // recua o corpo todo antes de soltar
       o.rapidez = p.dur < 0.45 ? 34 : 18; const erguido = p.item >= 0 && DESENHOS[m.objetos[p.item].tipo].segura === 'duas-maos';
       if (erguido) { erguer(o, 0.1 + s * 0.35); o.inclina = 0.05 - s * 0.42; o.pernaE.x = -s * 0.5; o.agacha = Math.sin(s * Math.PI) * 0.07; }
-      else { o.bracoD = { x: 0.35 + s * 0.35, abre: 2.15 }; o.esticaD = 1.25; o.bracoE = { x: -1.5, abre: 0.3 }; o.giro = -0.3 - s * 0.75; o.inclina = -s * 0.28; o.pernaE.x = -s * 0.6; }
+      else {
+        o.bracoD = { x: 0.35 + s * 0.35, abre: 2.15 }; o.esticaD = 1.25; o.bracoE = { x: -1.5, abre: 0.3 }; o.giro = -0.3 - s * 0.75;
+        o.inclina = -s * 0.28; o.pernaE.x = -s * 0.6;
+      }
       break; }
     case 'defendendo': bracos(o, -1.45, 0.28); o.inclina = -0.12; o.agacha = 0.09; pernas(o, -0.35, 0.35); o.rapidez = 24; break;
     case 'agarrando': {
@@ -123,11 +148,16 @@ function agir(m: Mundo, p: Pessoa, o: Pose, t: number, s: number, sentado: boole
       o.bracoE = { x: Math.sin(m.t * 21) * 1.1, abre: 1.5 }; o.bracoD = { x: Math.cos(m.t * 19) * 1.1, abre: 1.5 };
       pernas(o, Math.sin(m.t * 23) * 0.8, -Math.sin(m.t * 23) * 0.8, 0.2); break;
     case 'fugindo':
-      if (hyp(p.vx, p.vz) > 1.2) { o.bracoE = { x: 0, abre: 2.2 + Math.sin(m.t * 17) * 0.35 }; o.bracoD = { x: 0, abre: 2.2 - Math.sin(m.t * 17) * 0.35 }; } break;
+      if (hyp(p.vx, p.vz) > 1.2) {
+        o.bracoE = { x: 0, abre: 2.2 + Math.sin(m.t * 17) * 0.35 }; o.bracoD = { x: 0, abre: 2.2 - Math.sin(m.t * 17) * 0.35 };
+      } break;
     case 'ofegante': o.inclina = 0.42 + Math.sin(m.t * 9) * 0.07; bracos(o, -0.5, 0.2); o.cabecaX = -0.12; break;
     case 'apaziguando': bracos(o, -1.4, 0.45); break;
-    case 'segurado': o.bracoE = { x: Math.sin(m.t * 11) * 0.6 - 0.5, abre: 0.9 }; o.bracoD = { x: -Math.sin(m.t * 11) * 0.6 - 0.5, abre: 0.9 }; o.lado = Math.sin(m.t * 10) * 0.12; break;
-    case 'cambaleando': o.olhosAbertos = t > 0.16; o.inclina = -0.4 * (1 - s); o.lado = Math.sin(t * 15) * 0.22; o.bracoE = { x: -0.6 + Math.sin(t * 17) * 0.8, abre: 1.4 }; o.bracoD = { x: -0.6 - Math.sin(t * 17) * 0.8, abre: 1.4 }; pernas(o, 0.4, -0.5); break;
+    case 'segurado': o.bracoE = { x: Math.sin(m.t * 11) * 0.6 - 0.5, abre: 0.9 }; o.bracoD = { x: -Math.sin(m.t * 11) * 0.6 - 0.5, abre: 0.9 };
+      o.lado = Math.sin(m.t * 10) * 0.12; break;
+    case 'cambaleando': o.olhosAbertos = t > 0.16; o.inclina = -0.4 * (1 - s); o.lado = Math.sin(t * 15) * 0.22;
+      o.bracoE = { x: -0.6 + Math.sin(t * 17) * 0.8, abre: 1.4 }; o.bracoD = { x: -0.6 - Math.sin(t * 17) * 0.8, abre: 1.4 };
+      pernas(o, 0.4, -0.5); break;
     case 'abaixado': o.agacha = 0.2; o.inclina = 0.7; bracos(o, -0.3, 2.3); pernas(o, -0.7, 0.6); o.rapidez = 22; break;
     case 'caido':
       if (p.rola > 0) { rolarEscada(p, o); break; }
@@ -135,11 +165,13 @@ function agir(m: Mundo, p: Pessoa, o: Pose, t: number, s: number, sentado: boole
       o.deita = p.dur - t < 0.32 ? 0.35 : 1; o.olhosAbertos = t > 0.35; o.salto = Math.sin(Math.min(1, t / 0.32) * Math.PI) * 0.26;
       bracos(o, t < 0.4 ? Math.sin(t * 40) * 0.5 : 0, 1.55); pernas(o, t < 0.4 ? -0.9 : -0.25, t < 0.4 ? -0.6 : 0.15, 0.25); break;
     case 'desmaiado': // apagado, mas respirando fundo e com a cabeça mexendo
-      o.deita = 1; o.olhosAbertos = false; o.respira = 0.075; o.cabecaZ = Math.sin(m.t * 1.7 + p.id) * 0.1; bracos(o, 0, 1.35); pernas(o, 0.1, -0.05, 0.28); break;
+      o.deita = 1; o.olhosAbertos = false; o.respira = 0.075; o.cabecaZ = Math.sin(m.t * 1.7 + p.id) * 0.1; bracos(o, 0, 1.35);
+      pernas(o, 0.1, -0.05, 0.28); break;
     case 'morto': // uma última esperneada e depois nada se mexe
       o.deita = 1; o.respira = 0; o.salto = Math.sin(Math.min(1, t / 0.35) * Math.PI) * 0.3;
       bracos(o, 0, 1.9); pernas(o, t > 0.7 && t < 1.15 ? -1.1 : 0, 0, 0.55); break;
-    case 'acordando': o.deita = 0.55 * (1 - s) + 0.08; o.olhosAbertos = Math.sin(m.t * 9) > -0.2; o.cabecaZ = Math.sin(m.t * 4) * 0.16; o.lado = Math.sin(m.t * 3.4) * 0.1; bracos(o, -0.4, 0.9); break;
+    case 'acordando': o.deita = 0.55 * (1 - s) + 0.08; o.olhosAbertos = Math.sin(m.t * 9) > -0.2; o.cabecaZ = Math.sin(m.t * 4) * 0.16;
+      o.lado = Math.sin(m.t * 3.4) * 0.1; bracos(o, -0.4, 0.9); break;
     case 'comemorando': bracos(o, 0, 2.35 + Math.sin(m.t * 15) * 0.25); o.salto = Math.abs(Math.sin(m.t * 8)) * 0.2; break;
     case 'arrumando': o.inclina = 0.5; bracos(o, -1.1, 0.3); break;
   }
@@ -147,7 +179,10 @@ function agir(m: Mundo, p: Pessoa, o: Pose, t: number, s: number, sentado: boole
 }
 
 /** Braço esticado com o trabuco; o coice joga a mão para cima. */
-function empunhar(o: Pose, coice: number): void { o.rapidez = 30; o.bracoD = { x: -1.57 - coice * 0.7, abre: -0.05 }; o.bracoE = { x: -1.3, abre: -0.35 }; o.inclina = -0.05 - coice * 0.25; o.pernaE.x = -0.35; o.pernaD.x = 0.35; }
+function empunhar(o: Pose, coice: number): void {
+  o.rapidez = 30; o.bracoD = { x: -1.57 - coice * 0.7, abre: -0.05 }; o.bracoE = { x: -1.3, abre: -0.35 }; o.inclina = -0.05 - coice * 0.25;
+  o.pernaE.x = -0.35; o.pernaD.x = 0.35;
+}
 
 /** Preparo mais curto que isto não dá tempo de armar o golpe e só depois esticar. */
 const CURTO = 0.22;

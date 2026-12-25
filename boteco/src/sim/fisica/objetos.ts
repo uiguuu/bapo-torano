@@ -98,7 +98,8 @@ function separarMoveis(m: Mundo): void {
       if (j <= i) continue;
       const b = mv[j];
       if (b.estado === 'mao' || b.estado === 'voando') continue;
-      if (i < m.quantosViram && a.vx === 0 && a.vz === 0 && b.vx === 0 && b.vz === 0 && a.x === a.px && b.x === b.px && FICHAS[b.tipo].assento) continue; // cadeira encostada na mesa
+      // cadeira encostada na mesa
+      if (i < m.quantosViram && a.vx === 0 && a.vz === 0 && b.vx === 0 && b.vz === 0 && a.x === a.px && b.x === b.px && FICHAS[b.tipo].assento) continue;
       const dx = b.x - a.x, dz = b.z - a.z, rr = (a.raio + b.raio) * 0.96, d2 = dx * dx + dz * dz;
       if (d2 >= rr * rr || d2 < 1e-9) continue;
       const d = Math.sqrt(d2), s = rr - d, nx = dx / d, nz = dz / d;

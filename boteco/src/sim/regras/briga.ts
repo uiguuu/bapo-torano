@@ -120,7 +120,10 @@ export function apelar(m: Mundo, p: Pessoa, q: Pessoa, d: number, outros: number
     const mesa = mesaNoCaminho(m, p, q, d);
     if (mesa) {
       p.tVirar = m.t;
-      if (r.chance(0.2 + p.forca * 0.35)) { p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, FICHAS[mesa.tipo].vira!.peso)); return true; }
+      if (r.chance(0.2 + p.forca * 0.35)) {
+        p.quer = mesa.id; p.acao = 'mesa'; m.estado(p, 'virando-mesa', preparo(m, 0.5, FICHAS[mesa.tipo].vira!.peso));
+        return true;
+      }
     }
   }
   return false;

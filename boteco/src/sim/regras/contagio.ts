@@ -20,7 +20,9 @@ export function puxarRixa(m: Mundo, p: Pessoa, gas: number): boolean {
   const e = m.ajustes.contagio - 1;
   if (e <= 0 || lotado(m, p.regiao, 1)) return false;
   let q: Pessoa | null = null, md: number = CONTAGIO.alcanceDaRixa;
-  for (const o of m.pessoas) { const d = dist(o, p); if (o !== p && d < md && consciente(o) && !noAr(o) && temRixa(m, p, o) && m.planta.enxerga(p.x, p.z, o.x, o.z)) { md = d; q = o; } }
+  for (const o of m.pessoas) {
+    const d = dist(o, p); if (o !== p && d < md && consciente(o) && !noAr(o) && temRixa(m, p, o) && m.planta.enxerga(p.x, p.z, o.x, o.z)) { md = d; q = o; }
+  }
   if (!q || !m.rng.chance(CONTAGIO.chanceDeRixa * e * (0.4 + p.pavio + p.coragem * 0.5) * gas)) return false;
   ofender(m, p, q.id, 'rixa', 0.55);
   return true;

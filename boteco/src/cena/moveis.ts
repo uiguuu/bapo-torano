@@ -49,7 +49,9 @@ export class Moveis {
       const { formas, variante, meio } = DESENHOS[tipo], deste = objetos.filter((o) => o.tipo === tipo);
       if (!deste.length) continue;
       const quantas = (v: number) => Math.max(1, deste.filter((o) => variante(o) === v).length);
-      const lotes = [false, true].map((leve) => formas(leve).map((geo, v) => new Lote(geo.translate(0, -meio, 0), MAT, quantas(v), { sombra: true, recebe: true })));
+      const lotes = [false, true].map(
+        (leve) => formas(leve).map((geo, v) => new Lote(geo.translate(0, -meio, 0), MAT, quantas(v), { sombra: true, recebe: true }))
+      );
       porTipo[tipo] = lotes[0].map((_, v) => lotes.map((f) => f[v])); this.lotes.push(...lotes.flat());
     }
     this.lotes.forEach((l, i) => { this.grupo.add(l.malha); marcarDono(l.malha, 2000 + i * 1000); });
@@ -109,7 +111,8 @@ export class Moveis {
 
   /** Desce em arco por cima da cabeça até a frente do corpo. No passo do contato ela já está embaixo. */
   private cadeirada(p: Pessoa, fx: number, fz: number, dir: number): number {
-    const u = p.estado === 'golpeando' ? 1 : Math.max(0, (p.tEstado / (p.dur || 1) - 0.6) / 0.4), a = -0.75 + u * 2.35, longe = Math.sin(a) * 0.95; // de trás da nuca até o alvo
+    // de trás da nuca até o alvo
+    const u = p.estado === 'golpeando' ? 1 : Math.max(0, (p.tEstado / (p.dur || 1) - 0.6) / 0.4), a = -0.75 + u * 2.35, longe = Math.sin(a) * 0.95;
     this.pos.x += fx * longe; this.pos.z += fz * longe; this.pos.y = p.y + 0.62 + Math.cos(a) * 0.95;
     this.alvo.setFromEuler(this.euler.set(Math.PI + 0.1 + a, dir + Math.PI, 0, 'YXZ')); return 0;
   }

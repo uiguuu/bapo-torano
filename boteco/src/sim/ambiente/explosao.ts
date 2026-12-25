@@ -24,9 +24,14 @@ export function explodir(m: Mundo, x: number, z: number, autor: number, raio: nu
     if (!m.vidros[i].quebrado && perto && (alto > 0 ? m.planta.semParede(x, z, vx, vz) : m.planta.enxerga(x, z, vx, vz))) quebrarVidro(m, i, autor, vx, vz, 40);
   });
   violencia(m, x, z, autor, -1);
-  for (const b of m.botijoes) if (b.estado !== 'explodiu' && dist(b, { x, z }) < raio * 0.8 && m.alcanca(x, z, b.x, b.z)) { b.estado = 'vazando'; b.autor = autor; b.tEstoura = Math.min(b.tEstoura, m.t + EXPLOSAO.cadeia + dist(b, { x, z }) * 0.05); }
+  for (const b of m.botijoes) if (b.estado !== 'explodiu' && dist(b, { x, z }) < raio * 0.8 && m.alcanca(x, z, b.x, b.z)) {
+    b.estado = 'vazando'; b.autor = autor; b.tEstoura = Math.min(b.tEstoura, m.t + EXPLOSAO.cadeia + dist(b, { x, z }) * 0.05);
+  }
   for (const p of m.pessoas) atingir(m, x, z, p.id, autor, raio, 'explosao');
-  for (const c of m.carros) { const dc = dist(c, { x, z }); if ((c.x !== x || c.z !== z) && dc < raio + 1 && m.alcanca(x, z, c.x, c.z)) c.abalo = { dx: c.x - x, dz: c.z - z, f: 1 - dc / (raio + 1), autor }; }
+  for (const c of m.carros) {
+    const dc = dist(c, { x, z });
+    if ((c.x !== x || c.z !== z) && dc < raio + 1 && m.alcanca(x, z, c.x, c.z)) c.abalo = { dx: c.x - x, dz: c.z - z, f: 1 - dc / (raio + 1), autor };
+  }
   if (m.rodados.length) explodirRodados(m, x, z, raio, autor);
   for (const o of m.objetos) {
     const d = dist(o, { x, z });
@@ -38,7 +43,10 @@ export function explodir(m: Mundo, x: number, z: number, autor: number, raio: nu
     else {
       if (o.ocupante >= 0) levantar(m, m.pessoas[o.ocupante]);
       if (o.reserva >= 0) { const q = m.pessoas[o.reserva]; if (q.quer === o.id) q.quer = -1; o.reserva = -1; }
-      Object.assign(o, { estado: 'voando', ativo: f > 0.3, autor, pretendido: -1, tVoo: 0, giro: m.rng.entre(6, 12) * m.rng.sinal(), vx: dx * (3 + f * 6), vz: dz * (3 + f * 6), vy: 2 + f * 4, y: Math.max(o.y, m.chao(o.x, o.z) + 0.2) });
+      Object.assign(o, {
+        estado: 'voando', ativo: f > 0.3, autor, pretendido: -1, tVoo: 0, giro: m.rng.entre(6, 12) * m.rng.sinal(),
+        vx: dx * (3 + f * 6), vz: dz * (3 + f * 6), vy: 2 + f * 4, y: Math.max(o.y, m.chao(o.x, o.z) + 0.2),
+      });
       m.sujou = true;
     }
   }
@@ -54,6 +62,9 @@ function atingir(m: Mundo, x: number, z: number, id: number, autor: number, raio
   levantar(m, p); largar(m, p);
   empurrar(m, p, dx, dz, (EXPLOSAO.empurrao + f * EXPLOSAO.empurraoPorForca) * m.ajustes.forca, autor);
   if (!machucar(m, p, (EXPLOSAO.dano + f * EXPLOSAO.danoPorForca) * m.ajustes.forca, causa, autor)) return;
-  if (!noAr(p) && !deitado(p) && f > EXPLOSAO.levanta) { p.y = m.chao(p.x, p.z) + 0.15; p.vy = 2.2 + f * 3.2; p.lancado = true; p.alvo = -1; p.ofensa = null; m.estado(p, 'voando'); return; }
+  if (!noAr(p) && !deitado(p) && f > EXPLOSAO.levanta) {
+    p.y = m.chao(p.x, p.z) + 0.15; p.vy = 2.2 + f * 3.2; p.lancado = true; p.alvo = -1; p.ofensa = null; m.estado(p, 'voando');
+    return;
+  }
   if (!deitado(p) && !noAr(p)) m.estado(p, 'cambaleando', 0.6);
 }

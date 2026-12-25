@@ -7,7 +7,10 @@ import type { Ponto } from '../util.ts';
  * Não sabe nada do bairro. Quem escolhe os lotes é outra pasta.
  */
 export type Lado = 'norte' | 'sul' | 'leste' | 'oeste';
-export const TIPOS = ['bar', 'padaria', 'mercado', 'farmacia', 'barbearia', 'restaurante', 'igreja', 'cinema', 'samba', 'academia', 'oficina', 'saude'] as const;
+export const TIPOS = [
+  'bar', 'padaria', 'mercado', 'farmacia', 'barbearia', 'restaurante', 'igreja', 'cinema', 'samba', 'academia', 'oficina',
+  'saude'
+] as const;
 export type Tipo = (typeof TIPOS)[number];
 
 export interface Pedido {
@@ -23,7 +26,9 @@ export interface Peca extends Limite { nome: string; h: number; vira: number; k:
 export interface Tapete extends Limite { nome: string; vira: number; k: number }
 /** Abertura numa parede, medida ao longo dela. */
 export interface Vao { lado: Lado; de: number; ate: number; vidro: boolean }
-export interface Cores { parede: string; barra: string; topo: string; piso: readonly [string, string]; detalhe: string; placa: readonly [fundo: string, tinta: string, borda: string] }
+export interface Cores {
+  parede: string; barra: string; topo: string; piso: readonly [string, string]; detalhe: string; placa: readonly [fundo: string, tinta: string, borda: string]
+}
 export interface Parar extends Ponto { dir: number; gestos: readonly Gesto[] }
 /** O que só o bar tem: os lugares do elenco e a mesa de sinuca. */
 export interface DoBar { balcao: Ponto[]; dono: Ponto[]; sinuca: Ponto[]; mesaSinuca: Ponto; refugios: Ponto[]; voltas: (Ponto & { dir: number })[] }

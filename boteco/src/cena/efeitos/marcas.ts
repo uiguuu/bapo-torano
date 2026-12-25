@@ -13,18 +13,37 @@ export interface Lugares { lugar: (id: number) => { x: number; z: number } }
 /** Marcas do que aconteceu: poças, sombra do que está no ar, estouro do impacto, onda do tombo e o anel de quem foi selecionado. */
 export class Marcas {
   readonly grupo = new T.Group();
-  private pocas = new Lote(new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#f0b64a', transparent: true, opacity: 0.62, roughness: 0.12, depthWrite: false }), MAX_POCAS, { recebe: true });
-  private agua = new Lote(new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#6fb6d6', transparent: true, opacity: 0.5, roughness: 0.08, depthWrite: false }), 60, { recebe: true });
-  private sombras = new Lote(new T.CircleGeometry(0.3, 18).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#2a1712', transparent: true, opacity: 0.3, depthWrite: false }), MAX_SOMBRAS, { ordem: 1 });
+  private pocas = new Lote(
+    new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2),
+    new T.MeshStandardMaterial({ color: '#f0b64a', transparent: true, opacity: 0.62, roughness: 0.12, depthWrite: false }),
+    MAX_POCAS, { recebe: true }
+  );
+  private agua = new Lote(
+    new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2),
+    new T.MeshStandardMaterial({ color: '#6fb6d6', transparent: true, opacity: 0.5, roughness: 0.08, depthWrite: false }),
+    60, { recebe: true }
+  );
+  private sombras = new Lote(
+    new T.CircleGeometry(0.3, 18).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#2a1712', transparent: true, opacity: 0.3, depthWrite: false }),
+    MAX_SOMBRAS, { ordem: 1 }
+  );
   private estouros = new Lote(geoEstouro(), new T.MeshBasicMaterial({ vertexColors: true }), MAX_ESTOUROS);
-  private ondas = new Lote(new T.RingGeometry(0.82, 1, 30).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.55, depthWrite: false }), MAX_ESTOUROS, { ordem: 1 });
-  private selecao = new T.Mesh(new T.RingGeometry(0.42, 0.52, 36).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd45e', depthWrite: false, transparent: true }));
+  private ondas = new Lote(
+    new T.RingGeometry(0.82, 1, 30).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.55, depthWrite: false }),
+    MAX_ESTOUROS, { ordem: 1 }
+  );
+  private selecao = new T.Mesh(
+    new T.RingGeometry(0.42, 0.52, 36).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd45e', depthWrite: false, transparent: true })
+  );
   private vivos: { x: number; y: number; z: number; t: number; dur: number; forca: number; chao: boolean }[] = [];
   private o = new T.Object3D();
   selecionado = -1;
 
   private apoio: Apoio;
-  constructor(apoio: Apoio) { this.apoio = apoio; this.selecao.renderOrder = 2; this.grupo.add(this.pocas.malha, this.agua.malha, this.sombras.malha, this.estouros.malha, this.ondas.malha, this.selecao); }
+  constructor(apoio: Apoio) {
+    this.apoio = apoio; this.selecao.renderOrder = 2;
+    this.grupo.add(this.pocas.malha, this.agua.malha, this.sombras.malha, this.estouros.malha, this.ondas.malha, this.selecao);
+  }
   limpar(): void { this.vivos = []; }
 
   estourar(x: number, y: number, z: number, forca: number, dur = 0.17): void { this.vivos.push({ x, y, z, t: 0, dur, forca, chao: false }); }
@@ -39,14 +58,18 @@ export class Marcas {
       (q.agua ? this.agua : this.pocas).por(o.matrix);
     });
     o.rotation.set(0, 0, 0);
-    const sombra = (x: number, z: number, e: number) => { this.apoio.deitar(o, x, z, 0.03); o.scale.setScalar(e); o.updateMatrix(); this.sombras.por(o.matrix); };
+    const sombra = (x: number, z: number, e: number) => {
+      this.apoio.deitar(o, x, z, 0.03); o.scale.setScalar(e); o.updateMatrix(); this.sombras.por(o.matrix);
+    };
     for (const b of m.objetos) if (b.estado === 'voando') sombra(b.x, b.z, DESENHOS[b.tipo].sombra);
     for (const p of m.pessoas) if (p.estado === 'voando' && p.y - m.chao(p.x, p.z) > 0.1) sombra(p.x, p.z, 1.7);
 
     this.vivos = this.vivos.filter((v) => (v.t += dt) < v.dur);
     for (const v of this.vivos) {
       o.position.set(v.x, v.y, v.z);
-      if (v.chao) { const u = v.t / v.dur; this.apoio.deitar(o, v.x, v.z, 0.03); o.scale.setScalar((0.35 + u * 0.75) * v.forca * (u > 0.75 ? (1 - u) * 4 : 1)); }
+      if (v.chao) {
+        const u = v.t / v.dur; this.apoio.deitar(o, v.x, v.z, 0.03); o.scale.setScalar((0.35 + u * 0.75) * v.forca * (u > 0.75 ? (1 - u) * 4 : 1));
+      }
       else { const u = v.t / v.dur; o.scale.setScalar(Math.sin(Math.min(1, u + 0.25) * Math.PI) * v.forca); o.rotation.set(0, v.x * 7, v.z * 5); }
       o.updateMatrix(); (v.chao ? this.ondas : this.estouros).por(o.matrix); o.rotation.set(0, 0, 0);
     }

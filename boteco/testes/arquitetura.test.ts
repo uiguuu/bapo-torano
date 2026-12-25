@@ -60,3 +60,8 @@ test('a tela inicial não espera a simulação nem a cena carregarem', () => {
 test('nenhum arquivo virou monólito', () => {
   for (const a of arquivos) assert.ok(a.texto.split('\n').length <= 220, `${a.nome} passou de 220 linhas: divida por responsabilidade`);
 });
+
+test('as regras cabem na tela: nenhuma linha passa de 160 colunas', () => {
+  for (const a of arquivos.filter((a) => /^sim\/(regras|porrada|objetos)\//.test(a.nome)))
+    a.texto.split('\n').forEach((l, i) => assert.ok(l.length <= 160, `${a.nome}:${i + 1} tem ${l.length} colunas`));
+});

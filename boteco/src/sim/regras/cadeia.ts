@@ -22,7 +22,8 @@ export function derrubar(m: Mundo, a: Pessoa, b: Pessoa, nx: number, nz: number,
   empurrar(m, b, nx, nz, k * CADEIA.repasse, origem);
   largar(m, b);
   machucar(m, b, Math.min(6, k, (b.vida - 1) / m.ajustes.fragilidade), 'esbarrao', origem); // tranco não apaga ninguém sozinho
-  if (m.rng.chance(lim(CADEIA.quedaBase + (k - CADEIA.velocidadeMinima) * CADEIA.quedaPorVelocidade - b.forca * 0.12, 0.05, 0.9))) cairNoChao(m, b, m.rng.entre(0.9, 1.6), origem, 'cadeia');
+  const cai = lim(CADEIA.quedaBase + (k - CADEIA.velocidadeMinima) * CADEIA.quedaPorVelocidade - b.forca * 0.12, 0.05, 0.9);
+  if (m.rng.chance(cai)) cairNoChao(m, b, m.rng.entre(0.9, 1.6), origem, 'cadeia');
   else m.estado(b, 'cambaleando', 0.4 + k * 0.06);
   // Metade das pessoas culpa quem empurrou, a outra metade culpa quem caiu em cima.
   const culpado = autor >= 0 && m.rng.chance(0.55) ? autor : a.id;

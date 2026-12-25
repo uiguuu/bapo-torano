@@ -120,7 +120,8 @@ export class Mundo {
     this.rng = new Rng(this.semente);
     this.objetos = montarMoveis(this.planta);
     this.quantosViram = quantosViram(this.objetos); this.quantosMoveis = quantosMoveis(this.objetos);
-    this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite); this.miudosPerto = new Vizinhanca(this.planta.limite);
+    this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite);
+    this.miudosPerto = new Vizinhanca(this.planta.limite);
     this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);
     this.grade = new Grade(this.planta); this.atualizarGrade();
