@@ -1,9 +1,21 @@
-import type { Caso } from './correr.ts';
-/** Rodadas do boteco e do pátio que precisam sair idênticas às da versão 3. */
+import type { Ensaio } from '../../src/sim/ensaio.ts';
+import type { Ajustes } from '../../src/sim/parametros.ts';
+
+/** Rodadas dos mapas do jogo que só podem mudar de propósito. ate: em segundos; sem isto, vai até o fim. */
+export interface Caso { mapa: 'ladeira' | 'vila'; semente: number; moradores?: number; ensaio?: Ensaio; ajustes?: Partial<Ajustes>; ate?: number }
+/** De quantos em quantos segundos a rodada deixa uma marca. É o que diz quando uma rodada mudou, e não só que mudou. */
+export const CADA = 10;
+/** Nenhuma rodada da ladeira chega perto disto. */
+export const LIMITE = 300;
+
 export const CASOS: Caso[] = [
-  ...[...Array.from({ length: 40 }, (_, i) => i + 1), 200, 212].map((semente): Caso => ({ tipo: 'boteco', semente, limite: 300 })),
-  { tipo: 'boteco', semente: 8, ajustes: { agressividade: 1.8, agarrao: 3 }, limite: 200 },
-  { tipo: 'boteco', semente: 21, ajustes: { forca: 2, coragem: 0.4, arremesso: 2.5 }, limite: 200 },
-  { tipo: 'boteco', semente: 3, ajustes: { gravidade: 0.4, desmaio: 2, letalidade: 0 }, limite: 200 },
-  { tipo: 'patio', semente: 4, habitantes: 104, limite: 60 }, { tipo: 'patio', semente: 8, habitantes: 250, limite: 30 },
+  // Uma mais comprida que a outra, para as threads terminarem juntas.
+  { mapa: 'vila', semente: 1, ate: 60 }, { mapa: 'vila', semente: 4, ate: 60 }, { mapa: 'vila', semente: 9, ate: 60 },
+  ...[3, 7, 12, 101, 118].map((semente): Caso => ({ mapa: 'ladeira', semente })),
+  { mapa: 'ladeira', semente: 5, moradores: 146 },
+  { mapa: 'ladeira', semente: 88, ensaio: 'janela' },
+  { mapa: 'ladeira', semente: 2, ensaio: 'incendio' },
+  // Briga morna, sem tiro: mais conversa, mais gente fugindo a pé e de carro.
+  { mapa: 'ladeira', semente: 21, ajustes: { tiroteio: 0, contagio: 1, teimosia: 1, fragilidade: 1, letalidade: 1 } },
 ];
+export const nome = (c: Caso) => `${c.mapa} ${c.semente}${c.moradores ? ` com ${c.moradores}` : ''}${c.ensaio ? `, ${c.ensaio}` : ''}${c.ajustes ? ', morna' : ''}`;

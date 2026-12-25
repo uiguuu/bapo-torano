@@ -1,14 +1,21 @@
-// Corre casos de referência e devolve assinatura, duração e pontos. fontes diz de qual cópia do código vem a simulação.
+// Corre os casos da ladeira e da vila e devolve uma marca a cada dez segundos. Executado em threads.
 import { parentPort, workerData } from 'node:worker_threads';
-export interface Caso { tipo: 'boteco' | 'patio'; semente: number; ajustes?: Record<string, number>; habitantes?: number; limite: number }
-export interface Marca { assinatura: string; fase: string; pontos: string }
+import { criarMundo, rodadaPadrao } from '../../src/jogo/partida.ts';
+import { pontos } from '../../src/sim/regras/bagunca.ts';
+import { CADA, type Caso, LIMITE } from './casos.ts';
+import { impressao } from './impressao.ts';
 
-const { itens, fontes } = workerData as { itens: Caso[]; fontes: string };
-const { Mundo } = await import(new URL('sim/mundo.ts', fontes).href), { AJUSTES_PADRAO } = await import(new URL('sim/parametros.ts', fontes).href);
-const { patio } = await import(new URL('sim/planta.ts', fontes).href), { pontos } = await import(new URL('sim/regras/bagunca.ts', fontes).href);
-parentPort!.postMessage(itens.map((c): Marca => {
-  const ajustes = { ...AJUSTES_PADRAO, ...c.ajustes };
-  const m = c.tipo === 'boteco' ? new Mundo(c.semente, { ajustes }) : new Mundo(c.semente, { ajustes, planta: patio(Math.ceil(c.habitantes! / 26)), habitantes: c.habitantes });
-  while (m.fase !== 'fim' && m.t < c.limite) { m.passo(); m.drenar(); }
-  return { assinatura: m.assinatura(), fase: m.fase, pontos: m.pessoas.map(pontos).join(',') };
-}));
+export interface Marca { fim: string; pontos: number; marcas: string[] }
+
+function correr(c: Caso): Marca {
+  const r = rodadaPadrao(c.mapa, c.semente), marcas: string[] = [];
+  const m = criarMundo({ ...r, moradores: c.moradores ?? r.moradores, ensaio: c.ensaio ?? null, ajustes: { ...r.ajustes, ...c.ajustes } });
+  marcas.push(impressao(m)); // como a rodada nasce
+  while (m.fase !== 'fim' && m.t < (c.ate ?? LIMITE)) {
+    m.passo(); m.drenar();
+    if (m.tick % (CADA * 60) === 0) marcas.push(impressao(m));
+  }
+  marcas.push(impressao(m));
+  return { fim: `${m.fase} em ${m.t.toFixed(2)}`, pontos: m.pessoas.reduce((s, p) => s + pontos(p), 0), marcas };
+}
+parentPort!.postMessage((workerData.itens as Caso[]).map(correr));
