@@ -43,6 +43,7 @@ Ficou por fazer:
 - **Tabela:** `sim/porrada/nivel.ts`. Os degraus pedem 1, 2, 3 e 4 de experiência. Vítima de nível 1 vale 1; de 2 ou 3, vale 2; de 4 ou 5, vale 3.
 - **Além do plano:** a partir do nível 4 a pessoa também desvia quando está distraída (`atento`), e desviar vale contra voadora e agarrão. Era assim, de surpresa, que muitos dos melhores morriam.
 - **Medidas na ladeira, 168 rodadas:** alguém chega ao 5 em 105. Em 100 delas são de 1 a 3 pessoas. Em 63 ninguém chega. Morrem 13% dos que chegam ao 5 e 16% dos que param no 4; sem as habilidades eram 16% e 21%.
+- **Medidas na vila, 6 rodadas:** 14 a 24 pessoas chegam ao 5, uma em cada 53. Vence sempre alguém do nível 5. Morrem 19% dos que chegam ao 4 ou ao 5, o mesmo que sem as habilidades: ali quase não ajudou.
 - **Desempate:** maior nível, depois quem derrubou mais, depois quem atingiu mais gente, que já era o critério. Só com os dois primeiros, uma rodada em cada cinco terminava empatada.
 - **Ferramentas:** `testes/apoio/niveis.ts` conta níveis e mortes; `testes/apoio/duelo.ts` mede as lutas.
 - **Não é acidente bobo:** bater sozinho na parede e cair de um andar sem ninguém ter provocado. A lista do dono só tem tropeço, escorregão e escada.

@@ -23,8 +23,8 @@ function semTela(semente, tick, ajustes = {}) { const m = mundo(semente, ajustes
 const acabar = (semente, ajustes = {}) => { const m = mundo(semente, ajustes); while (m.fase !== 'fim') { m.passo(); m.drenar(); } return { m, c: classificar(m.pessoas, m.mortes) }; };
 /** As regras mudam e as sementes boas mudam junto: procura na hora a primeira rodada que serve. */
 function achar(serve, ajustes = {}) { for (let s = 1; s <= 200; s++) { const r = acabar(s, ajustes); if (serve(r)) return s; } throw new Error('nenhuma das 200 primeiras rodadas serve'); }
-/** Uma briga de vários minutos, para os testes que mexem na tela no meio dela. */
-const LONGA = achar(({ m }) => m.t > 60), SEM_BRIGA = achar(({ c }) => !c.vencedores.length), VIOLENTA = { letalidade: 2, fragilidade: 2, contagio: 2.6, teimosia: 3 };
+/** Uma briga comprida e com vencedor, para os testes que mexem na tela no meio dela. */
+const LONGA = achar(({ m, c }) => m.t > 60 && c.vencedores.length > 0), SEM_BRIGA = achar(({ c }) => !c.vencedores.length), VIOLENTA = { letalidade: 2, fragilidade: 2, contagio: 2.6, teimosia: 3 };
 
 async function controles() {
   const p = await pagina(1600, 900, aqui(LONGA));
@@ -78,12 +78,12 @@ const ateOFim = (p) => p.evaluate(() => {
 });
 const linhasDe = (p, lista) => p.locator(`#resumo details ${lista} li button`).evaluateAll((bs) => bs.map((b) => ({ posicao: b.querySelector('.posicao').textContent, nome: b.querySelector('.nome').textContent, nivel: b.querySelector('.nivel').textContent, como: [...b.querySelectorAll('.como')].map((c) => c.textContent) })));
 
-/** Cinco finais diferentes: líder eliminado, empate, ninguém derrubou ninguém, muitas mortes e uma rodada comum. */
-const QUASE = achar(({ c }) => c.superaramOsVivos.length > 0 && c.vencedores.length === 1, VIOLENTA), EMPATE = achar(({ c }) => c.vencedores.length === 2 && c.ranking.length >= 2), MORTES = achar(({ m }) => m.mortes.length > 5, VIOLENTA);
+/** Cinco finais: líder eliminado, empate, ninguém derrubou ninguém, uma rodada comum e muitas mortes, por último porque dali se clica em quem veio atrás. */
+const QUASE = achar(({ c }) => c.superaramOsVivos.length > 0 && c.vencedores.length === 1, VIOLENTA), EMPATE = achar(({ c }) => c.vencedores.length === 2 && c.ranking.length >= 2, VIOLENTA), MORTES = achar(({ m }) => m.mortes.length > 5, VIOLENTA);
 async function finais() {
   const p = await pagina(1280, 720, aqui(QUASE, VIOLENTA));
   await p.click('#iniciar'); assert.equal(await p.isVisible('#placar'), false);
-  for (const [qual, s, a] of [['quase', QUASE, VIOLENTA], ['empate', EMPATE], ['sem-briga', SEM_BRIGA], ['mortes', MORTES, VIOLENTA], ['comum', LONGA]]) {
+  for (const [qual, s, a] of [['quase', QUASE, VIOLENTA], ['empate', EMPATE, VIOLENTA], ['sem-briga', SEM_BRIGA], ['comum', LONGA], ['mortes', MORTES, VIOLENTA]]) {
     await mudar(p, { semente: s, ajustes: { ...PEQUENA.ajustes, ...a } });
     const f = await ateOFim(p); await p.waitForSelector('#resumo:not([hidden])');
     assert.equal(f.fase, 'fim'); assert.equal(f.voltou, 0); assert.equal(f.apagados, 0); assert.equal(f.ass, semTela(s, f.tick, a), 'o resultado do navegador é o da simulação');
