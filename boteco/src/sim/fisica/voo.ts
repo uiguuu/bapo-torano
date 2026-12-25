@@ -19,7 +19,7 @@ export function moverNoAr(m: Mundo, p: Pessoa): void {
 function acompanhar(m: Mundo, p: Pessoa): void {
   const q = m.pessoas[p.carregadoPor];
   p.x = q.x; p.z = q.z; p.dir = p.dirAlvo = q.dir; p.queda = q.dir + Math.PI / 2;
-  if (m.planta.relevo && p.y < q.y) p.y = q.y; // erguido por quem estava um degrau acima
+  if (p.y < q.y) p.y = q.y; // erguido por quem estava um degrau acima
 }
 
 function atropelar(m: Mundo, p: Pessoa): void {
@@ -40,9 +40,9 @@ function cairNaMesa(m: Mundo, p: Pessoa): void {
 }
 
 function pousar(m: Mundo, p: Pessoa, chao: number): void {
-  const queda = Math.min(m.planta.relevo ? LADEIRA.quedaMaxima : 1.6, -p.vy / 5);
+  const queda = Math.min(LADEIRA.quedaMaxima, -p.vy / 5);
   if (-p.vy > LADEIRA.quedaAlta) { m.contagem.quedasAltas++; m.evento('queda-alta', p.id, p.empurradoPor, { y: chao + 0.2, forca: -p.vy, credito: p.empurradoPor }); }
-  if (m.planta.relevo) p.tEmpurrao = m.t; // uma queda de um andar dura mais que um empurrão: se rolar daqui, ainda é a mesma jogada
+  p.tEmpurrao = m.t; // uma queda de um andar dura mais que um empurrão: se rolar daqui, ainda é a mesma jogada
   p.y = chao; p.vy = 0;
   p.kx *= 0.75; p.kz *= 0.75;
   bater(m, p, p.empurradoPor, AGARRAO.dano * queda * m.ajustes.forca, m.rng.entre(1.3, 2.1), 'arremessado', 'arremessado', p.lancado ? 'jogado' : 'queda');

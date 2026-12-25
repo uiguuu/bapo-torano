@@ -73,14 +73,14 @@ export const PINTORES: Record<string, Pintor> = {
   banca: (m, x, z, w, d, h) => { m.caixa('#2f7d47', w, h, d * 0.7, x, h / 2, z + d * 0.15).caixa('#1f5f35', w + 0.3, 0.1, d + 0.2, x, h, z); for (const y of [0.45, 0.85, 1.25]) produtos(m, x, y, z - d * 0.22, w * 0.94, 0.12, 0.26, 0.32); },
 };
 
-/** Todos os móveis fixos do mapa, menos os que têm desenho próprio. Numa ladeira, cada um acompanha a inclinação do lugar. */
-export function pintarMoveis(fixos: readonly Ret[], ignorar: ReadonlySet<string>, relevo: Relevo | null = null, extras: Record<string, Pintor> = {}): T.BufferGeometry {
+/** Todos os móveis fixos do mapa, menos os que têm desenho próprio. Cada um acompanha a inclinação do lugar. */
+export function pintarMoveis(fixos: readonly Ret[], ignorar: ReadonlySet<string>, relevo: Relevo, extras: Record<string, Pintor> = {}): T.BufferGeometry {
   const m = new Molde();
   for (const r of fixos) {
     if (ignorar.has(r.nome)) continue;
     const pinta = PINTORES[r.nome] ?? extras[r.nome], y = r.base ?? 0, h = r.h - y, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2;
     // De pé, um poste continua a prumo; carro e barraca deitam com a rua.
-    const cai = relevo && r.x1 - r.x0 > 1.2 ? Math.atan(relevo.inclinacao(x, z).x) : 0;
+    const cai = r.x1 - r.x0 > 1.2 ? Math.atan(relevo.inclinacao(x, z).x) : 0;
     if (y || cai) m.em(x, y, z, cai); const [px, pz] = y || cai ? [0, 0] : [x, z];
     if (pinta) pinta(m, px, pz, r.x1 - r.x0, r.z1 - r.z0, h); else m.caixa('#8c4f2b', r.x1 - r.x0, h, r.z1 - r.z0, px, h / 2, pz);
     m.em();

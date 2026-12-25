@@ -60,7 +60,7 @@ function recuar(m: Mundo, r: Rodado, p: Pessoa): void {
 
 /** Sem ninguém empurrando: a descida puxa, o atrito segura, e quem está sentado freia, desvia ou toca as rodas. */
 function rolar(m: Mundo, r: Rodado, p: Pessoa | null): void {
-  const s = m.planta.relevo!.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz), g = FISICA.gravidade * m.ajustes.gravidade * RODAS.puxa;
+  const s = m.planta.relevo.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz), g = FISICA.gravidade * m.ajustes.gravidade * RODAS.puxa;
   if (p && consciente(p) && emMarcha(p) && r.autor < 0) r.travada = false;
   if (r.travada && v < 0.6) {
     r.vx = r.vz = 0;
@@ -90,7 +90,7 @@ function desviar(m: Mundo, r: Rodado, p: Pessoa, v: number): void {
 
 /** Acompanha o chão. Escada e beirada não são lugar de roda. */
 function apoiar(m: Mundo, r: Rodado): void {
-  const h = m.chao(r.x, r.z), s = m.planta.relevo!.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz);
+  const h = m.chao(r.x, r.z), s = m.planta.relevo.inclinacao(r.x, r.z), v = hyp(r.vx, r.vz);
   if (r.y > h + DEGRAU) { r.estado = 'voando'; r.vy = 0; tombar(m, r, Math.max(v, 2)); return; }
   if (h > r.y + DEGRAU) { r.x = r.px; r.z = r.pz; r.vx = r.vz = 0; return; }
   r.y = h;

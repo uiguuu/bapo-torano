@@ -137,7 +137,8 @@ function derrapar(m: Mundo, c: Carro): void {
   const aoLongo = c.vx * fx + c.vz * fz, lx = c.vx - fx * aoLongo, lz = c.vz - fz * aoLongo, freio = (rolando ? 3 : t < C.susto ? 1.2 : C.freio * 0.6) * DT;
   const k = Math.max(0, 1 - (rolando ? 1 : 3.2) * DT), v = Math.max(0, Math.abs(aoLongo) - freio) * Math.sign(aoLongo);
   c.vx = fx * v + lx * k; c.vz = fz * v + lz * k; c.giro *= Math.max(0, 1 - 1.1 * DT);
-  if (m.planta.relevo) { const s = m.planta.relevo.inclinacao(c.x, c.z); c.vx -= s.x * LADEIRA.carro * DT; c.vz -= s.z * LADEIRA.carro * DT; tropecarNaGuia(m, c, c.vx * fz - c.vz * fx); }
+  const s = m.planta.relevo.inclinacao(c.x, c.z); c.vx -= s.x * LADEIRA.carro * DT; c.vz -= s.z * LADEIRA.carro * DT;
+  tropecarNaGuia(m, c, c.vx * fz - c.vz * fx);
   c.dir += c.giro * DT; c.x += c.vx * DT; c.z += c.vz * DT;
   bater(m, c);
   const resta = hyp(c.vx, c.vz);
@@ -150,7 +151,7 @@ function derrapar(m: Mundo, c: Carro): void {
   if (resta > 0.25 || c.vtomb !== 0 || t < 0.5) return;
   c.estado = 'parado'; c.vx = c.vz = c.giro = 0;
   if (c.dano >= C.danoQueQueima) { c.tEstoura = m.t + m.rng.entre(...C.pavio); m.evento('vazou', c.autor, -1, { x: c.x, y: c.y + 1, z: c.z, forca: 4, credito: c.autor, carro: true }); }
-  else if (c.dano >= C.danoQueQueima * FAISCA.dano && m.planta.relevo && m.rng.chance(FAISCA.chance)) acender(m, c.x, c.z, c.autor); // batida feia sem explosão: só pega fogo no motor
+  else if (c.dano >= C.danoQueQueima * FAISCA.dano && m.rng.chance(FAISCA.chance)) acender(m, c.x, c.z, c.autor); // batida feia sem explosão: só pega fogo no motor
 }
 
 function queimar(m: Mundo, c: Carro): void {
@@ -193,5 +194,5 @@ function empurraPara(m: Mundo, c: Carro, p: Pessoa, x: number, z: number, rr: nu
   p.x += nx * (rr - d); p.z += nz * (rr - d);
   colidirFixos(m.planta, p, p.y);
   if (!m.alcanca(ax, az, p.x, p.z)) { p.x = ax; p.z = az; }
-  if (m.planta.relevo && !noAr(p) && p.vy === 0) { const h = m.chao(p.x, p.z); if (Math.abs(h - p.y) < DEGRAU) p.y = h; }
+  if (!noAr(p) && p.vy === 0) { const h = m.chao(p.x, p.z); if (Math.abs(h - p.y) < DEGRAU) p.y = h; }
 }

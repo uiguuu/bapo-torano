@@ -1,13 +1,13 @@
 import * as T from 'three';
 import type { Planta } from '../sim/planta.ts';
 
-/** Onde o desenho encosta no chão. Num mapa plano tudo fica em y = 0; na ladeira, manchas, sombras e corpos deitados acompanham a inclinação. */
+/** Onde o desenho encosta no chão. Manchas, sombras e corpos deitados acompanham a inclinação. */
 const CIMA = new T.Vector3(0, 1, 0), NORMAL = new T.Vector3(), GIRO = new T.Quaternion();
 
 export class Apoio {
   private planta: Planta | null = null;
   situar(p: Planta): void { this.planta = p; }
-  altura = (x: number, z: number): number => this.planta?.relevo?.altura(x, z) ?? 0;
+  altura = (x: number, z: number): number => this.planta?.relevo.altura(x, z) ?? 0;
 
   /** Rotação que leva um disco deitado a ficar rente ao piso naquele ponto. */
   inclinar(x: number, z: number, q: T.Quaternion): T.Quaternion {

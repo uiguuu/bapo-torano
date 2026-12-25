@@ -54,7 +54,7 @@ export function casario(m: Molde, r: Ret): void {
 }
 
 export function pintarParedes(m: Molde, p: Planta): void {
-  const alt = p.relevo!.altura, b = p.bairro!;
+  const alt = p.relevo.altura, b = p.bairro;
   for (const r of b.paredes) parede(m, r);
   for (const v of p.vidros) { // soleira e caixilho ficam mesmo depois de o vidro quebrar
     const x = (v.x0 + v.x1) / 2, z = (v.z0 + v.z1) / 2, y = v.base ?? 0, emX = v.eixo === 'x', w = v.x1 - v.x0, d = v.z1 - v.z0, c = corDe(x, z).topo;

@@ -8,7 +8,7 @@ const DESNIVEL = 1.6, ADIANTE = 1.1, PASSO = 0.12, RESPIRO = 1.6, NO_MAXIMO = 7,
 
 /** Pelo impulso de agora, vai parar num andar de baixo? */
 export function vaiCair(m: Mundo, p: Pessoa): boolean {
-  if (p.estado !== 'voando' || !m.planta.relevo) return false; // sem andares, um voo alto é só um voo
+  if (p.estado !== 'voando') return false;
   if (p.y - m.chao(p.x, p.z) > DESNIVEL) return true;
   const g = G * m.ajustes.gravidade, { limite: l } = m.planta;
   for (let t = PASSO; t < ADIANTE; t += PASSO) {

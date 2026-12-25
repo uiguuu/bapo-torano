@@ -37,7 +37,7 @@ function porao(m: Molde): void {
 /** O que muda de uma rodada para outra: os lugares, as vidraças e os botijões. */
 function* montarLugares(planta: PlantaDaVila, vidro: DeVidro): Montagem {
   const grupo = new T.Group(), vidros = new Vidros(planta.vidros, vidro), botijoes = new Botijoes(); grupo.add(vidros.grupo, botijoes.grupo);
-  for (const l of planta.lugares) { grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro!.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) })); yield; }
+  for (const l of planta.lugares) { grupo.add(erguer({ x: l.x, z: l.z, base: l.base, obra: l.obra, paredes: planta.bairro.paredes.filter((r) => dentro(l, r)), vidros: planta.vidros.filter((v) => dentro(l, v)) })); yield; }
   return { grupo, atualizar: (mundo) => { vidros.atualizar(mundo); botijoes.atualizar(mundo); } };
 }
 

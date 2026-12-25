@@ -106,8 +106,8 @@ function conduzir(m: Mundo, d: Direcao): void {
   if (pronto && d.tipo === 'sinuca' && a.gesto === 'nada' && espera < 90) { a.gesto = 'tacada'; a.tGesto = 1; d.tEtapa = m.t - 100; return; }
   if (pronto && (d.tipo !== 'sinuca' || a.gesto === 'nada')) return acontecer(m, d);
   if (espera <= (d.vezes ? PRESSA : 18) || espera >= 90) return;
-  // No quarteirão ninguém puxa cadeira do outro lado do bar: quem não conseguiu chegar desiste, e a desavença fica para outra dupla.
-  if (m.planta.bairro && d.tipo !== 'sinuca' && dist(a, b) > LONGE_DEMAIS) { desistir(m, a); b.tRotina = 1; d.etapa = 'espera'; d.tInicio = m.t + 1; return; }
+  // Ninguém puxa cadeira do outro lado do bar: quem não conseguiu chegar desiste, e a desavença fica para outra dupla.
+  if (d.tipo !== 'sinuca' && dist(a, b) > LONGE_DEMAIS) { desistir(m, a); b.tRotina = 1; d.etapa = 'espera'; d.tInicio = m.t + 1; return; }
   acontecer(m, d); // não conseguiu chegar perto, a reclamação vem de longe
 }
 

@@ -45,7 +45,7 @@ function rolar(m: Mundo, p: Pessoa): void {
   if (!deitado(p)) { p.rola = 0; return; }
   const v = hyp(p.kx, p.kz);
   if (p.rola > 0 && v < LADEIRA.para) { p.rola = 0; return; }
-  const s = m.planta.relevo!.inclinacao(p.x, p.z), ingreme = hyp(s.x, s.z);
+  const s = m.planta.relevo.inclinacao(p.x, p.z), ingreme = hyp(s.x, s.z);
   if (ingreme < LADEIRA.ingreme) { if (p.rola > 0) p.rola += (v / p.raio) * DT; return; }
   if (p.rola === 0) {
     if (v < LADEIRA.embalo || p.kx * s.x + p.kz * s.z > 0) return; // parado ou subindo: o degrau segura

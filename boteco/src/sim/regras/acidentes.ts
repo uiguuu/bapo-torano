@@ -19,7 +19,7 @@ export function sofrerAcidente(m: Mundo, p: Pessoa): boolean {
     p.tAcidente = m.t;
     if (m.rng.chance(ACIDENTE.chanceTropecar * (1.35 - p.agilidade * 0.6))) { tropecar(m, p, cadeira?.autor ?? -1); return true; }
   }
-  return !!m.planta.relevo && errarODegrau(m, p);
+  return errarODegrau(m, p);
 }
 
 /** Só olha quem está por perto, na mesma ordem da lista toda. */
@@ -34,7 +34,7 @@ function alguemNoCaminho(m: Mundo, p: Pessoa): boolean {
 
 /** Correndo na escada, uma hora o pé erra. */
 function errarODegrau(m: Mundo, p: Pessoa): boolean {
-  const s = m.planta.relevo!.inclinacao(p.x, p.z), desce = -(p.vx * s.x + p.vz * s.z);
+  const s = m.planta.relevo.inclinacao(p.x, p.z), desce = -(p.vx * s.x + p.vz * s.z);
   if (hyp(s.x, s.z) < LADEIRA.ingreme || !m.rng.chance(LADEIRA.tropeco * (desce > 0 ? 1 : 0.4) * (1.35 - p.agilidade * 0.6) * DT)) return false;
   p.tAcidente = m.t; tropecar(m, p, -1);
   return true;

@@ -108,7 +108,7 @@ export class Palco {
   }
   private vestir(m: Mundo): void {
     if (this.gente) { this.cena.remove(this.gente.grupo); this.gente.descartar(); }
-    this.gente = new Personagens(m.pessoas.length + (m.planta.relevo ? QUANTOS_BOMBEIROS : 0), this._modelo); this.cena.add(this.gente.grupo);
+    this.gente = new Personagens(m.pessoas.length + QUANTOS_BOMBEIROS, this._modelo); this.cena.add(this.gente.grupo);
     this.gente.novaRodada(m);
   }
 

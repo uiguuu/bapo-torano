@@ -17,7 +17,7 @@ import { testemunhar } from './testemunhas.ts';
 /** Golpes, arremessos e o que eles fazem com quem recebe. */
 
 export function violencia(m: Mundo, x: number, z: number, autor: number, vitima: number): void {
-  if (m.fase === 'fim' && m.planta.relevo) return; // carro que ainda bate num carro quebrado não reabre a rodada
+  if (m.fase === 'fim') return; // carro que ainda bate num carro quebrado não reabre a rodada
   m.tViolencia = m.t; m.anotarViolencia(x, z);
   if (m.fase !== 'confusao') { m.fase = 'confusao'; m.tFim = -1; }
   testemunhar(m, x, z, autor, vitima);

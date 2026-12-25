@@ -15,7 +15,7 @@ import { cansar } from './ritmo.ts';
  */
 export function machucar(m: Mundo, v: Pessoa, dano: number, causa: CausaDano, autor: number): boolean {
   if (!vivo(v) || v.estado === 'desmaiado') return false;
-  if (dano <= 0 || (m.fase === 'fim' && m.planta.relevo)) return true; // resultado fechado: ninguém se machuca mais
+  if (dano <= 0 || m.fase === 'fim') return true; // resultado fechado: ninguém se machuca mais
   dano *= m.ajustes.fragilidade;
   const antes = v.vida, real = Math.min(dano, antes);
   v.vida -= dano;
@@ -58,7 +58,7 @@ function morrer(m: Mundo, v: Pessoa, causa: CausaDano, autor: number): void {
 function sairDeAcao(m: Mundo, v: Pessoa, autor: number): void {
   v.vida = 0; v.alvo = -1; v.ofensa = null; v.olhando = -1; v.gesto = 'nada'; v.tAbaixar = v.tDefender = -1;
   levantar(m, v); largar(m, v);
-  if (m.planta.bairro) for (const o of m.objetos) if (o.reserva === v.id) o.reserva = -1; // ia arrumar alguma coisa quando entrou na briga
+  for (const o of m.objetos) if (o.reserva === v.id) o.reserva = -1; // ia arrumar alguma coisa quando entrou na briga
   for (const p of m.pessoas) {
     if (p.alvo !== v.id) continue;
     p.rancor.delete(v.id);

@@ -54,7 +54,7 @@ export function choque(m: Mundo, c: Carro, nx: number, nz: number, dentro: numbe
   if (k < 1.2) return;
   c.dano += k * k;
   // Preso num canto, o carro treme contra a parede: uma pancada só para quem conta e para quem ouve.
-  if (!m.planta.relevo || m.t - c.tBatida > 0.3) { c.tBatida = m.t; m.evento('colidiu', c.autor, -1, { x: c.x - nx * C.raio, y: c.y + 0.7, z: c.z - nz * C.raio, forca: k, credito: c.autor }); }
+  if (m.t - c.tBatida > 0.3) { c.tBatida = m.t; m.evento('colidiu', c.autor, -1, { x: c.x - nx * C.raio, y: c.y + 0.7, z: c.z - nz * C.raio, forca: k, credito: c.autor }); }
   violencia(m, c.x, c.z, c.autor, -1);
   if (k > C.capota && c.vtomb === 0) capotar(m, c, k, alavanca);
 }

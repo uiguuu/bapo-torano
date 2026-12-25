@@ -61,5 +61,5 @@ export function empurrar(m: Mundo, p: Pessoa, dx: number, dz: number, forca: num
 
 /** Quem empurrou esta pessoa agora há pouco, ou -1. */
 export const empurradaPor = (m: Mundo, p: Pessoa) => (m.t - p.tEmpurrao < 1.2 || aindaNoChao(m, p) ? p.empurradoPor : -1);
-/** Na ladeira, quem foi jogado e ainda não levantou continua ali por causa de quem jogou, mesmo que o carro demore a chegar. */
-const aindaNoChao = (m: Mundo, p: Pessoa) => !!m.planta.relevo && (p.estado === 'caido' || p.estado === 'desmaiado') && m.t - p.tEstado - p.tEmpurrao < 1.2;
+/** Quem foi jogado e ainda não levantou continua ali por causa de quem jogou, mesmo que o carro demore a chegar. */
+const aindaNoChao = (m: Mundo, p: Pessoa) => (p.estado === 'caido' || p.estado === 'desmaiado') && m.t - p.tEstado - p.tEmpurrao < 1.2;

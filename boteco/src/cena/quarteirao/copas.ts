@@ -20,11 +20,11 @@ export class Copas {
   private pecas: { x: number; z: number; fundo: number; raio: number; mat: T.MeshStandardMaterial; malha: T.Mesh; pe: T.Vector3; vai: number; vel: number }[] = [];
   private vistas = new Map<number, number>(); private t = 0;
 
-  constructor(fixos: readonly Ret[], relevo: Relevo | null = null) {
+  constructor(fixos: readonly Ret[], relevo: Relevo) {
     for (const r of fixos) {
       const a = ALTOS[r.nome]; if (!a) continue;
       const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }), pe = new T.Vector3((r.x0 + r.x1) / 2, r.base ?? 0, (r.z0 + r.z1) / 2), corpo = malha(pintarMoveis([r], new Set(), relevo).translate(-pe.x, -pe.y, -pe.z), mat), h = (r.base ?? 0) + a.altura - 0.8; // 0,8 é o meio do corpo de quem passa
-      corpo.position.copy(pe); this.pecas.push({ pe, vai: 0, vel: 0, fundo: relevo ? (r.z0 + r.z1) / 2 + 0.3 : Infinity, x: (r.x0 + r.x1) / 2 + DESVIO_POR_ALTURA.x * h, z: (r.z0 + r.z1) / 2 + DESVIO_POR_ALTURA.z * h, raio: a.raio, mat, malha: corpo }); this.grupo.add(corpo);
+      corpo.position.copy(pe); this.pecas.push({ pe, vai: 0, vel: 0, fundo: (r.z0 + r.z1) / 2 + 0.3, x: (r.x0 + r.x1) / 2 + DESVIO_POR_ALTURA.x * h, z: (r.z0 + r.z1) / 2 + DESVIO_POR_ALTURA.z * h, raio: a.raio, mat, malha: corpo }); this.grupo.add(corpo);
     }
   }
   /** Explosão por perto verga a copa para longe e ela volta balançando, presa pelo pé. */

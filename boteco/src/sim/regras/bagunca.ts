@@ -16,7 +16,8 @@ export function creditar(m: Mundo, autor: number, feito: Feito, vitima = -1): vo
   const b = m.pessoas[autor].bagunca;
   b.feitos[feito]++;
   if (vitima >= 0) b.vitimas.add(vitima);
-  if (m.planta.relevo) { const p = m.pessoas[vitima >= 0 ? vitima : autor]; m.evento('pontuou', autor, vitima, { x: p.x, z: p.z, feito, credito: autor }); }
+  const p = m.pessoas[vitima >= 0 ? vitima : autor];
+  m.evento('pontuou', autor, vitima, { x: p.x, z: p.z, feito, credito: autor });
 }
 
 export function creditarDano(m: Mundo, autor: number, vitima: number, dano: number): void {

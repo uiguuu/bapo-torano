@@ -31,7 +31,7 @@ export const TIRO = {
 export function armar(m: Mundo): void {
   const lugares = new Map<number, number>(); let armados = 0;
   for (const p of [...m.pessoas].sort((a, b) => b.pavio - a.pavio || a.id - b.id)) {
-    const onde = m.planta.bairro!.regiaoEm(p.x, p.z), aqui = lugares.get(onde) ?? 0; if (armados >= TIRO.armados) return;
+    const onde = m.planta.bairro.regiaoEm(p.x, p.z), aqui = lugares.get(onde) ?? 0; if (armados >= TIRO.armados) return;
     if (p.papel === 'atendente' || p.rodas.dona >= 0 || aqui >= TIRO.porLugar) continue;
     lugares.set(onde, aqui + 1); armados++; p.balas = TIRO.balas;
   }

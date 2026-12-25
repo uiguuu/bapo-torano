@@ -53,10 +53,9 @@ export class Grade {
         if (x > r.x0 - FOLGA && x < r.x1 + FOLGA && z > r.z0 - FOLGA && z < r.z1 + FOLGA) this.fixo[k * nx + i] = 1;
       }
     this.vago = Float32Array.from(this.fixo, (f) => (f ? 0 : 1));
-    if (planta.bairro) this.chao = pesarChao(planta.bairro, lim, nx, N);
-    if (planta.bairro && N > GRANDE) this.longa = new Busca(nx, nz);
-    const { relevo } = planta;
-    if (relevo) this.degrau = Uint8Array.from({ length: N }, (_, i) => { const s = relevo.inclinacao(lim.x0 + ((i % nx) + 0.5) * C, lim.z0 + (Math.floor(i / nx) + 0.5) * C); return hyp(s.x, s.z) >= LADEIRA.ingreme ? 1 : 0; });
+    this.chao = pesarChao(planta.bairro, lim, nx, N);
+    if (N > GRANDE) this.longa = new Busca(nx, nz);
+    this.degrau = Uint8Array.from({ length: N }, (_, i) => { const s = planta.relevo.inclinacao(lim.x0 + ((i % nx) + 0.5) * C, lim.z0 + (Math.floor(i / nx) + 0.5) * C); return hyp(s.x, s.z) >= LADEIRA.ingreme ? 1 : 0; });
   }
 
   /** Fecha as células em volta de um retângulo. */
@@ -74,7 +73,7 @@ export class Grade {
     for (const b of botijoes) if (b.estado !== 'explodiu') this.fechar({ x0: b.x - 0.15, x1: b.x + 0.15, z0: b.z - 0.15, z1: b.z + 0.15 });
     for (const o of objetos) {
       if (o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada' || o.tipo === 'garrafa') continue;
-      // No quarteirão, entre duas pessoas sentadas de costas só passa quem tem espaço para o corpo.
+      // Entre duas pessoas sentadas de costas só passa quem tem espaço para o corpo.
       const r = o.raio + (o.tipo === 'mesa' ? 0.2 : this.chao && o.ocupante >= 0 ? BAIRRO.folgaDeSentado : 0.18);
       const i0 = Math.max(0, Math.floor((o.x - r - lim.x0) / C)), i1 = Math.min(nx - 1, Math.floor((o.x + r - lim.x0) / C));
       const k0 = Math.max(0, Math.floor((o.z - r - lim.z0) / C)), k1 = Math.min(nz - 1, Math.floor((o.z + r - lim.z0) / C));

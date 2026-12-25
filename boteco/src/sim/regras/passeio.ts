@@ -40,14 +40,14 @@ const centro = (b: Bairro, i: number) => { const g = b.regioes[i], a = g.areas[0
 
 /** Cadeira de pé, sem dono, em mesa de pé, com gente que não está brigando por perto. */
 function cadeiraLivre(m: Mundo, regiao: number, p: Pessoa): Objeto | null {
-  const b = m.planta.bairro!, livres = m.objetos.filter((c) => c.tipo === 'cadeira' && c.estado === 'pe' && c.ocupante < 0 && c.reserva < 0 && m.objetos[c.mesa].estado === 'pe' && b.regiaoEm(c.x, c.z) === regiao
+  const b = m.planta.bairro, livres = m.objetos.filter((c) => c.tipo === 'cadeira' && c.estado === 'pe' && c.ocupante < 0 && c.reserva < 0 && m.objetos[c.mesa].estado === 'pe' && b.regiaoEm(c.x, c.z) === regiao
     && !m.pessoas.some((q) => q !== p && q.cadeira === c.id));
   return livres.length ? m.rng.um(livres) : null;
 }
 
 /** De vez em quando um cliente paga a conta e vira passante. */
 export function clienteVaiEmbora(m: Mundo, p: Pessoa): boolean {
-  if (!m.planta.bairro || !m.rng.chance(BAIRRO.clienteSai)) return false;
+  if (!m.rng.chance(BAIRRO.clienteSai)) return false;
   levantar(m, p);
   p.papel = 'morador'; p.salao = -1; p.mesa = p.cadeira = -1; p.passoRotina = 50;
   return true;

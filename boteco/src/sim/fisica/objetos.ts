@@ -13,9 +13,6 @@ import { angulo, hyp } from '../util.ts';
 import { colidirFixos } from './fixos.ts';
 import { preso, resgatar } from './resgate.ts';
 
-/** Nos mapas planos um objeto bate em qualquer móvel fixo, como sempre foi; com relevo, só nos que chegam à altura dele. */
-const alturaDe = (m: Mundo, o: Objeto) => (m.planta.relevo ? o.y : 0);
-
 export function moverObjetos(m: Mundo): void {
   for (const o of m.objetos) {
     if (o.estado === 'quebrada') continue;
@@ -33,12 +30,10 @@ function segurar(m: Mundo, o: Objeto): void {
 
 function repousar(m: Mundo, o: Objeto): void {
   o.tomb += ((o.estado === 'caida' ? 1 : 0) - o.tomb) * Math.min(1, DT * 9);
-  if (o.tipo === 'garrafa') { // garrafa acompanha a mesa; no quarteirão, acompanharMesas cuida disso no fim do passo
-    if (!m.planta.bairro && o.mesa >= 0 && m.objetos[o.mesa].estado === 'pe') { const mesa = m.objetos[o.mesa]; o.x += mesa.x - mesa.px; o.z += mesa.z - mesa.pz; }
-    return;
-  }
-  if (m.planta.relevo && o.estado === 'caida') escorrer(m, o);
-  if (o.vx === 0 && o.vz === 0 && (!m.planta.relevo || (o.x === o.px && o.z === o.pz && (!m.planta.assenta || Math.abs(o.y - m.chao(o.x, o.z)) < 0.12)))) return; // empurrado por outro móvel, ainda precisa achar o chão
+  if (o.tipo === 'garrafa') return; // acompanha a mesa: acompanharMesas cuida disso no fim do passo
+  if (o.estado === 'caida') escorrer(m, o);
+  // Empurrado por outro móvel, ainda precisa achar o chão.
+  if (o.vx === 0 && o.vz === 0 && o.x === o.px && o.z === o.pz && (!m.planta.assenta || Math.abs(o.y - m.chao(o.x, o.z)) < 0.12)) return;
   if (o.ocupante >= 0) { o.vx = o.vz = 0; return; }
   o.x += o.vx * DT; o.z += o.vz * DT;
   const f = expo(-(o.tipo === 'mesa' ? 6 : 5) * DT);
@@ -46,13 +41,13 @@ function repousar(m: Mundo, o: Objeto): void {
   if (hyp(o.vx, o.vz) < 0.04) o.vx = o.vz = 0;
   if (m.vidros.length) objetoNoVidro(m, o);
   objetoNoBotijao(m, o);
-  colidirFixos(m.planta, o, alturaDe(m, o));
-  if (m.planta.relevo) assentar(m, o);
+  colidirFixos(m.planta, o, o.y);
+  assentar(m, o);
 }
 
 /** Móvel caído na escada vai descendo. */
 function escorrer(m: Mundo, o: Objeto): void {
-  const s = m.planta.relevo!.inclinacao(o.x, o.z); if (hyp(s.x, s.z) < LADEIRA.ingreme) return;
+  const s = m.planta.relevo.inclinacao(o.x, o.z); if (hyp(s.x, s.z) < LADEIRA.ingreme) return;
   o.vx -= s.x * FISICA.gravidade * LADEIRA.puxa * DT; o.vz -= s.z * FISICA.gravidade * LADEIRA.puxa * DT;
 }
 /** Acompanha o chão, ou cai se passou da beirada. */
@@ -96,7 +91,7 @@ function separarMoveis(m: Mundo): void {
       const d = Math.sqrt(d2), s = rr - d, nx = dx / d, nz = dz / d;
       const fa = a.ocupante >= 0 ? 0 : a.tipo === 'mesa' && b.tipo !== 'mesa' ? 0.1 : 0.5, fb = b.ocupante >= 0 ? 0 : 1 - fa;
       a.x -= nx * s * fa; a.z -= nz * s * fa; b.x += nx * s * fb; b.z += nz * s * fb;
-      colidirFixos(m.planta, a, alturaDe(m, a)); colidirFixos(m.planta, b, alturaDe(m, b));
+      colidirFixos(m.planta, a, a.y); colidirFixos(m.planta, b, b.y);
     }
   }
 }
@@ -158,7 +153,7 @@ function acertarFixo(m: Mundo, o: Objeto): boolean {
       o.y = fixo.h; o.vy = 1.2; o.vx += f * (fixo.cai?.x ?? 0); o.vz += f * (fixo.cai?.z ?? 1); bateu = true;
       // Em cima de um muro na borda, o empurrão para fora e a borda se anulavam, e a cadeira quicava para sempre sem deixar a rodada acabar. Desde a versão 7 ela desce para dentro do mapa.
       if (o.tVoo > 4) { const dx = (l.x0 + l.x1) / 2 - o.x, dz = (l.z0 + l.z1) / 2 - o.z, d = hyp(dx, dz) || 1; o.vx = (dx / d) * 2; o.vz = (dz / d) * 2; }
-    } else { colidirFixos(m.planta, o, alturaDe(m, o)); bateu = o.x !== xa || o.z !== za; }
+    } else { colidirFixos(m.planta, o, o.y); bateu = o.x !== xa || o.z !== za; }
   }
   if (o.x < l.x0 + o.raio || o.x > l.x1 - o.raio || o.z < l.z0 + o.raio || o.z > l.z1 - o.raio) { colidirFixos(m.planta, o); bateu = true; }
   if (bateu) o.giro *= -0.6;

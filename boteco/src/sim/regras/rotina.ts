@@ -26,7 +26,7 @@ export function voltar(m: Mundo, p: Pessoa): void {
 
 function acharLugar(m: Mundo, p: Pessoa): Objeto | null {
   let melhor: Objeto | null = null, nota = 1e9;
-  const daqui = m.planta.bairro ? m.salao(p).mesas.length : Infinity; // cliente do bar não vai sentar na padaria
+  const daqui = m.salao(p).mesas.length; // cliente do bar não vai sentar na padaria
   for (const c of m.objetos) {
     if (c.mesa >= daqui) continue;
     if (c.tipo !== 'cadeira' || (c.estado !== 'pe' && c.estado !== 'caida') || c.ocupante >= 0 || (c.reserva >= 0 && c.reserva !== p.id)) continue;
@@ -55,11 +55,11 @@ export function andar(m: Mundo, p: Pessoa): void {
     if (c.ocupante >= 0 || c.estado === 'mao' || c.estado === 'voando' || c.estado === 'quebrada') return voltar(m, p);
     p.destX = c.x; p.destZ = c.z;
   }
-  if (m.planta.bairro && p.emperros >= BAIRRO.desiste && p.aoChegar !== 'incidente') return desistir(m, p);
+  if (p.emperros >= BAIRRO.desiste && p.aoChegar !== 'incidente') return desistir(m, p);
   if (p.aoChegar === 'carro' && !aindaEspera(m, p)) return desistir(m, p); // saiu sem ele, ou pegou fogo
   const chegou = irPara(m, p, p.destX, p.destZ, velocidade(p), senta ? 0.62 : p.aoChegar === 'arrumar' || p.aoChegar === 'rodas' ? 0.95 : 0.25);
-  if (!chegou && p.tEstado < (m.planta.bairro ? BAIRRO.paciencia : 16)) return;
-  if (!chegou) { if (m.planta.bairro) return desistir(m, p); p.aoChegar = 'ficar'; m.estado(p, 'parado'); p.tRotina = 1; return; }
+  if (!chegou && p.tEstado < BAIRRO.paciencia) return;
+  if (!chegou) return desistir(m, p);
   if (c) {
     if (c.estado === 'caida') { p.quer = c.id; m.olhar(p, c.x, c.z); m.estado(p, 'arrumando', 0.6); return; }
     return sentar(m, p, c);
@@ -134,12 +134,11 @@ function procurarBagunca(m: Mundo, p: Pessoa): boolean {
   let alvo: Objeto | null = null, md = 1e9;
   for (const o of m.objetos) {
     if ((o.tipo !== 'mesa' && o.tipo !== 'cadeira') || o.estado !== 'caida' || (o.reserva >= 0 && o.reserva !== p.id)) continue;
-    if (m.planta.bairro && m.planta.bairro.regiaoEm(o.x, o.z) !== p.regiao) continue; // cada um arruma onde está
+    if (m.planta.bairro.regiaoEm(o.x, o.z) !== p.regiao) continue; // cada um arruma onde está
     const d = dist(o, p) - (o.tipo === 'mesa' ? 3 : 0);
     if (d < md) { md = d; alvo = o; }
   }
   if (alvo) { p.quer = alvo.id; alvo.reserva = p.id; mandar(m, p, alvo.x, alvo.z, 0, 'arrumar'); return true; }
-  if (p.papel === 'dono' && !m.planta.bairro) m.sujou = false;
   return false;
 }
 
@@ -207,13 +206,13 @@ function comoAmbulante(m: Mundo, p: Pessoa): void {
 
 /** Vizinho de passagem: fica um pouco e segue para outro canto do bairro. */
 function comoMorador(m: Mundo, p: Pessoa): void {
-  const b = m.planta.bairro!, d = querSair(m, p) ? proximoDestino(m, p, b) : null;
+  const b = m.planta.bairro, d = querSair(m, p) ? proximoDestino(m, p, b) : null;
   if (!d) return gesto(p, m.rng.um(p.parada >= 0 ? b.paradas[p.parada].gestos : (['beber', 'falar', 'rir'] as const)), 1.5);
   if (!('cadeira' in d)) return mandar(m, p, d.x, d.z, d.dir, 'ficar');
   mandar(m, p, d.cadeira.x, d.cadeira.z, 0, 'sentar'); p.cadeira = d.cadeira.id;
 }
 
 function comoAtendente(m: Mundo, p: Pessoa): void {
-  if (m.rng.chance(0.45) || hyp(p.x - p.destX, p.z - p.destZ) > 0.6) { const q = postoDaEquipe(m, p, m.planta.bairro!); return mandar(m, p, q.x, q.z, q.dir, 'ficar'); }
+  if (m.rng.chance(0.45) || hyp(p.x - p.destX, p.z - p.destZ) > 0.6) { const q = postoDaEquipe(m, p, m.planta.bairro); return mandar(m, p, q.x, q.z, q.dir, 'ficar'); }
   gesto(p, m.rng.um(['servir', 'limpar', 'falar'] as const), 1.6);
 }

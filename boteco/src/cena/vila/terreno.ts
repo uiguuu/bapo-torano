@@ -28,7 +28,7 @@ const PISOS: Piso[] = [
 ];
 
 export function criarTerreno(p: Planta): T.Group {
-  const g = new T.Group(), m = new Molde(), alt = p.relevo!.altura, E = ESCADA1, F = ESCADA2;
+  const g = new T.Group(), m = new Molde(), alt = p.relevo.altura, E = ESCADA1, F = ESCADA2;
   for (const [q, tex] of PISOS) g.add(piso(q, alt, tex(q)));
   const cx = (X0 + X1) / 2, w = X1 - X0, cz = (Z0 + Z1) / 2, d = Z1 - Z0;
   m.macia('#5a3a2a', w + 0.9, 0.6, d + 0.9, 0.12, cx, -0.66, cz).caixa('#7a5138', w + 0.4, 0.1, d + 0.4, cx, -0.34, cz).caixa(TERRA, w, 0.38, d, cx, -0.21, cz);
@@ -41,7 +41,7 @@ export function criarTerreno(p: Planta): T.Group {
 
 /** Asfalto um dedo abaixo da calçada, guias, faixa tracejada, faixas de pedestre e setas. */
 function avenida(m: Molde, p: Planta, alt: Altura, r: { z0: number; z1: number }, x0: number, x1: number): void {
-  const reto = (q: Limite, cor: string, folga: number) => m.por(bloco(q, alt, FUNDO, folga), cor), meio = r.z0 + 3.67, faixas = p.bairro!.faixas.filter((f) => f.z0 === r.z0), livre = (x: number) => !faixas.some((f) => x > f.x0 - 1 && x < f.x1 + 1);
+  const reto = (q: Limite, cor: string, folga: number) => m.por(bloco(q, alt, FUNDO, folga), cor), meio = r.z0 + 3.67, faixas = p.bairro.faixas.filter((f) => f.z0 === r.z0), livre = (x: number) => !faixas.some((f) => x > f.x0 - 1 && x < f.x1 + 1);
   for (const q of lances(a(x0, x1, r.z0, r.z1))) reto(q, ASFALTO, 0.003);
   for (const z of [r.z0, r.z1]) for (const q of lances(a(x0, x1, z - 0.09, z + 0.09))) reto(q, GUIA, 0.03);
   const pinta = (u0: number, u1: number, z0: number, z1: number, cor: string) => m.por(bloco(a(u0, u1, z0, z1), alt, alt((u0 + u1) / 2, z0) - 0.2, 0.012), cor);

@@ -35,7 +35,7 @@ export function rodasParaBuscar(m: Mundo, p: Pessoa): Rodado | null {
   if (rodas.cuida >= 0 && rodas.empurra < 0) { const r = m.rodados[rodas.cuida]; return r.ocupante >= 0 && r.empurrador < 0 && calmo(m.pessoas[r.ocupante]) ? r : null; }
   if (rodas.empurra >= 0) { const r = m.rodados[rodas.empurra]; if (r.tipo === 'carrinho' && m.rng.chance(0.18)) soltar(m, r); return null; }
   if (p.papel !== 'morador' || !m.rng.chance(0.12)) return null;
-  return m.rodados.find((q) => q.tipo === 'carrinho' && q.empurrador < 0 && dist(q, p) < 7 && m.planta.bairro!.regiaoEm(q.x, q.z) === p.regiao) ?? null;
+  return m.rodados.find((q) => q.tipo === 'carrinho' && q.empurrador < 0 && dist(q, p) < 7 && m.planta.bairro.regiaoEm(q.x, q.z) === p.regiao) ?? null;
 }
 /** Chegou perto do que foi buscar: endireita e senta ou pega no guidão. */
 export function pegarRodas(m: Mundo, p: Pessoa): void {

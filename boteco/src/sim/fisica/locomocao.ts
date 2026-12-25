@@ -7,7 +7,7 @@ import { angulo, hyp, lim } from '../util.ts';
 
 /** Subir rampa e escada é mais devagar; descer não muda. */
 function folegoDaSubida(m: Mundo, p: Pessoa, dx: number, dz: number): number {
-  const s = m.planta.relevo!.inclinacao(p.x, p.z), sobe = s.x * dx + s.z * dz;
+  const s = m.planta.relevo.inclinacao(p.x, p.z), sobe = s.x * dx + s.z * dz;
   return sobe > 0 ? 1 / (1 + sobe * LADEIRA.subida * 2) : 1;
 }
 
@@ -19,8 +19,8 @@ export function irPara(m: Mundo, p: Pessoa, x: number, z: number, vel: number, t
   p.tRota -= DT;
   if (p.tRota <= 0 || hyp(x - p.rx, z - p.rz) > 0.7) {
     const pressa = vel > 2;
-    // No quarteirão os caminhos são compridos: se o atual ainda serve, não calcula outro.
-    if (!m.planta.bairro || p.iRota >= p.rota.length || hyp(x - p.rx, z - p.rz) > 0.05 || !m.grade.serve(p.x, p.z, p.rota, p.iRota)) {
+    // Os caminhos são compridos: se o atual ainda serve, não calcula outro.
+    if (p.iRota >= p.rota.length || hyp(x - p.rx, z - p.rz) > 0.05 || !m.grade.serve(p.x, p.z, p.rota, p.iRota)) {
       p.rota = m.grade.visada(p.x, p.z, x, z, pressa, rodas) ? [] : m.grade.caminho(p.x, p.z, x, z, pressa, rodas);
       p.iRota = 0;
     }
@@ -46,15 +46,13 @@ export function irPara(m: Mundo, p: Pessoa, x: number, z: number, vel: number, t
     if (frente > 0.55) lado += ((qx * dz - qz * dx > 0 ? -1 : 1) * (1.0 - qd)) * 1.3;
   }
   // Preso por muito tempo: escolhe um lado e tenta de novo.
-  // Nas versões anteriores a conta dava sempre zero e todo mundo andava em zigue-zague. Os mapas antigos ficam assim para não mudar rodada nenhuma.
-  const andou = m.planta.relevo ? hyp(p.mx, p.mz) : 0;
-  if (andou < vel * DT * 0.25) p.tPreso += DT; else p.tPreso = Math.max(0, p.tPreso - DT * 2);
-  if (m.planta.relevo) semAvancar(m, p);
-  if (p.tPreso > 0.7) { p.tPreso = 0; p.desvio = (m.rng.chance(0.5) ? 1 : -1) * 0.5; p.tRota = 0; p.emperros++; if (m.planta.bairro) p.rota = []; }
+  if (hyp(p.mx, p.mz) < vel * DT * 0.25) p.tPreso += DT; else p.tPreso = Math.max(0, p.tPreso - DT * 2);
+  semAvancar(m, p);
+  if (p.tPreso > 0.7) { p.tPreso = 0; p.desvio = (m.rng.chance(0.5) ? 1 : -1) * 0.5; p.tRota = 0; p.emperros++; p.rota = []; }
   if (p.desvio !== 0) { lado += Math.sign(p.desvio) * 1.4; p.desvio -= Math.sign(p.desvio) * DT; if (Math.abs(p.desvio) < DT * 1.5) p.desvio = 0; }
   lado = lim(lado, -1.4, 1.4);
   const fx = dx + dz * lado, fz = dz - dx * lado, fn = hyp(fx, fz) || 1;
-  const v = (d < 0.6 && vel < 2 ? vel * 0.7 : vel) * (m.planta.relevo ? folegoDaSubida(m, p, dx, dz) : 1);
+  const v = (d < 0.6 && vel < 2 ? vel * 0.7 : vel) * folegoDaSubida(m, p, dx, dz);
   const k = Math.min(1, DT * 9);
   p.vx += ((fx / fn) * v - p.vx) * k;
   p.vz += ((fz / fn) * v - p.vz) * k;

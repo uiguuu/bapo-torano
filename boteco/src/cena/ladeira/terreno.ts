@@ -34,7 +34,7 @@ const terraBatida = (a: Limite) => concreto(a, '#d9a878', 'rgba(140,90,50,.22)')
 const cimento = (a: Limite) => concreto(a, '#b9b3aa', 'rgba(80,76,70,.35)');
 
 export function criarTerreno(p: Planta): T.Group {
-  const g = new T.Group(), m = new Molde(), alt = p.relevo!.altura, N = { z0: 4.2, z1: RUA_Z.z0 }, S = { z0: RUA_Z.z1, z1: 14.4 };
+  const g = new T.Group(), m = new Molde(), alt = p.relevo.altura, N = { z0: 4.2, z1: RUA_Z.z0 }, S = { z0: RUA_Z.z1, z1: 14.4 };
   const areas: [Limite, (a: Limite) => T.Texture][] = [
     [{ x0: X0, x1: -13, z0: -5.1, z1: 4.2 }, (a) => ladrilho(a, 0.6, ['#fbf1dc', '#e6b95c'], 'rgba(120,80,40,.25)')],
     [{ x0: -13, x1: -4, z0: Z0, z1: 4.2 }, paralelepipedo],
@@ -68,7 +68,7 @@ function rua(m: Molde, p: Planta, alt: Altura): void {
   const naRua = { x0: X0, x1: X1, z0: RUA_Z.z0, z1: RUA_Z.z1 }, reto = (a: Limite, cor: string, folga: number) => m.por(bloco(a, alt, FUNDO, folga), cor);
   for (const a of lances(naRua)) reto(a, ASFALTO, -0.035);
   for (const z of [RUA_Z.z0, RUA_Z.z1]) for (const a of lances({ x0: X0, x1: X1, z0: z - 0.09, z1: z + 0.09 })) reto(a, GUIA, 0.02);
-  const faixas = p.bairro!.faixas, livre = (x: number) => !faixas.some((f) => x > f.x0 - 1 && x < f.x1 + 1);
+  const faixas = p.bairro.faixas, livre = (x: number) => !faixas.some((f) => x > f.x0 - 1 && x < f.x1 + 1);
   const pinta = (x0: number, x1: number, z0: number, z1: number, cor: string) => m.por(bloco({ x0, x1, z0, z1 }, alt, alt((x0 + x1) / 2, z0) - 0.2, -0.024), cor);
   for (let x = LIMITE.x0 + 0.6; x < LIMITE.x1 - 1; x += 2.7) if (livre(x + 0.6) && Math.abs(x + 0.6 - DESCE.de) > 0.8 && Math.abs(x + 0.6 - DESCE.ate) > 0.8) pinta(x, x + 1.2, 10.22, 10.32, '#f5cf5b');
   for (const f of faixas) for (let x = f.x0 + 0.1; x < f.x1 - 0.2; x += 0.62) pinta(x, x + 0.36, RUA_Z.z0 + 0.25, RUA_Z.z1 - 0.25, '#f3efe4');

@@ -31,7 +31,7 @@ export const FOGO = {
 const DE_MADEIRA = new Set(['barraca', 'banca', 'estante-pao', 'gondola', 'quiosque', 'bancada', 'ponto', 'caixa', ...['altar', 'banco-igreja', 'bancada-espelho', 'bancada-oficina', 'balcao-bar', 'balcao-cafe', 'bomboniere', 'carro-alegorico', 'confessionario', 'estante-pao', 'fantasias', 'gondola', 'mesa-bolo', 'mesa-costura', 'mesa-quermesse', 'orgao', 'poltronas', 'retabulo', 'sinuca', 'sofa'].map((n) => `r:${n}`)]);
 
 export function acender(m: Mundo, x: number, z: number, autor: number, geracao = 0): boolean {
-  if (!m.planta.relevo || m.chamas.length >= FOGO.limite || m.contagem.chamas >= FOGO.porRodada || m.chamas.some((c) => hyp(c.x - x, c.z - z) < 0.8)) return false;
+  if (m.chamas.length >= FOGO.limite || m.contagem.chamas >= FOGO.porRodada || m.chamas.some((c) => hyp(c.x - x, c.z - z) < 0.8)) return false;
   m.contagem.chamas++;
   m.chamas.push({ x, y: m.chao(x, z), z, forca: 0.35, sobra: m.rng.entre(...FOGO.dura), autor, geracao, t: m.t });
   m.evento('incendio', autor, -1, { x, y: m.chao(x, z) + 0.4, z, credito: autor, forca: geracao });
@@ -39,7 +39,7 @@ export function acender(m: Mundo, x: number, z: number, autor: number, geracao =
 }
 /** Uma explosão deixou fogo para trás? Carro sempre deixa; botijão, quase sempre. */
 export function incendiar(m: Mundo, x: number, z: number, autor: number, raio: number, certo: boolean): void {
-  if (!m.planta.relevo || (!certo && !m.rng.chance(FOGO.doBotijao))) return;
+  if (!certo && !m.rng.chance(FOGO.doBotijao)) return;
   acender(m, x, z, autor);
   const q = combustivelPerto(m, x, z, raio * 0.7); if (q) acender(m, q.x, q.z, autor, 1);
 }

@@ -77,7 +77,7 @@ function levar(m: Mundo, c: Carro, p: Pessoa): void {
 
 /** Entra andando pelo canto da calçada, um pouco afastado de quem já está ali. */
 export function voltarAPe(m: Mundo, c: Carro): void {
-  const l = m.planta.limite, z0 = m.planta.bairro!.rua.z1 + (viaDe(m, c).dz ?? 0) + 0.7;
+  const l = m.planta.limite, z0 = m.planta.bairro.rua.z1 + (viaDe(m, c).dz ?? 0) + 0.7;
   for (const id of [...c.lugares]) {
     const p = m.pessoas[id]; if (p?.carona.em !== c.id) continue;
     const x = l.x0 + 0.5, z = [0, 0.7, -1.2, -1.9].map((d) => z0 + d).find((q) => !m.pessoas.some((o) => o !== p && !noAr(o) && hyp(o.x - x, o.z - q) < 0.6) && !m.planta.fixosPerto(x, q).some((r) => x > r.x0 - 0.3 && x < r.x1 + 0.3 && q > r.z0 - 0.3 && q < r.z1 + 0.3)) ?? z0;

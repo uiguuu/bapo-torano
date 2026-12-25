@@ -26,9 +26,9 @@ export function moverPessoas(m: Mundo): void {
     if (p.sentadoEm < 0 && !noAr(p)) colidirMoveis(m, p);
     vidroNoCaminho(m, p); pessoaNoBotijao(m, p);
     const batida = colidirFixos(m.planta, p, p.y);
-    if (m.planta.bairro) conterNaParede(m, p);
+    conterNaParede(m, p);
     if (batida && batida.forca > FISICA.pancadaNaParede) baterNaParede(m, p, batida);
-    if (m.planta.relevo) apoiar(m, p);
+    apoiar(m, p);
   }
 }
 
@@ -42,7 +42,6 @@ function integrar(m: Mundo, p: Pessoa): void {
   p.tEstado += DT;
   if (p.estado === 'embarcado') return; // quem leva é o carro
   if (noAr(p)) return moverNoAr(m, p);
-  if (p.y > 0 && !m.planta.relevo) { p.vy -= FISICA.gravidade * m.ajustes.gravidade * DT; p.y = Math.max(0, p.y + p.vy * DT); if (p.y === 0) p.vy = 0; } // apagou no ar
   if (p.sentadoEm >= 0) {
     const c = m.objetos[p.sentadoEm], k = Math.min(1, DT * 12);
     p.x += (c.x - p.x) * k; p.z += (c.z - p.z) * k; p.vx = p.vz = 0;
@@ -66,18 +65,18 @@ function girar(p: Pessoa): void {
 const espreme = (p: Pessoa) => p.emperros >= 2 && (p.estado === 'andando' || p.estado === 'fugindo');
 
 function separarPessoas(m: Mundo): void {
-  const ps = m.pessoas, relevo = !!m.planta.relevo;
+  const ps = m.pessoas;
   for (let i = 0; i < ps.length; i++) for (const j of m.gentePerto.perto(ps[i].x, ps[i].z)) {
     if (j <= i) continue;
     const a = ps[i], b = ps[j];
     const dx = b.x - a.x, dz = b.z - a.z, rr = a.raio + b.raio, d2 = dx * dx + dz * dz;
-    if (d2 >= rr * rr || noAr(a) || noAr(b) || (relevo && Math.abs(a.y - b.y) > ALCANCE_VERTICAL)) continue;
+    if (d2 >= rr * rr || noAr(a) || noAr(b) || Math.abs(a.y - b.y) > ALCANCE_VERTICAL) continue;
     const da = deitado(a), db = deitado(b);
     if (da && db) continue;
     const d = Math.sqrt(d2) || 0.001, nx = dx / d, nz = dz / d;
     trombar(m, a, b, nx, nz); trombar(m, b, a, -nx, -nz);
     if (da || db) continue; // passa por cima de quem está no chão
-    const s = (rr - d) * (relevo && (espreme(a) || espreme(b)) ? 0.06 : 0.5);
+    const s = (rr - d) * (espreme(a) || espreme(b) ? 0.06 : 0.5);
     const pa = a.sentadoEm >= 0 ? 0 : b.sentadoEm >= 0 ? 2 : 1, pb = b.sentadoEm >= 0 ? 0 : a.sentadoEm >= 0 ? 2 : 1;
     a.x -= nx * s * pa; a.z -= nz * s * pa; b.x += nx * s * pb; b.z += nz * s * pb;
   }

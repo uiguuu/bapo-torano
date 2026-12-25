@@ -117,25 +117,25 @@ export class Mundo {
     this.grade = new Grade(this.planta);
     this.atualizarGrade();
     this.direcao = novaDirecao(this, 0);
-    if (this.planta.bairro && this.ajustes.transito >= 0.5) { this.carros = novosCarros(this); ocuparCarros(this); }
-    this.ensaio = this.planta.relevo ? opcoes.ensaio ?? null : null;
+    if (this.ajustes.transito >= 0.5) { this.carros = novosCarros(this); ocuparCarros(this); }
+    this.ensaio = opcoes.ensaio ?? null;
     if (this.ensaio) prepararEnsaio(this, this.ensaio);
-    if (this.planta.relevo && this.ajustes.tiroteio >= 0.5) armar(this);
+    if (this.ajustes.tiroteio >= 0.5) armar(this);
   }
 
   salao(p: Pessoa): Salao { return this.planta.saloes[p.salao]; }
   /** O salão em que a pessoa está pisando, ou null na rua e nos outros comércios. */
   salaoAtual(p: Pessoa): Salao | null { return this.planta.saloes[p.regiao] ?? null; }
-  /** Segundos desde a última violência por perto. No quarteirão, a briga do bar não para a padaria. */
-  semViolenciaHa(p: Pessoa): number { return this.t - (this.planta.bairro ? this.violenciaEm[p.regiao] : this.tViolencia); }
-  anotarViolencia(x: number, z: number): void { const { bairro } = this.planta; if (bairro) this.violenciaEm[bairro.regiaoEm(x, z)] = this.t; }
+  /** Segundos desde a última violência por perto. A briga do bar não para a padaria. */
+  semViolenciaHa(p: Pessoa): number { return this.t - this.violenciaEm[p.regiao]; }
+  anotarViolencia(x: number, z: number): void { this.violenciaEm[this.planta.bairro.regiaoEm(x, z)] = this.t; }
 
   /** Altura do chão neste ponto. */
-  chao(x: number, z: number): number { return this.planta.relevo ? this.planta.relevo.altura(x, z) : 0; }
+  chao(x: number, z: number): number { return this.planta.relevo.altura(x, z); }
   /** Dá para um corpo passar em linha reta, sem parede nem vidro inteiro no meio? Não olha a altura. */
   passa(x0: number, z0: number, x1: number, z1: number): boolean { return this.planta.semParede(x0, z0, x1, z1) && !this.vidrosPerto.algum(x0, z0, x1, z1, cruza); }
   /** Dá para um braço ou um corpo chegar lá em linha reta? Vidro inteiro deixa ver, mas não deixa passar. Entre dois andares, ninguém alcança ninguém. */
-  alcanca(x0: number, z0: number, x1: number, z1: number): boolean { return (!this.planta.relevo || Math.abs(this.chao(x0, z0) - this.chao(x1, z1)) < ALCANCE_VERTICAL) && this.passa(x0, z0, x1, z1); }
+  alcanca(x0: number, z0: number, x1: number, z1: number): boolean { return Math.abs(this.chao(x0, z0) - this.chao(x1, z1)) < ALCANCE_VERTICAL && this.passa(x0, z0, x1, z1); }
   vidrosEm(x: number, z: number): readonly { i: number }[] { return this.vidrosTodos.em(x, z); }
   caminhada(de: { x: number; z: number }, ate: { x: number; z: number }): { d: number; por: { x: number; z: number } } { return this.planta.bairro.caminhada(de, ate, this.aberturas); }
   /** Uma vidraça quebrou: vira passagem para quem anda e para quem foge. */
@@ -153,7 +153,7 @@ export class Mundo {
   passo(): void {
     this.t += DT; this.tick++;
     const { bairro } = this.planta;
-    for (const p of this.pessoas) { p.mx += (p.x - p.px - p.mx) * 0.06; p.mz += (p.z - p.pz - p.mz) * 0.06; p.px = p.x; p.py = p.y; p.pz = p.z; p.pdir = p.dir; if (bairro) p.regiao = bairro.regiaoEm(p.x, p.z); }
+    for (const p of this.pessoas) { p.mx += (p.x - p.px - p.mx) * 0.06; p.mz += (p.z - p.pz - p.mz) * 0.06; p.px = p.x; p.py = p.y; p.pz = p.z; p.pdir = p.dir; p.regiao = bairro.regiaoEm(p.x, p.z); }
     for (const o of this.objetos) { o.px = o.x; o.py = o.y; o.pz = o.z; o.prot = o.rot; o.ptomb = o.tomb; }
     this.gentePerto.anotar(this.pessoas); this.moveisPerto.anotar(this.objetos, this.quantosMoveis);
     if (this.tick % 20 === 0) this.atualizarGrade();
@@ -165,13 +165,13 @@ export class Mundo {
     moverObjetos(this);
     if (this.rodados.length) moverRodados(this);
     if (this.tiros.length) moverTiros(this);
-    cuidarDosBotijoes(this); cuidarDosCarros(this); if (this.planta.assenta) subirDegraus(this); if (bairro) acompanharMesas(this);
+    cuidarDosBotijoes(this); cuidarDosCarros(this); if (this.planta.assenta) subirDegraus(this); acompanharMesas(this);
     if (this.tick % 30 === 0) this.pocas = this.pocas.filter((q) => this.t - q.t < 45);
   }
 
   evento(tipo: TipoEvento, a: number, b = -1, resto: Partial<Evento> = {}): void {
     const p = a >= 0 ? this.pessoas[a] : null, x = resto.x ?? p?.x ?? 0, z = resto.z ?? p?.z ?? 0, { bairro } = this.planta;
-    this.eventos.push({ tipo, t: this.t, a, b, c: -1, y: 1 + this.chao(x, z), regiao: bairro ? bairro.regiaoEm(x, z) : p?.regiao ?? 0, ...resto, x, z });
+    this.eventos.push({ tipo, t: this.t, a, b, c: -1, y: 1 + this.chao(x, z), regiao: bairro.regiaoEm(x, z), ...resto, x, z });
   }
   drenar(): Evento[] { const e = this.eventos; this.eventos = []; return e; }
 

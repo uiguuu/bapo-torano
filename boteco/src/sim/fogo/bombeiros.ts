@@ -42,13 +42,13 @@ const chegou = (c: Carro) => c.estado === 'parado' || c.estado === 'queimado' ||
 
 /** Se a viatura não conseguiu entrar, vêm a pé pela calçada. */
 function descer(m: Mundo, b: Brigada, c: Carro | undefined): void {
-  const l = m.planta.limite, naRua = !!c && c.estado !== 'fora' && c.x > l.x0 + 1, { calcadas } = m.planta.bairro!, borda = m.planta.vias && c ? calcadas!.reduce((a, q) => (Math.abs(q.z0 - c.z) < Math.abs(a.z0 - c.z) ? q : a)) : calcadas![0];
+  const l = m.planta.limite, naRua = !!c && c.estado !== 'fora' && c.x > l.x0 + 1, { calcadas } = m.planta.bairro, borda = m.planta.vias && c ? calcadas.reduce((a, q) => (Math.abs(q.z0 - c.z) < Math.abs(a.z0 - c.z) ? q : a)) : calcadas[0];
   b.etapa = 'trabalhando'; b.tDesceu = m.t; if (c && !naRua) { c.estado = 'fora'; c.x = c.px = -99; c.tProximo = Infinity; } else if (c?.estado === 'andando') { c.estado = 'parado'; c.vx = c.vz = 0; }
   GENTE.forEach((f, i) => {
     const perto: Ponto[] = naRua ? [-1.2, 0, 1.2, -2.4].flatMap((dx) => [{ x: c.x + dx, z: c.z + 1.35 }, { x: c.x + dx, z: c.z - 1.35 }]) : [0, 0.8, 1.6, 2.4].map((dx) => ({ x: l.x0 + 0.6 + dx, z: borda.z0 + 0.4 }));
     const q = perto.find((o) => m.grade.livre(o.x, o.z) && !m.pessoas.some((p) => dist(p, o) < 0.6)) ?? perto[i];
     const p = criarPessoa(m, m.pessoas.length, f.nome, f, { papel: 'bombeiro', salao: -1, mesa: -1, cadeira: -1, x: q.x, z: q.z, dir: 0 });
-    p.grupo = -3_000_000; p.pavio = 0.03; p.coragem = 1; p.regiao = m.planta.bairro!.regiaoEm(p.x, p.z); m.pessoas.push(p); b.jatos.push(novoJato(p.id));
+    p.grupo = -3_000_000; p.pavio = 0.03; p.coragem = 1; p.regiao = m.planta.bairro.regiaoEm(p.x, p.z); m.pessoas.push(p); b.jatos.push(novoJato(p.id));
   });
   m.evento('bombeiros', b.jatos[0].quem, b.jatos[1].quem);
 }

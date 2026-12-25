@@ -7,7 +7,7 @@ import type { Pessoa } from '../tipos.ts';
 import { dist, hyp, type Ponto } from '../util.ts';
 import { acharArma } from './armas.ts';
 import { largar, levantar } from './corpo.ts';
-import { notaDeFuga, paraLonge } from './rumo.ts';
+import { paraLonge } from './rumo.ts';
 
 /** ponto: de onde sair quando o perigo não é uma pessoa. */
 export function fugir(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
@@ -22,17 +22,10 @@ export function fugir(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
 /** Escolhe um canto longe do perseguidor, sem passar por ele. */
 function tomarRumo(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
   if (p.carona.quer >= 0) soltarReserva(m, p);
-  const q = ponto ?? m.pessoas[de], { bairro } = m.planta, melhor = bairro ? paraLonge(m, bairro, p, q) : refugioNoSalao(m, p, q);
+  const q = ponto ?? m.pessoas[de], melhor = paraLonge(m, m.planta.bairro, p, q);
   p.destX = melhor.x + m.rng.entre(-0.4, 0.4); p.destZ = melhor.z + m.rng.entre(-0.3, 0.3);
   p.alvo = -1; p.ofensa = null; p.olhando = de; p.tRota = 0; p.gesto = 'nada';
   m.estado(p, 'fugindo');
-}
-
-function refugioNoSalao(m: Mundo, p: Pessoa, q: Ponto): Ponto {
-  const { refugios } = m.salao(p);
-  let melhor = refugios[0], nota = -1e9;
-  for (const r of refugios) { const n = notaDeFuga(m, p, q, r, dist(r, p) || 1, r); if (n > nota) { nota = n; melhor = r; } }
-  return melhor;
 }
 
 export function correr(m: Mundo, p: Pessoa): void {

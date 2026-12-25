@@ -143,7 +143,7 @@ export class Personagens {
     const o = calcularPose(m, p, dir, b.passada), junto = this.poucosQuadros && !semPular(p) ? Math.max(dt, CADA) : dt, rumo = (v: number) => (dt <= 0 ? 0 : 1 - Math.exp(-v * junto)), a = rumo(o.rapidez); b.olhosAbertos = o.olhosAbertos;
     b.raiz.position.set(p.px + (p.x - p.px) * k, p.py + (p.y - p.py) * k, p.pz + (p.z - p.pz) * k);
     b.raiz.rotation.set(0, dir, 0); if (p.carona.fase === 'dentro') sentarNoCarro(m, m.carros[p.carona.em], p.carona.lugar, k, b.raiz);
-    if (b.deita > 0.05 && m.planta.relevo && p.estado !== 'voando' && p.estado !== 'carregado') b.raiz.quaternion.premultiply(PARADA.identity().slerp(this.apoio.inclinar(p.x, p.z, RAMPA), Math.min(1, b.deita))); // deitado, o corpo encosta na rampa
+    if (b.deita > 0.05 && p.estado !== 'voando' && p.estado !== 'carregado') b.raiz.quaternion.premultiply(PARADA.identity().slerp(this.apoio.inclinar(p.x, p.z, RAMPA), Math.min(1, b.deita))); // deitado, o corpo encosta na rampa
 
     const junta = (j: T.Group, x: number, z: number) => { j.rotation.x += (x - j.rotation.x) * a; j.rotation.z += (z - j.rotation.z) * a; };
     junta(b.bracoE, o.bracoE.x, o.bracoE.abre); junta(b.bracoD, o.bracoD.x, -o.bracoD.abre);
