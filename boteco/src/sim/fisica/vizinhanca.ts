@@ -1,4 +1,3 @@
-
 import type { Limite } from '../planta.ts';
 import { lim, type Ponto } from '../util.ts';
 

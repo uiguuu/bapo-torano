@@ -1,4 +1,3 @@
-
 import type { Mundo } from './mundo.ts';
 
 /**
