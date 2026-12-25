@@ -33,9 +33,9 @@ export const CONFERE: Record<Ensaio, (m: Mundo, ev: readonly Evento[]) => void> 
     assert.equal(teto.a, jogou.b); assert.ok(explodiu.carro); assert.ok(vidro.y > 3 && teto.y < vidro.y); emOrdem(ev, ['incendio', 'bombeiros']);
     const j = jogadas([...ev])[0]; assert.equal(j.autor, autor);
     for (const t of [...CADEIA, 'bombeiros']) assert.ok(j.passos.some((p) => p.tipo === t), t);
-    // Um feito por vítima: ninguém é eliminado ou apagado duas vezes, e o ponto do vidro é um por vidraça.
-    const pontos = ev.filter((e) => e.tipo === 'pontuou'), fora = pontos.filter((e) => e.feito === 'eliminacao').map((e) => e.b);
-    assert.equal(new Set(fora).size, fora.length); assert.ok(pontos.filter((e) => e.feito === 'vidro').length <= m.contagem.vidros); assert.ok(pontos.every((e) => e.a !== e.b));
+    // Um feito por vítima: ninguém é eliminado ou apagado duas vezes, e o vidro conta uma vez por vidraça.
+    const creditos = ev.filter((e) => e.tipo === 'creditou'), fora = creditos.filter((e) => e.feito === 'eliminacao').map((e) => e.b);
+    assert.equal(new Set(fora).size, fora.length); assert.ok(creditos.filter((e) => e.feito === 'vidro').length <= m.contagem.vidros); assert.ok(creditos.every((e) => e.a !== e.b));
   },
   escada(_m, ev) {
     const [jogou, queda, rolou] = emOrdem(ev, ['jogou', 'queda-alta', 'rolou']);

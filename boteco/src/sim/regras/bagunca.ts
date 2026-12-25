@@ -1,12 +1,10 @@
 import type { Mundo } from '../mundo.ts';
-import { BAGUNCA } from '../parametros.ts';
 import { aprender } from '../porrada/nivel.ts';
 import type { Feito, Pessoa } from '../tipos.ts';
 
 /**
- * Quem ganha pontos de bagunça e por quê. Os valores ficam em BAGUNCA, no parametros.ts.
- * Só pontua consequência, uma vez cada, para quem provocou. Acidente sem autor e estrago em si mesmo não valem nada.
- * Não sorteia nem muda decisões: a rodada seria igual sem o placar.
+ * O que cada um causou na rodada, para o resultado contar. Derrubar alguém também dá experiência, em porrada/nivel.ts.
+ * Só entra consequência, uma vez cada, para quem provocou. Acidente sem autor e estrago em si mesmo não contam.
  */
 
 export const novaBagunca = (): Pessoa['bagunca'] => ({
@@ -22,7 +20,7 @@ export function creditar(m: Mundo, autor: number, feito: Feito, vitima = -1): vo
   if (vitima >= 0) b.vitimas.add(vitima);
   const p = m.pessoas[vitima >= 0 ? vitima : autor];
   if (feito === 'nocaute' || feito === 'eliminacao') aprender(m.pessoas[autor], p);
-  m.evento('pontuou', autor, vitima, { x: p.x, z: p.z, feito, credito: autor });
+  m.evento('creditou', autor, vitima, { x: p.x, z: p.z, feito, credito: autor });
 }
 
 export function creditarDano(m: Mundo, autor: number, vitima: number, dano: number): void {
@@ -33,9 +31,5 @@ export function creditarDano(m: Mundo, autor: number, vitima: number, dano: numb
 
 const vale = (m: Mundo, autor: number, vitima: number) => autor >= 0 && autor !== vitima && m.fase !== 'fim';
 
-export const pontosDeDano = (p: Pessoa) => Math.floor(p.bagunca.dano / BAGUNCA.danoPorPonto);
-export function pontos(p: Pessoa): number {
-  let s = pontosDeDano(p);
-  for (const f of Object.keys(BAGUNCA.pontos) as Feito[]) s += p.bagunca.feitos[f] * BAGUNCA.pontos[f];
-  return s;
-}
+/** Quantas vezes derrubou alguém: desmaios e mortes. */
+export const derrubadas = (p: Pessoa): number => p.bagunca.feitos.nocaute + p.bagunca.feitos.eliminacao;

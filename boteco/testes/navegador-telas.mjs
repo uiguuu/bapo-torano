@@ -33,7 +33,7 @@ async function medida([l, a]) {
   for (const [bot, jan] of [['#ver-opcoes', '#opcoes'], ['#procurar', '#achar']]) { await naBarra(p, bot); if (jan === '#achar') await p.fill('#nome', 'a'); await p.waitForTimeout(60); assert.deepEqual(await sobras(p, [jan, ...botoes]), [], `${jan} em ${onde}`); }
   await p.locator('#achados button').first().click(); await p.waitForTimeout(60); assert.deepEqual(await sobras(p, ['#ficha', ...botoes]), [], `ficha em ${onde}`); await p.keyboard.press('Escape');
   await ateOFim(p); await p.waitForTimeout(150); assert.deepEqual(await sobras(p, l < a ? ['#mural', ...PECAS] : ['#cartaz', ...TIRAS, ...PECAS]), [], `resultado em ${onde}`); assert.deepEqual(await cortados(p, '#ver-bairro, #abrir-completo'), [], onde);
-  if (l > a) for (const t of TIRAS) assert.deepEqual(await sobras(p, [`${t} canvas`, ...PECAS]), [], `selo dos pontos em ${onde}`); // a pintura inclui o selo, que passa da tira
+  if (l > a) for (const t of TIRAS) assert.deepEqual(await sobras(p, [`${t} canvas`, ...PECAS]), [], `selo do nível em ${onde}`); // a pintura inclui o selo, que passa da tira
   if (l < a) { await p.locator(TIRAS[3]).scrollIntoViewIfNeeded(); assert.ok(await p.evaluate((t) => document.querySelector(t).getBoundingClientRect().bottom <= document.getElementById('mural').getBoundingClientRect().bottom + 6, TIRAS[3]), `não dá para alcançar o quinto em ${onde}`); }
   await p.click('#abrir-completo'); assert.deepEqual(await sobras(p, ['#papelao', ...PECAS]), [], `lista completa em ${onde}`); assert.ok(await p.evaluate(() => { const f = document.getElementById('folha'); f.scrollTop = 99999; return f.scrollWidth <= f.clientWidth + 1 && f.scrollTop > 0; }), `a lista completa não rola em ${onde}`); await p.close();
 }
@@ -53,7 +53,7 @@ async function acesso() {
   await p.fill('#nomes', ''); await p.waitForTimeout(80); assert.match(await p.textContent('#nomes-aviso'), /inventados/);
   await p.focus('#iniciar'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#abertura')); await p.keyboard.press('m'); await p.click('#ver-opcoes'); assert.equal(await p.isChecked('#op-som'), false); await p.click('#ver-opcoes'); await ateOFim(p); await p.waitForTimeout(300);
   const [um, dois] = podio(136);
-  for (const [papel, nome] of [['heading', new RegExp(um.pessoa.nome)], ['button', new RegExp(`2º.*${dois.pessoa.nome}.*${dois.pontos} pontos`)], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
+  for (const [papel, nome] of [['heading', new RegExp(um.pessoa.nome)], ['button', new RegExp(`2º.*${dois.pessoa.nome}.*nível ${dois.nivel}`)], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
   await p.keyboard.press('Tab'); await p.focus(TIRAS[0]); await foto(p, 'foco-tira'); await p.focus('#mais-uma'); await foto(p, 'foco-outra'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#resumo')); const s = await semente(p); await p.keyboard.press('n'); await p.waitForTimeout(100); assert.notEqual(await semente(p), s);
   ok(`2.000 nomes colam em ${levou} ms, o teclado faz tudo e o leitor de tela lê o cartaz`); await p.close();
 }

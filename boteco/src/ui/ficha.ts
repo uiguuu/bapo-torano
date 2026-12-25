@@ -1,6 +1,6 @@
 import type { Mundo } from '../sim/mundo.ts';
 import { vivo } from '../sim/estados.ts';
-import { pontos } from '../sim/regras/bagunca.ts';
+import { NIVEL_MAXIMO } from '../sim/porrada/nivel.ts';
 import { $, botao, el } from './dom.ts';
 import { agora, comoMorreu, TEMPERAMENTO } from './textos.ts';
 
@@ -24,9 +24,10 @@ export class Ficha {
       const barra = el('meter'); barra.min = 0; barra.max = 1; barra.value = v;
       const dd = el('dd'); dd.append(barra); jeito.append(el('dt', '', nome), dd);
     }
-    jeito.append(el('dt', '', 'Bagunça'), el('dd', 'bagunca'));
+    jeito.append(el('dt', '', 'Nível'), el('dd', 'nivel'));
     const acoes = el('div', 'acoes'), dentro = el('div', 'dentro'); acoes.append(botao('Seguir', this.seguir, 'plaquinha forte'));
-    f.querySelector('.dentro')?.remove(); f.append(dentro); dentro.append(el('b', '', p.nome), fechar, el('p', 'tipo', TEMPERAMENTO[p.temperamento]), jeito, el('p', 'agora'), acoes);
+    f.querySelector('.dentro')?.remove(); f.append(dentro);
+    dentro.append(el('b', '', p.nome), fechar, el('p', 'tipo', TEMPERAMENTO[p.temperamento]), jeito, el('p', 'agora'), acoes);
     this.quadro(m);
   }
 
@@ -34,8 +35,9 @@ export class Ficha {
     if (this.id >= m.pessoas.length) return this.selecionar(-1, m); // era um bombeiro, e a rodada voltou para antes deles
     if (this.id < 0) return;
     const p = m.pessoas[this.id], morte = vivo(p) ? undefined : m.mortes.find((x) => x.quem === p.id);
-    const s = morte ? `Eliminado nesta rodada. ${comoMorreu(morte, m.pessoas)}` : agora(p, m.pessoas), b = `${pontos(p)} pts`, chave = s + b;
+    const s = morte ? `Eliminado nesta rodada. ${comoMorreu(morte, m.pessoas)}` : agora(p, m.pessoas);
+    const nivel = `${p.nivel} de ${NIVEL_MAXIMO}`, chave = s + nivel;
     if (chave === this.texto) return;
-    this.texto = chave; $('ficha').querySelector('.agora')!.textContent = s; $('ficha').querySelector('.bagunca')!.textContent = b;
+    this.texto = chave; $('ficha').querySelector('.agora')!.textContent = s; $('ficha').querySelector('.nivel')!.textContent = nivel;
   }
 }

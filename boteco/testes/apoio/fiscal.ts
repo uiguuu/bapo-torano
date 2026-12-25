@@ -13,7 +13,7 @@ export const TRAVADO = 8;
 
 export class Fiscal {
   readonly mortos = new Set<number>();
-  /** Objeto que quicou e voltou em quem jogou: acerta, mas não dá ponto. */
+  /** Objeto que quicou e voltou em quem jogou: acerta, mas não vale para ninguém. */
   emSi = 0;
   /** Quem tentou andar e ficou parado no mesmo canto. Não derruba o teste sozinho: quem chama decide quanto tolera. */
   travados: { t: number; quem: number; estado: Estado; x: number; z: number }[] = [];
@@ -107,15 +107,15 @@ export class Fiscal {
     else if (m.t - a.t > TRAVADO) { this.travados.push({ t: m.t, quem: i, estado: p.estado, x: p.x, z: p.z }); a.t = m.t; }
   }
 
-  /** Depois do fim: contas do placar, ninguém apagado e pontos congelados. */
+  /** Depois do fim: contas do placar, ninguém apagado e níveis congelados. */
   final(limite: number): void {
     const { m, mortos } = this, ctx = () => this.ctx();
     assert.equal(m.fase, 'fim', `a rodada não terminou em ${limite} s (${ctx()})`);
     assert.ok(m.pessoas.every((p) => p.estado !== 'desmaiado'), `alguém ficou apagado no fim (${ctx()})`);
     assert.equal(m.mortes.length, mortos.size); assert.equal(m.contagem.mortes, mortos.size);
     const c = classificar(m.pessoas, m.mortes);
-    assert.equal(c.ranking.length + c.semBagunca.length + c.eliminados.length, m.pessoas.length); assert.equal(c.eliminados.length, mortos.size);
-    assert.ok([...c.ranking, ...c.vencedores].every((x) => vivo(x.pessoa) && x.pontos > 0), `eliminado ou zerado no ranking (${ctx()})`);
+    assert.equal(c.ranking.length + c.semDerrubar.length + c.eliminados.length, m.pessoas.length); assert.equal(c.eliminados.length, mortos.size);
+    assert.ok([...c.ranking, ...c.vencedores].every((x) => vivo(x.pessoa) && x.derrubou > 0), `eliminado ou zerado no ranking (${ctx()})`);
     // O que as pessoas receberam de crédito confere com o que aconteceu.
     const soma = (f: 'vidro' | 'nocaute' | 'eliminacao' | 'mesa' | 'garrafa' | 'objeto') => m.pessoas.reduce((s, p) => s + p.bagunca.feitos[f], 0);
     assert.ok(m.pessoas.every((p) => p.carona.em < 0 || m.carros[p.carona.em].estado !== 'fora' || m.carros[p.carona.em].tProximo < m.t + 5), `alguém ficou fora do mapa (${ctx()})`);

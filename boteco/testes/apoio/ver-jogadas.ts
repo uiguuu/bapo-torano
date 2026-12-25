@@ -9,4 +9,4 @@ const [s = '1', perfil = 'medio', ensaio = '', ate = '480'] = process.argv.slice
 const m = criarMundo({ ...rodadaPadrao('ladeira', +s), ajustes: doPerfil(perfil as Perfil), ensaio: (ensaio || null) as Ensaio | null }), c = new Cronica();
 while (m.t < +ate && m.fase !== 'fim') { m.passo(); c.anotar(m.tick, m.drenar()); }
 console.log(`terminou em ${m.t.toFixed(0)} s, ${m.mortes.length} mortes, ${c.eventos.length} acontecimentos`);
-for (const j of jogadas(c.eventos)) console.log(`\n${titulo(j)} [${j.valor.toFixed(1)}] ${j.inicio.toFixed(1)} a ${j.fim.toFixed(1)}, por ${m.pessoas[j.autor]?.nome ?? 'ninguém'}; ${j.feridos} feridos, ${j.eliminados} eliminados, ${j.pontos} pontos\n  ${j.passos.map((p) => `${p.t.toFixed(1)} ${descrever(p, m)}`).join('\n  ')}`);
+for (const j of jogadas(c.eventos)) console.log(`\n${titulo(j)} [${j.valor.toFixed(1)}] ${j.inicio.toFixed(1)} a ${j.fim.toFixed(1)}, por ${m.pessoas[j.autor]?.nome ?? 'ninguém'}; ${j.feridos} feridos, ${j.eliminados} eliminados, ${j.creditos} créditos\n  ${j.passos.map((p) => `${p.t.toFixed(1)} ${descrever(p, m)}`).join('\n  ')}`);

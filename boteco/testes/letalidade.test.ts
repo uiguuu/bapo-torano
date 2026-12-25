@@ -59,7 +59,7 @@ test('quem morre carregando alguém solta, e quem o atacava fica livre', () => {
   andar(m, 6); assert.ok(vivo(v) && v.y === m.chao(v.x, v.z)); assert.equal(v.lancado, false); assert.equal(a.bagunca.feitos.jogado, 0, 'cair das mãos não é ser jogado');
 });
 
-test('acidente sem dono não dá pontos, mas lembra quem já tinha machucado', () => {
+test('acidente sem dono não conta para ninguém, mas lembra quem já tinha machucado', () => {
   const m = calmo(), p = m.pessoas[9];
   machucar(m, p, 60, 'cadeira', 4); p.trauma = 90; machucar(m, p, 45, 'escorregao', -1);
   assert.deepEqual([m.mortes[0].autor, m.mortes[0].quemMaisFeriu, m.mortes[0].causa], [-1, 4, 'escorregao']);

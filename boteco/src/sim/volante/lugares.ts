@@ -8,7 +8,7 @@ import { dist, type Ponto } from '../util.ts';
 
 /** Quem está em qual banco. Uma pessoa só está num carro se os dois lados concordam: o carro guarda o id no lugar, e a pessoa está no estado 'embarcado'. */
 
-/** Ligação de uma pessoa com um carro. É a mesma pessoa de sempre, com nome, vida e pontos: nada é copiado. */
+/** Ligação de uma pessoa com um carro. É a mesma pessoa de sempre, com nome, vida e nível: nada é copiado. */
 export interface Carona {
   /** Carro em que está e banco, ou -1. */ em: number; lugar: number;
   /** Carro que está indo buscar, com o banco já guardado, ou -1. */ quer: number;

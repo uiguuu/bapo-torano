@@ -8,7 +8,6 @@ import { fotografar, revelar } from '../src/sim/foto.ts';
 import type { Mundo } from '../src/sim/mundo.ts';
 import { machucar } from '../src/sim/regras/ferimentos.ts';
 import { fugir } from '../src/sim/regras/fuga.ts';
-import { pontos } from '../src/sim/regras/bagunca.ts';
 import type { Evento, Pessoa } from '../src/sim/tipos.ts';
 import { embarcar } from '../src/sim/volante/embarque.ts';
 import { aoLado, dandoAVolta, motorista } from '../src/sim/volante/lugares.ts';
@@ -74,7 +73,7 @@ test('motorista apagado ou morto ao volante: sai do banco, o carro perde a linha
 
 test('batida machuca quem está dentro, com a conta de quem causou, e nunca da própria pessoa', () => {
   const { m, ate, andar } = rua(6); ate(() => !!rodando(m)); const c = rodando(m), p = motorista(m, c)!, autor = m.pessoas.find((q) => q.carona.em < 0 && q.papel === 'morador')!; m.fase = 'confusao';
-  perderControle(m, c, autor.id, 0.8, 0, 1, 2); c.dano += 30; andar(0.1); assert.ok(p.vida < 100); assert.ok(p.feridas.get(autor.id)! > 0); assert.ok(autor.bagunca.dano > 0); assert.equal(pontos(p), 0);
+  perderControle(m, c, autor.id, 0.8, 0, 1, 2); c.dano += 30; andar(0.1); assert.ok(p.vida < 100); assert.ok(p.feridas.get(autor.id)! > 0); assert.ok(autor.bagunca.dano > 0); assert.equal(p.bagunca.dano, 0);
   const { m: n, ate: ate2 } = rua(6); ate2(() => !!rodando(n)); const d = rodando(n), eu = motorista(n, d)!; n.fase = 'confusao'; perderControle(n, d, eu.id, 0.8, 0, 1, 2); d.dano += 30; n.passo(); assert.ok(eu.vida < 100); assert.ok(n.drenar().filter((e) => e.tipo === 'ferido' && e.a === eu.id).every((e) => e.credito === -1), 'ninguém pontua por se machucar'); assert.ok(n.mortes.every((x) => x.autor !== eu.id));
 });
 

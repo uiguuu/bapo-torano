@@ -1,4 +1,4 @@
-import type { CausaDano, Feito } from './tipos.ts';
+import type { CausaDano } from './tipos.ts';
 
 /** Números que mudam o jeito da rodada. Mexa aqui antes de caçar valores nas regras. */
 
@@ -185,23 +185,4 @@ export const LETALIDADE = {
     tiro: 1, batida: 1
   } satisfies Record<CausaDano, number>,
   pesadas: new Set<CausaDano>(['cadeira', 'garrafa', 'mesa', 'parede', 'arremessado', 'explosao', 'atropelado']),
-} as const;
-
-/** Pontos do ranking. Só contam consequências; quem recebe não pontua. Regras em regras/bagunca.ts, classificação em placar.ts. */
-export const BAGUNCA = {
-  /** Um ponto a cada tanto de dano causado, somando todas as vítimas. */
-  danoPorPonto: 10,
-  /** Cada tombo entra numa linha só: queda, jogado, cadeia ou armadilha. Se apagou, vale nocaute ou eliminação no lugar. */
-  pontos: {
-    objeto: 2,      // cadeira ou garrafa arremessada que acertou alguém
-    queda: 2,       // derrubou alguém
-    jogado: 4,      // jogou um morador no chão
-    cadeia: 3,      // derrubou alguém usando o corpo de outra pessoa
-    armadilha: 3,   // alguém caiu na bebida ou na cadeira que ficou no caminho
-    mesa: 4,
-    garrafa: 1,
-    vidro: 3,       // vidraça quebrada
-    nocaute: 6,
-    eliminacao: 8,  // no lugar do nocaute, nunca os dois
-  } satisfies Record<Feito, number>,
 } as const;

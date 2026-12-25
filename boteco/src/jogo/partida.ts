@@ -104,7 +104,7 @@ export class Partida {
     return e;
   }
 
-  /** Vai para um passo da rodada, antes ou depois do atual, calado e sem repetir pontos. Volta pela foto mais próxima e refaz o resto. */
+  /** Vai para um passo da rodada, antes ou depois do atual, calado e sem contar nada duas vezes. Volta pela foto mais próxima e refaz o resto. */
   irPara(tick: number): void {
     this.destino = Math.max(0, Math.round(tick)); this.acumulado = 0;
     this.fita.aproximar(this.mundo, this.destino);

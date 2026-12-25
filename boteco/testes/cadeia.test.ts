@@ -54,5 +54,5 @@ test('depois do fim nada reabre a rodada nem mexe no placar', () => {
 
 test('a cadeia inteira já aconteceu sozinha numa rodada comum', () => {
   const m = criarMundo(rodadaPadrao('ladeira', CADEIA.semente)), c = new Cronica(); assert.equal(m.ensaio, null); while (m.fase !== 'fim') { m.passo(); c.anotar(m.tick, m.drenar()); }
-  const j = jogadas(c.eventos)[0], tipos = j.passos.map((e) => e.tipo); for (const t of CADEIA.tipos) assert.ok(tipos.includes(t), t); assert.ok(j.autor >= 0 && j.pontos > 0);
+  const j = jogadas(c.eventos)[0], tipos = j.passos.map((e) => e.tipo); for (const t of CADEIA.tipos) assert.ok(tipos.includes(t), t); assert.ok(j.autor >= 0 && j.creditos > 0);
 });

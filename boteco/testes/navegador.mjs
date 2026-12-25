@@ -76,9 +76,9 @@ const ateOFim = (p) => p.evaluate(() => {
   }
   return { fase: g.mundo.fase, mortos: mortos.size, voltou, acordou, apagados: apagados.size, tick: g.mundo.tick, ass: g.mundo.assinatura(), marcas: g.palco.marcasDeSangue };
 });
-const linhasDe = (p, lista) => p.locator(`#resumo details ${lista} li button`).evaluateAll((bs) => bs.map((b) => ({ posicao: b.querySelector('.posicao').textContent, nome: b.querySelector('.nome').textContent, pontos: Number(b.querySelector('.pontos').textContent), como: [...b.querySelectorAll('.como')].map((c) => c.textContent) })));
+const linhasDe = (p, lista) => p.locator(`#resumo details ${lista} li button`).evaluateAll((bs) => bs.map((b) => ({ posicao: b.querySelector('.posicao').textContent, nome: b.querySelector('.nome').textContent, nivel: b.querySelector('.nivel').textContent, como: [...b.querySelectorAll('.como')].map((c) => c.textContent) })));
 
-/** Cinco finais diferentes: líder eliminado, empate, ninguém pontuou, muitas mortes e uma rodada comum. */
+/** Cinco finais diferentes: líder eliminado, empate, ninguém derrubou ninguém, muitas mortes e uma rodada comum. */
 const QUASE = achar(({ c }) => c.superaramOsVivos.length > 0 && c.vencedores.length === 1, VIOLENTA), EMPATE = achar(({ c }) => c.vencedores.length === 2 && c.ranking.length >= 2), MORTES = achar(({ m }) => m.mortes.length > 5, VIOLENTA);
 async function finais() {
   const p = await pagina(1280, 720, aqui(QUASE, VIOLENTA));
@@ -88,21 +88,21 @@ async function finais() {
     const f = await ateOFim(p); await p.waitForSelector('#resumo:not([hidden])');
     assert.equal(f.fase, 'fim'); assert.equal(f.voltou, 0); assert.equal(f.apagados, 0); assert.equal(f.ass, semTela(s, f.tick, a), 'o resultado do navegador é o da simulação');
     const { c } = acabar(s, a), vivos = await linhasDe(p, '.ranking:not(.fora)'), fora = await linhasDe(p, '.fora'), titulo = await p.textContent('#resumo-t');
-    assert.deepEqual(vivos.map((l) => [l.posicao, l.nome, l.pontos]), c.ranking.map((x) => [`${x.posicao}º`, x.pessoa.nome, x.pontos]));
+    assert.deepEqual(vivos.map((l) => [l.posicao, l.nome, l.nivel]), c.ranking.map((x) => [`${x.posicao}º`, x.pessoa.nome, `Nível ${x.nivel}`]));
     assert.deepEqual(fora.map((l) => l.nome).sort(), c.eliminados.map((x) => x.pessoa.nome).sort()); assert.equal(fora.length, f.mortos);
     assert.ok(fora.every((l) => l.como[0]?.length > 3) && vivos.every((l) => l.como[0]?.length > 3));
     if (qual === 'quase') { assert.ok(c.superaramOsVivos.length); assert.match(await p.textContent('#resumo .quase'), /mas não saiu com vida/); assert.equal(titulo, c.vencedores[0].pessoa.nome); }
     if (qual === 'empate') { assert.equal(c.vencedores.length, 2); assert.match(titulo, /^Empate/); assert.deepEqual(vivos.slice(0, 2).map((l) => l.posicao), ['1º', '1º']); }
     if (qual === 'sem-briga') { assert.equal(c.vencedores.length, 0); assert.equal(await p.isVisible('#chamada'), false); }
-    console.log(`     ${qual}, rodada ${s}: ${titulo} | ${vivos[0]?.pontos ?? 0} pontos | ${f.mortos} mortes | ${f.acordou} acordaram`);
+    console.log(`     ${qual}, rodada ${s}: ${titulo} | ${vivos[0]?.nivel ?? 'ninguém'} | ${f.mortos} mortes | ${f.acordou} acordaram`);
     await p.waitForTimeout(350); await p.screenshot({ path: `${pasta}fim-${qual}.png` }); await p.click('#abrir-completo');
     if (qual === 'quase') { await p.locator('#folha').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await p.screenshot({ path: `${pasta}fim-quase-embaixo.png` }); }
     await p.click('#ver-bairro'); assert.equal(await p.isVisible('#resumo'), false); await p.click('#placar'); assert.ok(await p.isVisible('#resumo'));
   }
   ok('cinco finais: ranking, empate, sem vencedor e eliminados iguais aos da simulação; ninguém ressuscita e todo desmaiado acorda');
   await p.locator('#podio li button').first().click(); assert.ok(await p.isVisible('#ficha')); assert.equal(await p.isVisible('#resumo'), false); ok('o nome no resumo leva até o morador'); await p.click('#placar');
-  await p.click('#mais-uma'); const z = await p.evaluate(() => { const m = window.boteco.mundo; return { t: m.t, mortes: m.mortes.length, limpos: m.pessoas.every((q) => q.estado !== 'morto' && q.trauma === 0 && q.vida === 100 && q.bagunca.dano === 0 && Object.values(q.bagunca.feitos).every((v) => v === 0)), marcas: window.boteco.palco.marcasDeSangue }; });
-  assert.ok(z.t < 1 && z.limpos && z.mortes === 0 && z.marcas === 0); assert.equal(await p.isVisible('#resumo'), false); assert.equal(await p.isVisible('#placar'), false); ok('nova rodada devolve todo mundo, zera pontos e limpa o chão');
+  await p.click('#mais-uma'); const z = await p.evaluate(() => { const m = window.boteco.mundo; return { t: m.t, mortes: m.mortes.length, limpos: m.pessoas.every((q) => q.estado !== 'morto' && q.trauma === 0 && q.vida === 100 && q.bagunca.dano === 0 && q.nivel === 1 && q.experiencia === 0 && Object.values(q.bagunca.feitos).every((v) => v === 0)), marcas: window.boteco.palco.marcasDeSangue }; });
+  assert.ok(z.t < 1 && z.limpos && z.mortes === 0 && z.marcas === 0); assert.equal(await p.isVisible('#resumo'), false); assert.equal(await p.isVisible('#placar'), false); ok('nova rodada devolve todo mundo, zera os níveis e limpa o chão');
   await p.close();
 }
 

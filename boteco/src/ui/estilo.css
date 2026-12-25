@@ -106,7 +106,7 @@ body:has(:is(#opcoes, #achar):not([hidden])) #aviso-pausa { display: none; }
 #ficha .fechar { width: calc(var(--p) * 17); height: calc(var(--p) * 17); line-height: calc(var(--p) * 17); text-align: center; } #ficha .fechar:hover { background: #ecd9a8; }
 #ficha p, #ficha dl { margin: 0; grid-column: 1 / 3; } #ficha .tipo { color: var(--vermelho); }
 #ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 0 calc(var(--p) * 5); align-items: center; }
-#ficha dd { margin: 0; } #ficha .bagunca { text-align: right; }
+#ficha dd { margin: 0; } #ficha .nivel { text-align: right; }
 #ficha meter { display: block; width: 100%; height: calc(var(--p) * 7); appearance: none; border: var(--p) solid var(--tinta); border-radius: 0; background: #e2cda2; }
 #ficha meter::-webkit-meter-inner-element, #ficha meter::-webkit-meter-bar { display: block; height: 100%; border: 0; border-radius: 0; background: #e2cda2; } #ficha meter::-webkit-meter-optimum-value { border-radius: 0; background: var(--vermelho); } #ficha meter::-moz-meter-bar { border-radius: 0; background: var(--vermelho); }
 #ficha p.agora { min-height: calc(var(--p) * 39); padding-top: var(--p); }
@@ -128,7 +128,7 @@ body:has(:is(#opcoes, #achar):not([hidden])) #aviso-pausa { display: none; }
 #folha p { margin: 0 0 calc(var(--p) * 3); } #folha .quase { color: var(--vermelho); } #folha .nota { margin-top: calc(var(--p) * 5); color: #7d5d3a; }
 #folha button { width: 100%; font: inherit; } #folha button:hover { background: #ffe9a6; }
 .ranking button { display: grid; grid-template-columns: calc(var(--p) * 22) 1fr auto; gap: 0 calc(var(--p) * 4); }
-.ranking .como { grid-column: 2 / 4; color: #7d5d3a; } .em-pe .ranking .como { grid-column: 1 / 4; } .ranking .pontos { color: var(--vermelho); } .fora :is(.posicao, .nome) { color: #8a4a86; }
+.ranking .como { grid-column: 2 / 4; color: #7d5d3a; } .em-pe .ranking .como { grid-column: 1 / 4; } .ranking .nivel { color: var(--vermelho); } .fora :is(.posicao, .nome) { color: #8a4a86; }
 
 @media (min-width: 760px) { body:has(#opcoes:not([hidden])) #ficha { right: calc(var(--b) * 172 + 22px); } }
 @media (max-width: 759px), (max-height: 520px) { body:has(:is(#opcoes, #achar):not([hidden])) #ficha { display: none; } }

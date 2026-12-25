@@ -54,7 +54,7 @@ export function muro(w: number, h: number, topo: number, piso: number, aberto: b
   return c;
 }
 
-/** Etiqueta vermelha com os pontos. */
+/** Etiqueta vermelha com o nível. */
 export function selo(r: number, n: number, legenda = ''): Tela {
   const p = nova(r * 2 + 6, r * 2 + 7), e = estrela(r); pintar(p, e.gordo(2), 0, 0, PRETO); pintar(p, e, 2, 2, VERMELHO); pintar(p, estrela(r - 3), 5, 5, '#ec3a2a');
   let alto = Math.round(legenda ? r * 0.8 : r * 0.92), a: Molde; do { const g = alto / (legenda ? 26 : 18); a = mao(String(n), { altura: alto, ponta: [Math.max(2, Math.round((legenda ? 7 : 4) * g)), Math.max(2, Math.round((legenda ? 5 : 3) * g))], inclina: 0.1, espaco: 2 }); } while (a.w > r * (legenda ? 1.5 : 1.55) && alto-- > 6);

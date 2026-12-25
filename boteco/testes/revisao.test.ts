@@ -9,9 +9,9 @@ import type { Evento } from '../src/sim/tipos.ts';
 
 const RODADA: Rodada = { ...rodadaPadrao('ladeira', 5), ajustes: doPerfil('intenso') };
 const abrir = (r: Rodada, acontecer: (e: Evento) => void = () => {}) => { let chegadas = 0; const p = new Partida({ acontecer, chegar: () => { chegadas++; } }); p.comecar(r, true); return { p, chegadas: () => chegadas }; };
-const placar = (p: Partida) => JSON.stringify(classificar(p.mundo.pessoas, p.mundo.mortes).ranking.map((c) => [c.pessoa.nome, c.pontos]));
+const placar = (p: Partida) => JSON.stringify(classificar(p.mundo.pessoas, p.mundo.mortes).ranking.map((c) => [c.pessoa.nome, c.nivel, c.derrubou]));
 
-test('voltar, avançar e andar passo a passo não muda a rodada, nem repete ponto ou acontecimento', () => {
+test('voltar, avançar e andar passo a passo não muda a rodada, nem repete crédito ou acontecimento', () => {
   const reta = abrir(RODADA).p, FIM = 60 * 70;
   const marcos = new Map<number, string>();
   while (reta.mundo.tick < FIM) { reta.passo(); if (reta.mundo.tick % 100 === 0) marcos.set(reta.mundo.tick, reta.mundo.assinatura()); }

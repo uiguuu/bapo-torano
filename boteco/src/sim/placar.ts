@@ -1,36 +1,46 @@
 import { vivo } from './estados.ts';
-import { pontos } from './regras/bagunca.ts';
+import { derrubadas } from './regras/bagunca.ts';
 import type { Morte, Pessoa } from './tipos.ts';
 
-export interface Colocado { pessoa: Pessoa; pontos: number; /** Pessoas diferentes que sofreram com a bagunça. É o desempate. */ vitimas: number; posicao: number }
+export interface Colocado {
+  pessoa: Pessoa; nivel: number;
+  /** Quantas vezes derrubou alguém: o primeiro desempate. */
+  derrubou: number;
+  /** Quantas pessoas diferentes atingiu: o segundo. */
+  atingiu: number;
+  posicao: number;
+}
 export interface Placar {
-  /** Sobreviventes que pontuaram, do maior para o menor. Empate completo divide a posição. */
+  /** Sobreviventes que derrubaram alguém, do maior nível para o menor. Empate completo divide a posição. */
   ranking: Colocado[];
-  /** Todos os primeiros colocados. Vazio se ninguém sobreviveu pontuando. */
+  /** Todos os primeiros colocados. Vazio se ninguém que derrubou alguém sobreviveu. */
   vencedores: Colocado[];
-  semBagunca: Pessoa[];
-  /** Fora do ranking. Também do mais bagunceiro para o menos. */
+  /** Sobreviventes que não derrubaram ninguém. */
+  semDerrubar: Pessoa[];
+  /** Fora do ranking, na mesma ordem. */
   eliminados: (Colocado & { morte: Morte })[];
-  /** Eliminados que fizeram mais bagunça que qualquer sobrevivente. */
+  /** Eliminados que ficariam na frente de qualquer sobrevivente. */
   superaramOsVivos: Colocado[];
 }
 
-const ordem = (a: Colocado, b: Colocado) => b.pontos - a.pontos || b.vitimas - a.vitimas || a.pessoa.id - b.pessoa.id;
-const empatam = (a: Colocado, b: Colocado) => a.pontos === b.pontos && a.vitimas === b.vitimas;
+/** Menor que zero se a vem antes de b. Zero é empate mesmo. */
+const comparar = (a: Colocado, b: Colocado) => b.nivel - a.nivel || b.derrubou - a.derrubou || b.atingiu - a.atingiu;
 
 function colocar(pessoas: Pessoa[]): Colocado[] {
-  const lista = pessoas.map((p) => ({ pessoa: p, pontos: pontos(p), vitimas: p.bagunca.vitimas.size, posicao: 0 })).sort(ordem);
-  lista.forEach((c, i) => { c.posicao = i > 0 && empatam(c, lista[i - 1]) ? lista[i - 1].posicao : i + 1; });
+  const lista = pessoas.map((p) => ({ pessoa: p, nivel: p.nivel, derrubou: derrubadas(p), atingiu: p.bagunca.vitimas.size, posicao: 0 }));
+  lista.sort((a, b) => comparar(a, b) || a.pessoa.id - b.pessoa.id);
+  lista.forEach((c, i) => { c.posicao = i > 0 && !comparar(c, lista[i - 1]) ? lista[i - 1].posicao : i + 1; });
   return lista;
 }
 
-/** Classifica a rodada. Só sobrevivente disputa; pontos decidem, depois o número de vítimas, e o que sobrar é empate mesmo. */
+/**
+ * Classifica a rodada. Só sobrevivente disputa: vence o maior nível, depois quem derrubou mais, depois quem atingiu mais gente. O que sobrar é empate mesmo.
+ */
 export function classificar(pessoas: readonly Pessoa[], mortes: readonly Morte[]): Placar {
-  const vivos = colocar(pessoas.filter(vivo)), ranking = vivos.filter((c) => c.pontos > 0);
+  const vivos = colocar(pessoas.filter(vivo)), ranking = vivos.filter((c) => c.derrubou > 0);
   const eliminados = colocar(pessoas.filter((p) => !vivo(p))).map((c) => ({ ...c, morte: mortes.find((x) => x.quem === c.pessoa.id)! }));
-  const melhor = ranking[0]?.pontos ?? 0;
   return {
-    ranking, vencedores: ranking.filter((c) => c.posicao === 1), semBagunca: vivos.filter((c) => c.pontos === 0).map((c) => c.pessoa),
-    eliminados, superaramOsVivos: eliminados.filter((c) => c.pontos > melhor),
+    ranking, vencedores: ranking.filter((c) => c.posicao === 1), semDerrubar: vivos.filter((c) => !c.derrubou).map((c) => c.pessoa),
+    eliminados, superaramOsVivos: eliminados.filter((c) => c.derrubou > 0 && (!ranking.length || comparar(c, ranking[0]) < 0)),
   };
 }

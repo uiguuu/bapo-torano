@@ -1,4 +1,3 @@
-import { BAGUNCA } from '../../src/sim/parametros.ts';
 import type { Evento, TipoEvento } from '../../src/sim/tipos.ts';
 
 /**
@@ -16,8 +15,8 @@ export interface Jogada {
   /** O que levou o responsável até ali, do mais antigo ao mais novo. Só acontecimentos registrados que envolvem a mesma pessoa. */
   antes: Evento[];
   feridos: number; eliminados: number;
-  /** Pontos dados ao responsável por estes passos, sem o dano comum de cada pancada. */
-  pontos: number;
+  /** Quantos feitos foram para a conta do responsável por estes passos. */
+  creditos: number;
 }
 
 /** O que pode fazer parte de uma jogada e quanto chama atenção. */
@@ -51,7 +50,7 @@ export function jogadas(eventos: readonly Evento[]): Jogada[] {
     if (PESO[e.tipo] === undefined) continue;
     abertas = abertas.filter((j) => e.t - j.fim < ESPERA_CARRO);
     const autor = autorDe(e); let j: Jogada | null | undefined = e.tipo === 'bombeiros' || (e.tipo === 'mangueira-solta' && autor < 0) ? incendio : abertas.findLast((q) => q.autor === autor && liga(q, e));
-    if (!j) { if (e.tipo === 'bombeiros') continue; j = { autor, passos: [], inicio: e.t, fim: e.t, valor: 0, motivo: null, antes: [], feridos: 0, eliminados: 0, pontos: 0 }; todas.push(j); abertas.push(j); }
+    if (!j) { if (e.tipo === 'bombeiros') continue; j = { autor, passos: [], inicio: e.t, fim: e.t, valor: 0, motivo: null, antes: [], feridos: 0, eliminados: 0, creditos: 0 }; todas.push(j); abertas.push(j); }
     j.passos.push(e); j.fim = e.t; if (e.tipo === 'incendio' && !incendio) incendio = j;
   }
   return todas.filter((j) => new Set(j.passos.map((p) => p.tipo)).size > 1).map((j) => fechar(j, eventos)).filter((j) => j.valor >= 4).sort((a, b) => b.valor - a.valor).slice(0, MAX_LISTA);
@@ -97,10 +96,10 @@ function fechar(j: Jogada, eventos: readonly Evento[]): Jogada {
   for (const e of eventos) {
     if (e.t > j.fim + 0.5) break;
     if (e.t < j.inicio - 0.02) { if (j.autor >= 0 && (e.tipo === 'incidente' || e.tipo === 'comprou') && ((e.a === j.autor && e.b === primeira) || (e.tipo === 'incidente' && e.b === j.autor && e.a === primeira))) j.motivo = e; continue; }
-    const perto = envolvidos.has(e.tipo === 'pontuou' ? e.b : e.a) || j.passos.some((p) => Math.abs(p.t - e.t) < 0.03 && Math.hypot(p.x - e.x, p.z - e.z) < PERTO_CARRO);
+    const perto = envolvidos.has(e.tipo === 'creditou' ? e.b : e.a) || j.passos.some((p) => Math.abs(p.t - e.t) < 0.03 && Math.hypot(p.x - e.x, p.z - e.z) < PERTO_CARRO);
     if (!perto || (e.credito ?? -1) !== j.autor) continue;
     if (e.tipo === 'ferido') feridos.add(e.a);
-    else if (e.tipo === 'pontuou') j.pontos += BAGUNCA.pontos[e.feito!];
+    else if (e.tipo === 'creditou') j.creditos++;
   }
   j.antes = origem(j, eventos);
   j.feridos = feridos.size; j.eliminados = new Set(j.passos.filter((p) => p.tipo === 'morreu').map((p) => p.a)).size;

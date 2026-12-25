@@ -20,7 +20,7 @@ export type CausaDano = 'golpe'
   | 'empurrao' | 'cadeira' | 'garrafa' | 'mesa' | 'arremessado' | 'esbarrao' | 'parede' | 'tropeco' | 'escorregao'
   | 'vidro' | 'explosao' | 'atropelado' | 'escada' | 'rodas' | 'fogo' | 'tiro' | 'batida';
 
-/** Consequências que valem pontos de bagunça. Ver regras/bagunca.ts. */
+/** Consequências que ficam na conta de quem provocou. Ver regras/bagunca.ts. */
 export type Feito = 'objeto' | 'queda' | 'jogado' | 'cadeia' | 'armadilha' | 'mesa' | 'garrafa' | 'vidro' | 'nocaute' | 'eliminacao';
 
 export interface Morte {
@@ -167,7 +167,7 @@ export type TipoEvento =
   | 'rodas-soltou' | 'rodas-empurrou' | 'rodas-atropelou' | 'rodas-bateu' | 'rodas-tombou'
   | 'incendio' | 'queimou' | 'apagou' | 'sirene' | 'bombeiros' | 'molhou' | 'mangueira-solta'
   | 'embarcou' | 'partiu' | 'desembarcou' | 'cuspido'
-  | 'pontuou'
+  | 'creditou'
   | 'sacou' | 'tiro' | 'tiro-parou' | 'tiro-acertou'
   | 'curioso' | 'largou' | 'apaziguou' | 'soltou' | 'arrumou' | 'entrou' | 'fim';
 
@@ -175,13 +175,13 @@ export interface Evento {
   tipo: TipoEvento; t: number; x: number; /** Altura absoluta. */ y: number; z: number;
   a: number; b: number; c: number;    // autor, atingido, alvo pretendido
   regiao: number;
-  /** Quem provocou de verdade e leva os pontos, quando se sabe. Pode não ser quem a vítima culpa. */
+  /** Quem provocou de verdade e leva o crédito, quando se sabe. Pode não ser quem a vítima culpa. */
   credito?: number;
   causa?: Causa; dano?: CausaDano; obj?: number; forca?: number; objeto?: TipoObjeto;
   /** A explosão foi do carro. */
   carro?: boolean;
   rodado?: TipoRodado;
-  /** O que valeu ponto, em 'pontuou'. */
+  /** O que foi creditado, em 'creditou'. */
   feito?: Feito;
   /** Que golpe foi, na briga da versão 6. */
   golpe?: Acao;
