@@ -1,5 +1,6 @@
 import { calmo, consciente, noAr } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT, EXPLOSAO } from '../parametros.ts';
 import type { Objeto, Pessoa } from '../tipos.ts';
 import { dist, hyp } from '../util.ts';
@@ -41,8 +42,9 @@ export const pessoaNoBotijao = (m: Mundo, p: Pessoa) => {
   if (!m.botijoes.length) return; botijaoNoCaminho(m, p, p.y, p.kx * AMORTECE, p.kz * AMORTECE, empurradaPor(m, p));
 };
 export function objetoNoBotijao(m: Mundo, o: Objeto): boolean {
-  if (!m.botijoes.length || !botijaoNoCaminho(m, o, o.y, o.vx * (o.tipo === 'garrafa' ? 0.45 : 1), o.vz * (o.tipo === 'garrafa' ? 0.45 : 1), o.autor))
-    return false;
+  if (!m.botijoes.length) return false;
+  const passa = FICHAS[o.tipo].noBotijao;
+  if (!botijaoNoCaminho(m, o, o.y, o.vx * passa, o.vz * passa, o.autor)) return false;
   o.vx *= -0.3; o.vz *= -0.3;
   return true;
 }

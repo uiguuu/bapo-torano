@@ -1,6 +1,7 @@
 import { levado, noAr } from '../estados.ts';
 import { colidirFixos } from '../fisica/fixos.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { TRANSITO as C } from '../parametros.ts';
 import { empurradaPor } from '../regras/corpo.ts';
 import { DEGRAU } from '../relevo.ts';
@@ -21,7 +22,7 @@ export function encostar(m: Mundo, c: Carro): void {
   for (const q of m.rodados) for (const r of rodas) baterNoRodado(m, c, q, r.x, r.z, r.raio + 0.34);
   for (const o of m.objetos) {
     if (
-      o.tipo === 'garrafa'
+      !FICHAS[o.tipo].movel
         || o.estado === 'mao' || o.estado === 'quebrada' || o.ocupante >= 0 || o.y - c.y > C.altura
         || Math.abs(o.x - c.x) > 2.6 || Math.abs(o.z - c.z) > 2.6
     )

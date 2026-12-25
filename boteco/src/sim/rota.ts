@@ -1,4 +1,5 @@
 import { Busca } from './busca.ts';
+import { FICHAS } from './objetos/fichas.ts';
 import { BAIRRO, LADEIRA } from './parametros.ts';
 import type { Botijao } from './ambiente/botijoes.ts';
 import { FOLGA, LADO as C, marcarFixos, pesarChao } from './malha.ts';
@@ -61,16 +62,17 @@ export class Grade {
     for (const v of outros) this.fechar(v);
     for (const b of botijoes) if (b.estado !== 'explodiu') this.fechar({ x0: b.x - 0.15, x1: b.x + 0.15, z0: b.z - 0.15, z1: b.z + 0.15 });
     for (const o of objetos) {
-      if (o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada' || o.tipo === 'garrafa') continue;
+      const { movel } = FICHAS[o.tipo];
+      if (!movel || o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada') continue;
       // Entre duas pessoas sentadas de costas só passa quem tem espaço para o corpo.
-      const r = o.raio + (o.tipo === 'mesa' ? 0.2 : this.chao && o.ocupante >= 0 ? BAIRRO.folgaDeSentado : 0.18);
+      const r = o.raio + (this.chao && o.ocupante >= 0 ? BAIRRO.folgaDeSentado : movel.folga);
       const i0 = Math.max(0, Math.floor((o.x - r - lim.x0) / C)), i1 = Math.min(nx - 1, Math.floor((o.x + r - lim.x0) / C));
       const k0 = Math.max(0, Math.floor((o.z - r - lim.z0) / C)), k1 = Math.min(nz - 1, Math.floor((o.z + r - lim.z0) / C));
       for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
         const dx = lim.x0 + (i + 0.5) * C - o.x, dz = lim.z0 + (k + 0.5) * C - o.z;
         if (dx * dx + dz * dz > r * r) continue;
         const c = k * nx + i;
-        if (o.tipo === 'mesa') this.custo[c] = 0;
+        if (movel.fecha) this.custo[c] = 0;
         else if (this.custo[c] > 0) this.custo[c] += o.ocupante >= 0 ? (this.chao ? BAIRRO.pesoDeSentado : 14) : 4;
       }
     }

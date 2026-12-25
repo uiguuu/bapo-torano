@@ -3,6 +3,7 @@ import { quebrarVidro } from '../ambiente/vidros.ts';
 import { deitado, noAr, vivo } from '../estados.ts';
 import { colidirFixos } from '../fisica/fixos.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { VIDRO } from '../parametros.ts';
 import { violencia } from '../regras/combate.ts';
 import { empurrar, largar } from '../regras/corpo.ts';
@@ -54,7 +55,7 @@ export function encontrarVidros(m: Mundo, r: Rodado): void {
   for (let i = 0; i < m.vidros.length; i++) {
     const g = m.planta.vidros[i]; if (m.vidros[i].quebrado || r.y > g.h || (g.base !== undefined && r.y + 1.2 < g.base)) continue;
     if (r.x < g.x0 - RODAS.raioFixo || r.x > g.x1 + RODAS.raioFixo || r.z < g.z0 - RODAS.raioFixo || r.z > g.z1 + RODAS.raioFixo) continue;
-    const contra = Math.abs(g.eixo === 'x' ? r.vz : r.vx), energia = contra * contra * (1 + (r.ocupante >= 0 ? VIDRO.massa.corpo : 0)) * 0.8;
+    const contra = Math.abs(g.eixo === 'x' ? r.vz : r.vx), energia = contra * contra * (1 + (r.ocupante >= 0 ? VIDRO.massaDoCorpo : 0)) * 0.8;
     if (energia > VIDRO.resistencia) { quebrarVidro(m, i, r.autor, r.x, r.z, energia); r.vx *= 0.7; r.vz *= 0.7; continue; }
     if (g.eixo === 'x') { r.z = r.pz; r.vz *= -0.3; } else { r.x = r.px; r.vx *= -0.3; }
     if (v > RODAS.tomba) tombar(m, r, v);
@@ -69,7 +70,7 @@ export function encontrarCoisas(m: Mundo, r: Rodado): void {
     const dx = o.x - r.x, dz = o.z - r.z, rr = o.raio + RODAS.raioFixo, d = hyp(dx, dz) || 0.001; if (d >= rr) continue;
     const nx = dx / d, nz = dz / d, k = r.vx * nx + r.vz * nz;
     if (o.tipo === 'mesa' && o.estado === 'pe' && k > RODAS.vira && valendo(m)) virarMesa(m, o, nx, nz, responsavel(r), k);
-    const firme = o.tipo === 'mesa' ? 0.85 : o.ocupante >= 0 ? 1 : 0.3;
+    const firme = o.ocupante >= 0 ? 1 : FICHAS[o.tipo].movel!.firme;
     r.x -= nx * (rr - d) * firme; r.z -= nz * (rr - d) * firme; if (o.ocupante < 0) { o.x += nx * (rr - d) * (1 - firme); o.z += nz * (rr - d) * (1 - firme); }
     if (k <= 0) continue;
     if (o.ocupante < 0) { o.vx += nx * k * 0.5; o.vz += nz * k * 0.5; }

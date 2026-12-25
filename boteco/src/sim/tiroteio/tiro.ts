@@ -5,6 +5,7 @@ import { cosseno, sen } from '../contas.ts';
 import { alturaCorpo, deitado, vivo } from '../estados.ts';
 import { cruza } from '../geometria.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT } from '../parametros.ts';
 import { ferir, violencia } from '../regras/combate.ts';
 import { derrubarGarrafa } from '../regras/garrafas.ts';
@@ -108,13 +109,10 @@ function andar(m: Mundo, b: Tiro): boolean {
       if (m.rng.chance(TIRO.carro)) perderControle(m, c, b.autor, 0.8, fx, fz, 1); return parar(m, b);
     }
   for (const o of m.objetos) {
-    if (
-      o.estado === 'mao'
-        || o.estado === 'quebrada' || b.y < o.y
-        || b.y > o.y + (o.tipo === 'garrafa' ? 0.4 : o.estado === 'pe' ? 0.75 : 0.5) || !encosta(o, o.raio)
-    )
-      continue;
-    if (o.tipo === 'garrafa') { if (o.estado === 'pe') derrubarGarrafa(m, o, angulo(fx, fz), b.autor); continue; }
+    if (o.estado === 'mao' || o.estado === 'quebrada' || b.y < o.y || !encosta(o, o.raio)) continue;
+    const { altura, movel } = FICHAS[o.tipo];
+    if (b.y > o.y + (o.estado === 'pe' ? altura.pe : altura.caido)) continue;
+    if (!movel) { if (o.estado === 'pe') derrubarGarrafa(m, o, angulo(fx, fz), b.autor); continue; }
     if (o.ocupante < 0) { o.vx += fx * TIRO.movel; o.vz += fz * TIRO.movel; } return parar(m, b);
   }
   return true;

@@ -1,6 +1,7 @@
 import { cosseno, sen } from '../contas.ts';
 import { deitado, hostil, noAr, levado, vivo } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT } from '../parametros.ts';
 import { derrubarGarrafa } from '../regras/garrafas.ts';
 import { cansar } from '../regras/ritmo.ts';
@@ -60,11 +61,12 @@ export function jorrar(m: Mundo, j: Jato): void {
     }
   for (const o of m.objetos) {
     if (o.estado === 'mao' || o.estado === 'quebrada' || o.ocupante >= 0 || pega(o.x, o.z, o.y, 0) < 0) continue;
-    if (o.tipo === 'garrafa') {
+    const { movel } = FICHAS[o.tipo];
+    if (!movel) {
       if (o.estado === 'pe') derrubarGarrafa(m, o, j.dir, j.autor);
       continue;
     }
-    const k = AGUA.empurra * (o.tipo === 'mesa' ? 0.25 : 0.5) * DT;
+    const k = AGUA.empurra * movel.agua * DT;
     if (hyp(o.vx, o.vz) < 2.2) {
       o.vx += fx * k;
       o.vz += fz * k;

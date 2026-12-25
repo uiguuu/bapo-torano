@@ -1,3 +1,4 @@
+import type { TipoObjeto } from './objetos/fichas.ts';
 import type { TipoRodado, Vinculo } from './rodas/rodado.ts';
 import type { Carona } from './volante/lugares.ts';
 
@@ -134,7 +135,7 @@ export interface Pessoa {
   bagunca: { dano: number; vitimas: Set<number>; feitos: Record<Feito, number> };
 }
 
-export type TipoObjeto = 'cadeira' | 'mesa' | 'garrafa';
+export type { TipoObjeto };
 export interface Objeto {
   id: number; tipo: TipoObjeto;
   x: number; y: number; z: number; px: number; py: number; pz: number;

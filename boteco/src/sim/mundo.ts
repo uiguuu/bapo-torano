@@ -1,6 +1,7 @@
 import { type Ajustes, AJUSTES_PADRAO, DT } from './parametros.ts';
 import { povoarBairro } from './bairro/povoar.ts';
 import { montarMoveis } from './montagem.ts';
+import { quantosMoveis } from './objetos/lista.ts';
 import type { Limite, Planta, Salao } from './planta.ts';
 import { Grade } from './rota.ts';
 import { Rng } from './rng.ts';
@@ -57,7 +58,7 @@ export class Mundo {
   /** Índices de pessoas e de mesas e cadeiras por região. Refeitos a cada passo. */
   readonly gentePerto: Vizinhanca;
   readonly moveisPerto: Vizinhanca;
-  /** Mesas e cadeiras vêm antes das garrafas na lista de objetos. */
+  /** Os móveis são os primeiros da lista de objetos. Ver objetos/lista.ts. */
   readonly quantosMoveis: number;
   t = 0;
   tick = 0;
@@ -118,7 +119,7 @@ export class Mundo {
       : [];
     this.rng = new Rng(this.semente);
     this.objetos = montarMoveis(this.planta);
-    this.quantosMoveis = this.objetos.findIndex((o) => o.tipo === 'garrafa');
+    this.quantosMoveis = quantosMoveis(this.objetos);
     this.gentePerto = new Vizinhanca(this.planta.limite); this.moveisPerto = new Vizinhanca(this.planta.limite);
     this.pessoas = povoarBairro(this, bairro, opcoes.habitantes ?? HABITANTES_DO_BAIRRO);
     if (this.planta.rodados.length) this.rodados = criarRodados(this, this.planta.rodados);

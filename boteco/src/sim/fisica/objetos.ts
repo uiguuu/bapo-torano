@@ -3,6 +3,7 @@ import { alturaCorpo, deitado, noAr } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
 import { objetoNoBotijao } from '../ambiente/botijoes.ts';
 import { objetoNoVidro } from '../ambiente/vidros.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { CORPO, DT, FISICA, LADEIRA } from '../parametros.ts';
 import { DEGRAU } from '../relevo.ts';
 import { impacto } from '../regras/combate.ts';
@@ -30,13 +31,14 @@ function segurar(m: Mundo, o: Objeto): void {
 
 function repousar(m: Mundo, o: Objeto): void {
   o.tomb += ((o.estado === 'caida' ? 1 : 0) - o.tomb) * Math.min(1, DT * 9);
-  if (o.tipo === 'garrafa') return; // acompanha a mesa: acompanharMesas cuida disso no fim do passo
+  const { movel } = FICHAS[o.tipo];
+  if (!movel) return; // acompanha a mesa: acompanharMesas cuida disso no fim do passo
   if (o.estado === 'caida') escorrer(m, o);
   // Empurrado por outro móvel, ainda precisa achar o chão.
   if (o.vx === 0 && o.vz === 0 && o.x === o.px && o.z === o.pz && Math.abs(o.y - m.chao(o.x, o.z)) < 0.12) return;
   if (o.ocupante >= 0) { o.vx = o.vz = 0; return; }
   o.x += o.vx * DT; o.z += o.vz * DT;
-  const f = expo(-(o.tipo === 'mesa' ? 6 : 5) * DT);
+  const f = expo(-movel.atrito * DT);
   o.vx *= f; o.vz *= f;
   if (hyp(o.vx, o.vz) < 0.04) o.vx = o.vz = 0;
   if (m.vidros.length) objetoNoVidro(m, o);
@@ -83,6 +85,9 @@ export function acompanharMesas(m: Mundo): void {
   }
 }
 
+/** Que parte do caminho o primeiro móvel anda quando dois se encostam: o mais leve é que sai do lugar. */
+const cede = (a: number, b: number) => (a === b ? 0.5 : a > b ? 0.1 : 0.9);
+
 function separarMoveis(m: Mundo): void {
   const mv = m.objetos;
   for (let i = 0; i < m.quantosMoveis; i++) {
@@ -96,7 +101,7 @@ function separarMoveis(m: Mundo): void {
       const dx = b.x - a.x, dz = b.z - a.z, rr = (a.raio + b.raio) * 0.96, d2 = dx * dx + dz * dz;
       if (d2 >= rr * rr || d2 < 1e-9) continue;
       const d = Math.sqrt(d2), s = rr - d, nx = dx / d, nz = dz / d;
-      const fa = a.ocupante >= 0 ? 0 : a.tipo === 'mesa' && b.tipo !== 'mesa' ? 0.1 : 0.5, fb = b.ocupante >= 0 ? 0 : 1 - fa;
+      const fa = a.ocupante >= 0 ? 0 : cede(FICHAS[a.tipo].massa, FICHAS[b.tipo].massa), fb = b.ocupante >= 0 ? 0 : 1 - fa;
       a.x -= nx * s * fa; a.z -= nz * s * fa; b.x += nx * s * fb; b.z += nz * s * fb;
       colidirFixos(m.planta, a, a.y); colidirFixos(m.planta, b, b.y);
     }

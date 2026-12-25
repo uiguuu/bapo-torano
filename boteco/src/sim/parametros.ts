@@ -101,10 +101,10 @@ export const CADEIA = {
   quedaBase: 0.12, quedaPorVelocidade: 0.24,
 } as const;
 
-/** Vidraça. Energia é massa vezes velocidade ao quadrado, com o corpo valendo 1: um empurrão forte ou um arremesso passa, uma corrida não. */
+/** Vidraça. Energia é massa vezes velocidade ao quadrado, com o corpo valendo 1: um empurrão forte ou um arremesso passa, uma corrida não. A massa de cada objeto está na ficha dele. */
 export const VIDRO = {
   resistencia: 10, arranhao: 2.2,
-  massa: { corpo: 1, cadeira: 0.42, mesa: 1, garrafa: 0.12 },
+  massaDoCorpo: 1,
   /** Parte da energia gasta para quebrar que sai do impulso, e o mínimo que sempre segue adiante. */
   custo: 0.6, sobraMinima: 0.12,
   dano: 7, danoMaximo: 18,

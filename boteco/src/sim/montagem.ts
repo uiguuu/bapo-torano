@@ -2,36 +2,37 @@ import { cosseno, sen } from './contas.ts';
 import { ELENCO } from './elenco.ts';
 import type { Mundo } from './mundo.ts';
 import { DIST_CADEIRA, MESAS_POR_SALAO, type Planta, type Salao } from './planta.ts';
+import { FICHAS } from './objetos/fichas.ts';
 import { criarPessoa } from './pessoa.ts';
 import type { Objeto, Papel, Pessoa } from './tipos.ts';
 import { angulo } from './util.ts';
 
 /** Coloca móveis e moradores no lugar no começo da rodada. */
 
-/** Ordem fixa: mesas, cadeiras e garrafas. A física de móveis conta com ela. */
+/** Ordem fixa: mesas, outros móveis e, no fim, o que fica em cima deles. objetos/lista.ts conta com ela. */
 export function montarMoveis(planta: Planta): Objeto[] {
   const lista: Objeto[] = [];
-  const por = (o: Partial<Objeto> & Pick<Objeto, 'tipo' | 'x' | 'z' | 'raio'>) => lista.push({
-    id: lista.length, y: 0, px: o.x, py: o.y ?? 0, pz: o.z, vx: 0, vy: 0, vz: 0, rot: 0, prot: o.rot ?? 0,
+  const por = (o: Partial<Objeto> & Pick<Objeto, 'tipo' | 'x' | 'z'>) => lista.push({
+    id: lista.length, raio: FICHAS[o.tipo].raio, y: 0, px: o.x, py: o.y ?? 0, pz: o.z, vx: 0, vy: 0, vz: 0, rot: 0, prot: o.rot ?? 0,
     tomb: 0, ptomb: 0, tombDir: 0, giro: 0, estado: 'pe', mesa: -1, ocupante: -1, reserva: -1, autor: -1, pretendido: -1,
     ativo: false, tVoo: 0, impactos: 0, x0: o.x, z0: o.z, rot0: o.rot ?? 0, ...o,
   });
   const { mesas } = planta;
   const piso = (x: number, z: number) => planta.relevo.altura(x, z);
-  mesas.forEach((m, i) => por({ tipo: 'mesa', x: m.x, y: piso(m.x, m.z), z: m.z, raio: 0.5, mesa: i }));
+  mesas.forEach((m, i) => por({ tipo: 'mesa', x: m.x, y: piso(m.x, m.z), z: m.z, mesa: i }));
   mesas.forEach((m, i) => {
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2 + Math.PI / 4;
-      por({ tipo: 'cadeira', y: piso(m.x, m.z), x: m.x + sen(a) * DIST_CADEIRA, z: m.z + cosseno(a) * DIST_CADEIRA, rot: a + Math.PI, raio: 0.24, mesa: i });
+      por({ tipo: 'cadeira', y: piso(m.x, m.z), x: m.x + sen(a) * DIST_CADEIRA, z: m.z + cosseno(a) * DIST_CADEIRA, rot: a + Math.PI, mesa: i });
     }
   });
   mesas.forEach((m, i) => {
     for (let k = 0; k < (m.garrafas ?? 2 + (i % 2)); k++) {
       const a = k * 2.4 + i;
-      por({ tipo: 'garrafa', x: m.x + sen(a) * 0.2, z: m.z + cosseno(a) * 0.2, y: piso(m.x, m.z) + 0.75, raio: 0.09, mesa: i });
+      por({ tipo: 'garrafa', x: m.x + sen(a) * 0.2, z: m.z + cosseno(a) * 0.2, y: piso(m.x, m.z) + 0.75, mesa: i });
     }
   });
-  for (const g of planta.garrafas) por({ tipo: 'garrafa', x: g.x, z: g.z, y: piso(g.x, g.z) + 1.05, raio: 0.09, mesa: -1 });
+  for (const g of planta.garrafas) por({ tipo: 'garrafa', x: g.x, z: g.z, y: piso(g.x, g.z) + 1.05, mesa: -1 });
   return lista;
 }
 

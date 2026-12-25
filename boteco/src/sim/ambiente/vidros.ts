@@ -1,5 +1,6 @@
 import { noAr, vivo } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { VIDRO } from '../parametros.ts';
 import type { Objeto, Pessoa } from '../tipos.ts';
 import { creditar } from '../regras/bagunca.ts';
@@ -53,7 +54,7 @@ export function vidroNoCaminho(m: Mundo, p: Pessoa): void {
     if (m.vidros[i].quebrado || foraDaAltura(m, i, p.y, 1.2)) continue;
     const e = encosta(m, i, p);
     if (!e) continue;
-    const contra = -(p.kx * e.nx + p.kz * e.nz), autor = empurradaPor(m, p), energia = contra > 0 ? contra * contra * VIDRO.massa.corpo : 0;
+    const contra = -(p.kx * e.nx + p.kz * e.nz), autor = empurradaPor(m, p), energia = contra > 0 ? contra * contra * VIDRO.massaDoCorpo : 0;
     const sobra = bater(m, i, energia, autor, p.x, p.z);
     if (!sobra) { p.x += e.nx * e.s; p.z += e.nz * e.s; if (contra > 0) { p.kx += e.nx * contra * 1.3; p.kz += e.nz * contra * 1.3; } continue; }
     p.kx *= sobra; p.kz *= sobra; p.afetado = true;
@@ -70,7 +71,7 @@ export function objetoNoVidro(m: Mundo, o: Objeto): boolean {
     if (m.vidros[i].quebrado || foraDaAltura(m, i, o.y, 0.3)) continue;
     const e = encosta(m, i, o);
     if (!e) continue;
-    const contra = -(o.vx * e.nx + o.vz * e.nz), sobra = bater(m, i, contra > 0 ? contra * contra * VIDRO.massa[o.tipo] : 0, o.autor, o.x, o.z);
+    const contra = -(o.vx * e.nx + o.vz * e.nz), sobra = bater(m, i, contra > 0 ? contra * contra * FICHAS[o.tipo].massa : 0, o.autor, o.x, o.z);
     if (sobra) { o.vx *= sobra; o.vz *= sobra; o.giro *= 1.2; return false; }
     o.x += e.nx * e.s; o.z += e.nz * e.s;
     if (contra > 0) { o.vx += e.nx * contra * 1.35; o.vz += e.nz * contra * 1.35; }
