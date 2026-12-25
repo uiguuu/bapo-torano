@@ -13,7 +13,7 @@ export function impressao(m: Mundo): string {
   const s = (texto: string) => { for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619); };
   for (const p of m.pessoas) {
     n(p.x, p.y, p.z, p.vx, p.vz, p.kx, p.kz, p.vy, p.dir, p.vida, p.folego, p.raiva, p.trauma, p.disposicao, p.tEstado, p.dur);
-    n(p.alvo, p.item, p.quer, p.balas, p.combo, p.carregando, p.carregadoPor, p.sentadoEm, p.rodas.em, p.rodas.empurra, p.carona.em, p.carona.quer, p.bagunca.dano);
+    n(p.alvo, p.item, p.quer, p.balas, p.combo, p.carregando, p.carregadoPor, p.sentadoEm, p.rodas.em, p.rodas.empurra, p.carona.em, p.carona.quer, p.bagunca.dano, p.experiencia);
     s(p.estado); s(p.acao); s(p.causa);
   }
   for (const o of m.objetos) { n(o.x, o.y, o.z, o.vx, o.vz, o.rot, o.tomb, o.ocupante, o.reserva, o.autor); s(o.estado); }
