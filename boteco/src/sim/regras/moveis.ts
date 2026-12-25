@@ -21,7 +21,7 @@ export function virarMesa(m: Mundo, mesa: Objeto, dx: number, dz: number, autor:
   creditar(m, autor, 'mesa');
   m.evento('mesa-virou', autor, -1, { x: mesa.x, y: mesa.y + 0.7, z: mesa.z, obj: mesa.id, objeto: 'mesa', credito: autor });
   violencia(m, mesa.x, mesa.z, culpado, -1);
-  if (m.espalha) cobrarPrejuizo(m, mesa.x, mesa.z, culpado);
+  cobrarPrejuizo(m, mesa.x, mesa.z, culpado);
   for (const g of m.objetos) {
     if (g.tipo !== 'garrafa' || g.mesa !== mesa.id || g.estado !== 'pe' || g.y - mesa.y < 0.5) continue;
     derrubarGarrafa(m, g, mesa.tombDir, autor);

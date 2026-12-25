@@ -76,7 +76,7 @@ export const LADEIRA = {
   /** Uma batida a cada tantos radianos rolados, e quanto dói. */
   pancada: 4, dano: 3.2,
   /** Tropeço de quem corre na escada, por segundo. */
-  tropeco: 0.2,
+  tropeco: 0.1,
   /** Queda de um andar machuca mais que um tombo de jogado: até onde a conta vai. */
   quedaMaxima: 2.2,
   /** Chegou no chão mais depressa que isto: caiu de um andar para o outro. */
@@ -150,12 +150,8 @@ export const BAIRRO = {
   clienteSai: 0.015,
   /** Quanto vale, no caminho, cada metro de asfalto fora da faixa para quem não tem pressa. */
   pesoDaRua: 4, pesoDeSentado: 70, folgaDeSentado: 0.32, desiste: 4,
-  /** Até onde alguém pensa em fugir, a pé e passando pelas portas. É mais ou menos o comprimento do boteco. */
-  fugaMaxima: 15,
   /** Segundos tentando chegar a um lugar antes de desistir. */
   paciencia: 45,
-  /** Só no modo de rotas novas: bônus de uma região intocada e quanto uma rota pode perder para a melhor e ainda ser plausível. */
-  bonusRegiaoNova: 5, margemPlausivel: 4,
 } as const;
 
 /** Correr sem olhar para o chão. */

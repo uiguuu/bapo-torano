@@ -7,7 +7,7 @@ import type { Pessoa } from '../tipos.ts';
 import { dist, hyp, type Ponto } from '../util.ts';
 import { acharArma } from './armas.ts';
 import { largar, levantar } from './corpo.ts';
-import { notaDeFuga, refugioNoBairro } from './rumo.ts';
+import { notaDeFuga, paraLonge } from './rumo.ts';
 
 /** ponto: de onde sair quando o perigo não é uma pessoa. */
 export function fugir(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
@@ -22,7 +22,7 @@ export function fugir(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
 /** Escolhe um canto longe do perseguidor, sem passar por ele. */
 function tomarRumo(m: Mundo, p: Pessoa, de: number, ponto?: Ponto): void {
   if (p.carona.quer >= 0) soltarReserva(m, p);
-  const q = ponto ?? m.pessoas[de], { bairro } = m.planta, melhor = bairro ? refugioNoBairro(m, bairro, p, q) : refugioNoSalao(m, p, q);
+  const q = ponto ?? m.pessoas[de], { bairro } = m.planta, melhor = bairro ? paraLonge(m, bairro, p, q) : refugioNoSalao(m, p, q);
   p.destX = melhor.x + m.rng.entre(-0.4, 0.4); p.destZ = melhor.z + m.rng.entre(-0.3, 0.3);
   p.alvo = -1; p.ofensa = null; p.olhando = de; p.tRota = 0; p.gesto = 'nada';
   m.estado(p, 'fugindo');
@@ -47,8 +47,8 @@ export function correr(m: Mundo, p: Pessoa): void {
   }
   const chegou = irPara(m, p, p.destX, p.destZ, (2.45 + p.agilidade * 0.75) * (p.folego > 25 ? 1 : 0.8), 0.5);
   // Correndo sem sair do lugar, atrás de gente ou de móvel: para ali mesmo em vez de insistir.
-  const entalado = m.espalha && p.tEstado > 2.5 && m.tick % 30 === p.id % 30 && hyp(p.mx, p.mz) < 0.006;
-  if (!chegou && !entalado && p.tFuga < (m.espalha ? 13 : 8)) return;
+  const entalado = p.tEstado > 2.5 && m.tick % 30 === p.id % 30 && hyp(p.mx, p.mz) < 0.006;
+  if (!chegou && !entalado && p.tFuga < 13) return;
   if (deCarro && embarcar(m, p)) return;
   if (atras && dist(p, atras) < 2.4 && m.alcanca(p.x, p.z, atras.x, atras.z)) {
     if (p.folego > 25 && p.tFuga < 9 && r.chance(0.65)) return tomarRumo(m, p, atras.id);

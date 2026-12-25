@@ -35,13 +35,9 @@ export interface OpcoesMundo {
   ajustes?: Ajustes;
   planta?: Planta;
   habitantes?: number;
-  rotas?: Rotas;
   /** Demonstração provocada, só na ladeira. */
   ensaio?: Ensaio | null;
 }
-
-/** natural: quem foge escolhe só pela própria pele. novas: entre rotas quase iguais, prefere regiões tranquilas. Só vale no quarteirão. */
-export type Rotas = 'natural' | 'novas';
 
 /** Boteco cheio e o resto do quarteirão com gente bastante para nenhum lugar ficar vazio. */
 export const HABITANTES_DO_BAIRRO = 120;
@@ -56,9 +52,6 @@ export class Mundo {
   readonly ajustes: Readonly<Ajustes>;
   readonly planta: Planta;
   readonly incidentes: boolean;
-  readonly rotas: Rotas;
-  /** A propagação da versão 6. */
-  readonly espalha: boolean;
   /** Moradores ao volante, da versão 7. */
   readonly motoristas: boolean;
   readonly rng: Rng;
@@ -113,8 +106,7 @@ export class Mundo {
     this.incidentes = opcoes.incidentes ?? true;
     this.ajustes = { ...AJUSTES_PADRAO, ...opcoes.ajustes };
     this.planta = opcoes.planta ?? BOTECO;
-    this.rotas = opcoes.rotas ?? 'natural';
-    this.espalha = !!this.planta.relevo && this.ajustes.espalha >= 0.5; this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
+    this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
     const regioes = this.planta.bairro?.regioes ?? this.planta.saloes;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
     this.vidrosTodos = new Celulas(this.planta.vidros.map((v, i) => ({ i, x0: v.x0 - PERTO_DO_VIDRO, x1: v.x1 + PERTO_DO_VIDRO, z0: v.z0 - PERTO_DO_VIDRO, z1: v.z1 + PERTO_DO_VIDRO })), this.planta.limite, 2);

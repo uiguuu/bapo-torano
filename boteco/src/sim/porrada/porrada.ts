@@ -16,7 +16,7 @@ import { pedirSocorro } from './vizinhanca.ts';
  * Devolve true se já cuidou da pessoa neste passo.
  */
 export function brigar(m: Mundo, p: Pessoa): boolean {
-  if (m.espalha && p.estado === 'fugindo') pedirSocorro(m, p);
+  if (p.estado === 'fugindo') pedirSocorro(m, p);
   if (abrirRoda(m, p)) return true;
   const alvo = p.alvo >= 0 ? m.pessoas[p.alvo] : null, acabou = p.tEstado >= p.dur;
   if (alvo && p.item < 0) guardarDistancia(p, alvo);

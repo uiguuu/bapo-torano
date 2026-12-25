@@ -19,8 +19,6 @@ export function ajustar(nome: keyof Ajustes, valor: number): number {
 export const mudados = (a: Ajustes, mapa: Mapa = 'boteco') => NOMES_AJUSTE.filter((n) => a[n] !== base(mapa)[n]);
 export const caber = (mapa: Mapa, moradores: number) => Math.min(LOTACAO[mapa].max, Math.max(LOTACAO[mapa].min, moradores));
 
-/** A preferência de fuga só existe onde há vizinhança. */
-export const temRotas = (mapa: Mapa) => mapa === 'ladeira' || mapa === 'vila' || mapa === 'quarteirao';
 const ENSAIO = Object.keys(ENSAIOS) as Ensaio[];
 export const conheceMapa = (nome: string) => MAPAS.some((m) => m === nome);
 
@@ -38,7 +36,7 @@ export function lerEndereco(hash: string): Pedido {
   const ajustes = { ...((dito && !(dito === 'ladeira' && q.size === 1)) || q.has('rodada') || carga ? base(mapa) : rodadaPadrao(mapa, 1).ajustes) };
   for (const n of NOMES_AJUSTE) if (q.has(n)) ajustes[n] = ajustar(n, parseFloat(q.get(n)!));
   const t = parseFloat(q.get('t') ?? ''), olhar = lerOlhar(q.get('olhar'));
-  return { rodada: { mapa, semente: inteiro('rodada'), ajustes, moradores: caber(mapa, inteiro('moradores') ?? carga ?? LOTACAO[mapa].padrao), rotas: q.get('rotas') === 'novas' ? 'novas' : 'natural', ensaio: mapa === 'ladeira' ? ENSAIO.find((e) => e === q.get('demonstracao')) ?? null : null }, t: Number.isFinite(t) && t > 0 ? Math.min(3600, t) : null, ...(olhar && { olhar }) };
+  return { rodada: { mapa, semente: inteiro('rodada'), ajustes, moradores: caber(mapa, inteiro('moradores') ?? carga ?? LOTACAO[mapa].padrao), ensaio: mapa === 'ladeira' ? ENSAIO.find((e) => e === q.get('demonstracao')) ?? null : null }, t: Number.isFinite(t) && t > 0 ? Math.min(3600, t) : null, ...(olhar && { olhar }) };
 }
 /** O endereço descreve uma rodada que este jogo conhece? Sem isto, um endereço de uma versão futura abriria outro lugar. */
 export function pedidoCompleto(hash: string): boolean {
@@ -47,7 +45,6 @@ export function pedidoCompleto(hash: string): boolean {
 export function escreverEndereco(r: Rodada, t = 0): string {
   const q = new URLSearchParams({ mapa: r.mapa, rodada: String(r.semente) });
   if (r.mapa !== 'boteco') q.set('moradores', String(r.moradores));
-  if (r.rotas === 'novas' && temRotas(r.mapa)) q.set('rotas', 'novas');
   if (r.ensaio) q.set('demonstracao', r.ensaio);
   for (const n of mudados(r.ajustes, r.mapa)) q.set(n, String(r.ajustes[n]));
   if (t > 0) q.set('t', String(Math.round(t * 100) / 100));

@@ -35,7 +35,7 @@ function alguemNoCaminho(m: Mundo, p: Pessoa): boolean {
 /** Correndo na escada, uma hora o pé erra. */
 function errarODegrau(m: Mundo, p: Pessoa): boolean {
   const s = m.planta.relevo!.inclinacao(p.x, p.z), desce = -(p.vx * s.x + p.vz * s.z);
-  if (hyp(s.x, s.z) < LADEIRA.ingreme || !m.rng.chance(LADEIRA.tropeco * (m.espalha ? 0.5 : 1) * (desce > 0 ? 1 : 0.4) * (1.35 - p.agilidade * 0.6) * DT)) return false;
+  if (hyp(s.x, s.z) < LADEIRA.ingreme || !m.rng.chance(LADEIRA.tropeco * (desce > 0 ? 1 : 0.4) * (1.35 - p.agilidade * 0.6) * DT)) return false;
   p.tAcidente = m.t; tropecar(m, p, -1);
   return true;
 }

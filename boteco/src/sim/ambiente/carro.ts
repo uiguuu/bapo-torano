@@ -125,7 +125,7 @@ function dirigir(m: Mundo, c: Carro): void {
   const parar = naFila ? -99 : minhaVez(c) ? 5 : c.vx < 0.5 ? -99 : (c.vx * c.vx) / (2 * C.freio * 0.8) + 0.8;
   for (const p of m.pessoas) {
     const dx = p.x - c.x - C.frente, dz = p.z - pista, longe = Math.abs(dz);
-    if (((p.estado === 'andando' && calmo(p)) || (m.espalha && NA_CORRERIA.has(p.estado))) && dx > -3 && dx < parar && longe > NA_FRENTE && longe < NA_FRENTE + 0.7 && dz * p.vz < 0) { p.vx = p.vz = 0; p.x = p.px; p.y = p.py; p.z = p.pz; p.tPreso = 0; }
+    if (((p.estado === 'andando' && calmo(p)) || NA_CORRERIA.has(p.estado)) && dx > -3 && dx < parar && longe > NA_FRENTE && longe < NA_FRENTE + 0.7 && dz * p.vz < 0) { p.vx = p.vz = 0; p.x = p.px; p.y = p.py; p.z = p.pz; p.tPreso = 0; }
     // Parado de bobeira no meio da pista: com o carro esperando, trata de sair.
     else if (p.estado === 'parado' && c.vx < 0.5 && dx > -1 && dx < 3 && longe < C.raio + 0.7) p.tRotina = Math.min(p.tRotina, 0.4);
   }

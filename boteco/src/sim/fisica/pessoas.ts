@@ -97,7 +97,7 @@ function trombar(m: Mundo, a: Pessoa, b: Pessoa, nx: number, nz: number): void {
   a.vx *= 0.3; a.vz *= 0.3;
   if (b.sentadoEm < 0) { b.kx = nx * 1.8; b.kz = nz * 1.8; }
   if (m.rng.chance(0.4)) derramar(m, b.x + nx * 0.35, b.z + nz * 0.35, 0.26, a.id);
-  ofender(m, b, a.id, 'esbarrao', m.espalha ? 0.42 : 0.24);
+  ofender(m, b, a.id, 'esbarrao', 0.42);
 }
 
 /** Jogado contra parede, balcão ou geladeira. No balcão, as garrafas de perto caem. */

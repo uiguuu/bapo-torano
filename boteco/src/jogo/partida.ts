@@ -3,7 +3,7 @@ import { QUARTEIRAO } from '../sim/bairro/quarteirao.ts';
 import { ELENCO } from '../sim/elenco.ts';
 import type { Ensaio } from '../sim/ensaio.ts';
 import { LADEIRA } from '../sim/ladeira/ladeira.ts';
-import { HABITANTES_DO_BAIRRO, Mundo, type Rotas } from '../sim/mundo.ts';
+import { HABITANTES_DO_BAIRRO, Mundo } from '../sim/mundo.ts';
 import { type Ajustes, AJUSTES_PADRAO, DT } from '../sim/parametros.ts';
 import { DA_VILA, doPerfil, LADEIRA_V7 } from '../sim/perfis.ts';
 import { type Planta, patio } from '../sim/planta.ts';
@@ -22,8 +22,6 @@ export interface Rodada {
   ajustes: Ajustes;
   /** No boteco são sempre os 26 do elenco. */
   moradores: number;
-  /** Só vale nos mapas de bairro. */
-  rotas: Rotas;
   /** Demonstração provocada da ladeira. Rodada de verdade não tem isto. */
   ensaio?: Ensaio | null;
 }
@@ -37,7 +35,7 @@ export const LOTACAO: Readonly<Record<Mapa, { min: number; max: number; padrao: 
   patio: { min: 1, max: 1000, padrao: 250 },
 };
 /** Como o jogo abre. A ladeira abre no caos intenso com tiros, escolha do Igor depois de jogar a versão 5; o quarteirão e o boteco continuam como eram. */
-export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, rotas: 'natural', ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : mapa === 'vila' ? { ...DA_VILA } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
+export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : mapa === 'vila' ? { ...DA_VILA } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
 
 /** 26 por salão. O pátio repete o salão quantas vezes precisar. */
 export const mundoDeCarga = (semente: number, habitantes: number, ajustes: Ajustes = AJUSTES_PADRAO) =>
@@ -48,7 +46,7 @@ export const plantar = (r: Rodada): void => { BAIRROS[r.mapa]?.(r.semente); };
 /** O começo de uma rodada. Mesmo pedido, mesmo mundo. */
 export function criarMundo(r: Rodada, incidentes = true): Mundo {
   const planta = BAIRROS[r.mapa]?.(r.semente);
-  if (planta) return new Mundo(r.semente, { planta, habitantes: r.moradores, rotas: r.rotas, ajustes: r.ajustes, incidentes, ensaio: r.ensaio });
+  if (planta) return new Mundo(r.semente, { planta, habitantes: r.moradores, ajustes: r.ajustes, incidentes, ensaio: r.ensaio });
   return r.mapa === 'boteco' ? new Mundo(r.semente, { incidentes, ajustes: r.ajustes }) : mundoDeCarga(r.semente, r.moradores, r.ajustes);
 }
 
