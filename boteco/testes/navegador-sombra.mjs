@@ -25,7 +25,8 @@ for (const [nome, endereco, outra] of [['ladeira', ladeira(124, 66), ladeira(3, 
   }, QUADROS);
   assert.deepEqual(await passeio(), []); ok(`${nome}: guardada e refeita iguais em ${QUADROS} quadros, com a câmera passeando`);
 
-  const parada = await p.evaluate(() => { const g = window.boteco, P = g.palco; olhar(0, 6, 14); foto(); const antes = P.sombra.refeitas; for (let i = 0; i < 20; i++) foto(); return P.sombra.refeitas - antes; });
+  // Quem acabou de parar só conta como parado depois de 45 quadros quieto (SOSSEGO, em sombra.ts), e nessa hora a sombra é refeita uma vez.
+  const parada = await p.evaluate(() => { const g = window.boteco, P = g.palco; olhar(0, 6, 14); for (let i = 0; i < 46; i++) foto(); const antes = P.sombra.refeitas; for (let i = 0; i < 20; i++) foto(); return P.sombra.refeitas - antes; });
   assert.equal(parada, 0); ok(`${nome}: com tudo parado, a sombra do cenário não é refeita`);
 
   const niveis = await p.evaluate(() => {

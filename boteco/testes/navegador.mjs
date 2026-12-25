@@ -107,14 +107,16 @@ async function finais() {
 }
 
 async function aparencia() {
-  const p = await pagina(1600, 900, aqui(MORTES, VIOLENTA)), triangulos = () => p.evaluate(() => window.boteco.palco.render.info.render.triangles);
+  const p = await pagina(1600, 900, aqui(MORTES, VIOLENTA)), agora = () => p.evaluate(() => window.boteco.palco.render.info.render.triangles);
+  // A sombra não é redesenhada em todo quadro, e quando é entra na conta. O menor de vários quadros é sempre um sem ela. O cenário entra nas duas contas.
+  const triangulos = async () => { let menor = Infinity; for (let i = 0; i < 8; i++) { await p.waitForTimeout(150); menor = Math.min(menor, await agora()); } return menor; };
   const foto = (n) => p.locator('#tela').screenshot({ path: `${pasta}${n}.png` });
   await p.click('#iniciar'); await vestir(p, 'original'); // em pixel art a conta de triângulos é a do último passe
   for (let i = 0; i < 90 && await p.evaluate(() => window.boteco.palco.marcasDeSangue) <= 10; i++) await avancar(p, 1); await p.keyboard.press('Space'); await p.waitForTimeout(300);
   const a = await est(p), low = await triangulos(), com = await foto('sangue-ligado'); assert.ok(await p.evaluate(() => window.boteco.palco.marcasDeSangue) > 10);
   await naBarra(p, '#ver-opcoes'); await p.uncheck('#op-sangue'); await p.waitForTimeout(200); const sem = await foto('sangue-desligado'); assert.notDeepEqual(com, sem);
   await p.evaluate(() => window.boteco.palco.trocarModelo('macio', window.boteco.mundo)); await p.waitForTimeout(300); const macio = await triangulos(); await foto('modelo-macio-na-cena');
-  assert.ok(macio > low * 2, `${macio} contra ${low}`); assert.equal((await est(p)).ass, a.ass);
+  assert.ok(macio > low * 1.5, `${macio} contra ${low}`); assert.equal((await est(p)).ass, a.ass);
   assert.equal(await p.evaluate(() => window.boteco.palco.modelo), 'macio'); assert.equal(a.ass, semTela(MORTES, a.tick, VIOLENTA));
   ok(`sangue desligado e troca de modelo não mudam a rodada, nem ao vivo (${low} e ${macio} triângulos na cena)`);
   await p.reload(); await p.waitForFunction(() => window.boteco);
