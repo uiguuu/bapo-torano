@@ -40,7 +40,21 @@ O jogo atual é `../Ladeira-v11.html`, gerado deste código. A v10 está em `../
 - **Sombra da vila nítida de perto** (`src/cena/luzes.ts`). Em mapa maior que a ladeira, a folha cobre só o que a câmera vê, com a nitidez da ladeira.
 - **Ajuste automático** (`src/jogo/folego.ts`). Níveis: sombra de quem se mexe em quadros alternados; folha de sombra pela metade; Bapinho simples também de meia distância. Se nenhum melhora o ritmo, volta tudo ao completo.
 
-Testes no código final da v11, em 24/12/2026, na nuvem:
+Testes com o bairro sorteado e os consertos juntos, em 24/12/2026, na nuvem:
+
+| Teste | Resultado |
+|---|---|
+| `npm run build` | passa |
+| `npm test` | 189 de 189; testes de ouro sem regravar |
+| `preservado.ts` | 1886 de 1886 |
+| Os doze testes de `npm run navegador` | passam |
+| `estabilidade.mjs` | passa: nada acumulou, 47 programas de um teto de 50 |
+| `iguais.mjs`, antes e depois de levar o bairro sorteado, 9 cenas da ladeira, do quarteirão, do boteco e do pátio | 0% dos pixels mudaram |
+| `fiscal-vila.ts`, sementes 1 a 6 até o fim | mesmo resultado de `mapa-novo/`, ninguém travado; só mudam os números da câmera |
+
+**Câmera na vila:** nas sementes 1 a 6, há briga no quadro em 83% a 92% do tempo (antes, 74% a 83%), mas ela troca mais: de 6,8 a 9,5 vezes por minuto (antes, 3,8 a 5,7). Se parecer agitada, em `src/jogo/camera-automatica.ts` ponha `SOSSEGO` em 3, `apagada` em 5 e `daQueda` em 1. Em 6 bairros isso deu 112 cortes em vez de 132, e 97 segundos vazios em vez de 84; antes do conserto eram 99 e 167.
+
+Testes da v11 antes do bairro sorteado, em 24/12/2026, na nuvem:
 
 | Teste | Resultado |
 |---|---|
