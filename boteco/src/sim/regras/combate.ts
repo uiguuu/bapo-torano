@@ -1,6 +1,7 @@
 import { cosseno, sen } from '../contas.ts';
 import { alturaCorpo, deitado, noAr, semControle } from '../estados.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { BRIGA, CORPO, FISICA } from '../parametros.ts';
 import type { CausaDano, Objeto, Pessoa } from '../tipos.ts';
 import { angulo, difAng, dist, hyp, lim } from '../util.ts';
@@ -55,17 +56,17 @@ export function quemEstaNaFrente(m: Mundo, p: Pessoa, alvo: Pessoa, fx: number, 
 }
 
 export function arremessar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
-  const o = m.objetos[p.item], r = m.rng, g = FISICA.gravidade * m.ajustes.gravidade, garrafa = o.tipo === 'garrafa';
+  const o = m.objetos[p.item], r = m.rng, g = FISICA.gravidade * m.ajustes.gravidade, f = FICHAS[o.tipo].arremesso!;
   p.item = -1; p.quer = -1; p.acao = 'arremesso'; o.reserva = -1;
   const y0 = p.y + CORPO.maos, piso = m.chao(alvo.x, alvo.z), yAlvo = piso + (alturaCorpo(alvo) - piso) * 0.62;
-  const velocidade = (garrafa ? 8.2 : 6.6) * (0.9 + p.forca * 0.25);
+  const velocidade = f.velocidade * (0.9 + p.forca * 0.25);
   // Com menos gravidade o voo fica mais longo e flutuante, sem perder o alvo.
   const T = lim(dist(alvo, p) / velocidade, 0.3, 1.15) / Math.sqrt(Math.sqrt(m.ajustes.gravidade));
   const ax = alvo.x + alvo.vx * T * 0.6, az = alvo.z + alvo.vz * T * 0.6;
   const a = angulo(ax - p.x, az - p.z) + r.sino() * (1.05 - p.mira) * 0.55;
   const d = Math.max(0.6, hyp(ax - p.x, az - p.z) * (1 + r.sino() * (1.05 - p.mira) * 0.22));
   o.estado = 'voando'; o.ativo = true; o.autor = p.id; o.pretendido = alvo.id; o.tVoo = 0;
-  o.giro = (garrafa ? r.entre(13, 20) : r.entre(7, 13)) * r.sinal();
+  o.giro = r.entre(...f.giro) * r.sinal();
   o.x = p.x + sen(a) * 0.25; o.z = p.z + cosseno(a) * 0.25; o.y = y0;
   o.vx = sen(a) * (d / T); o.vz = cosseno(a) * (d / T);
   o.vy = (yAlvo - y0) / T + 0.5 * g * T;
@@ -82,7 +83,7 @@ export function arremessar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
 
 /** Um objeto arremessado chegou em alguém. */
 export function impacto(m: Mundo, o: Objeto, p: Pessoa): void {
-  const autor = o.autor, cad = o.tipo === 'cadeira', causa = cad ? 'cadeira' : 'garrafa', terceiro = p.id !== o.pretendido;
+  const autor = o.autor, f = FICHAS[o.tipo].arremesso!, cad = o.tipo !== 'garrafa', causa = o.tipo, terceiro = p.id !== o.pretendido;
   const { vx, vz } = o;
   o.ativo = false;
   const protegido = estaProtegido(m, p, { x: p.x - vx, z: p.z - vz });
@@ -94,7 +95,7 @@ export function impacto(m: Mundo, o: Objeto, p: Pessoa): void {
     m.evento('impacto', autor, p.id, { c: o.pretendido, x: o.x, y: o.y, z: o.z, obj: o.id, objeto: o.tipo, forca: hyp(vx, vz), credito: autor });
     m.envolver(p.id, 'recebeu', autor, causa);
     creditar(m, autor, 'objeto', p.id);
-    ferir(m, p, autor, (cad ? 27 : 21) * m.rng.entre(0.85, 1.2), vx, vz, cad ? 5 : 2.9, causa, terceiro ? 0.75 : 0.65);
+    ferir(m, p, autor, f.dano * m.rng.entre(0.85, 1.2), vx, vz, f.empurrao, causa, terceiro ? 0.75 : 0.65);
   }
   if (!cad) quebrar(m, o, 1);
 }

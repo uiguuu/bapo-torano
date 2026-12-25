@@ -6,7 +6,7 @@ import { continuar } from './briga.ts';
 import { largar } from './corpo.ts';
 import { fugir } from './fuga.ts';
 import { reagir } from './motivos.ts';
-import { cansar, PESO, preparo } from './ritmo.ts';
+import { cansar, pesoDe, preparo } from './ritmo.ts';
 import { voltar } from './rotina.ts';
 
 /** O que cada um faz quando volta a mandar no próprio corpo. */
@@ -35,7 +35,7 @@ export function acordar(m: Mundo, p: Pessoa): void {
 
 /** Fim da defesa: quem está brigando devolve a cadeira pelo ar; os outros põem no chão. */
 export function baixarEscudo(m: Mundo, p: Pessoa): void {
-  if (p.alvo >= 0 && p.item >= 0) { m.estado(p, 'mirando', preparo(m, 0.55, PESO.cadeira)); return; }
+  if (p.alvo >= 0 && p.item >= 0) { m.estado(p, 'mirando', preparo(m, 0.55, pesoDe(m.objetos[p.item]))); return; }
   largar(m, p);
   if (p.ofensa) { m.estado(p, 'reagindo', 0.2); return; }
   continuar(m, p);

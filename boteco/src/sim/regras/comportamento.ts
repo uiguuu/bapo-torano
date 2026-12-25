@@ -1,6 +1,7 @@
 import { consciente, hostil, semControle } from '../estados.ts';
 import { irPara } from '../fisica/locomocao.ts';
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { DT } from '../parametros.ts';
 import { brigar } from '../porrada/porrada.ts';
 import { atirar } from '../tiroteio/tiro.ts';
@@ -17,7 +18,7 @@ import { decidir } from './motivos.ts';
 import { virarMesa } from './moveis.ts';
 import { apaziguar, assistir } from './plateia.ts';
 import { acordar, baixarEscudo, retomar } from './retomada.ts';
-import { PESO, preparo, recuperar } from './ritmo.ts';
+import { pesoDe, preparo, recuperar } from './ritmo.ts';
 import { andar, arrumar, rotina, voltar } from './rotina.ts';
 
 /** Um passo de decisão: olha o estado da pessoa e chama a regra correspondente. */
@@ -93,9 +94,9 @@ function buscar(m: Mundo, p: Pessoa, alvo: Pessoa | null): void {
   const o = p.quer >= 0 ? m.objetos[p.quer] : null;
   const perdeu = !o || o.ocupante >= 0 || o.estado === 'mao' || o.estado === 'voando' || o.estado === 'quebrada' || p.tEstado > 2.6;
   if (!alvo || !consciente(alvo) || perdeu) { largar(m, p); return continuar(m, p); }
-  const perto = o.tipo === 'garrafa' ? 0.95 : 0.6;
+  const perto = FICHAS[o.tipo].pega!.alcance;
   if ((dist(o, p) < perto && m.alcanca(p.x, p.z, o.x, o.z)) || irPara(m, p, o.x, o.z, 2.3, perto)) {
-    m.olhar(p, o.x, o.z); m.estado(p, 'pegando', preparo(m, 0.32, o.tipo === 'garrafa' ? PESO.garrafa : PESO.cadeira));
+    m.olhar(p, o.x, o.z); m.estado(p, 'pegando', preparo(m, 0.32, pesoDe(o)));
   }
 }
 
@@ -103,10 +104,10 @@ function pegar(m: Mundo, p: Pessoa): void {
   const o = m.objetos[p.quer];
   if (!o || (o.estado !== 'pe' && o.estado !== 'caida') || o.ocupante >= 0) { largar(m, p); return continuar(m, p); }
   o.estado = 'mao'; o.reserva = p.id; o.vx = o.vz = 0;
-  if (o.tipo === 'garrafa') o.mesa = -1;
+  if (!FICHAS[o.tipo].movel) o.mesa = -1; // não está mais em cima dela
   p.item = o.id; p.quer = -1; m.sujou = true;
   m.evento('pegou', p.id, p.alvo, { obj: o.id, objeto: o.tipo });
-  m.estado(p, 'mirando', preparo(m, m.rng.entre(0.7, 1.0), o.tipo === 'garrafa' ? PESO.garrafa : PESO.cadeira));
+  m.estado(p, 'mirando', preparo(m, m.rng.entre(0.7, 1.0), pesoDe(o)));
 }
 
 function mirar(m: Mundo, p: Pessoa, alvo: Pessoa | null): void {

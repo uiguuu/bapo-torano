@@ -6,7 +6,7 @@ import { empurrar, largar } from '../regras/corpo.ts';
 import { aparar, estaProtegido } from '../regras/defesa.ts';
 import { machucar } from '../regras/ferimentos.ts';
 import { cansar } from '../regras/ritmo.ts';
-import type { Pessoa } from '../tipos.ts';
+import type { Pessoa, TipoObjeto } from '../tipos.ts';
 import { angulo, difAng, dist } from '../util.ts';
 import { habilidade } from './nivel.ts';
 import { type Golpe, GOLPES, JEITOS, PORRADA, tempo } from './tabela.ts';
@@ -67,7 +67,7 @@ export function acertar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
   m.direcao.golpes++;
   if (!pisa && estaProtegido(m, v, p)) { p.combo = 0; return aparar(m, v, p); }
   m.contagem.golpes++; if (p.acao === 'cadeirada') m.contagem.cadeiradas++;
-  const causa = p.acao === 'empurrao' ? 'empurrao' : p.acao === 'cadeirada' ? 'cadeira' : 'golpe',
+  const causa = p.acao === 'empurrao' ? 'empurrao' : p.acao === 'cadeirada' ? m.objetos[p.item].tipo : 'golpe',
     dano = (g.dano + p.forca * g.porForca) * r.entre(0.88, 1.12), forca = g.forca * (0.85 + p.forca * 0.35);
   m.evento(
     'golpe', p.id, v.id,
@@ -86,7 +86,7 @@ export function acertar(m: Mundo, p: Pessoa, alvo: Pessoa): void {
 }
 
 /** No meio da troca, um soco nem sempre para o outro: dói, mas o golpe dele também sai. De nível alto, às vezes nem um golpe pesado. */
-function aguentar(m: Mundo, p: Pessoa, v: Pessoa, dano: number, fx: number, fz: number, forca: number, causa: 'golpe' | 'empurrao' | 'cadeira'): boolean {
+function aguentar(m: Mundo, p: Pessoa, v: Pessoa, dano: number, fx: number, fz: number, forca: number, causa: 'golpe' | 'empurrao' | TipoObjeto): boolean {
   if (!TROCANDO.has(v.estado) || v.vida < 30) return false;
   const h = habilidade(v), soco = p.acao === 'soco' && v.alvo === p.id;
   if (!soco && !h.pesado) return false; // sem sorteio: no nível 1 não há o que decidir

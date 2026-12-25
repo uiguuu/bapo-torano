@@ -12,7 +12,20 @@ export interface Movel {
   /** No cálculo de caminho: fecha a passagem ou só atrapalha, e o espaço que pede em volta. */
   fecha: boolean; folga: number;
 }
+export interface Pega {
+  /** A que distância a mão chega, e metros a mais que ele parece estar na hora de escolher entre dois. */
+  alcance: number; atras: number;
+  /** Quanto o preparo continua demorado mesmo com o golpe rápido. Ver regras/ritmo.ts. */
+  peso: number;
+}
+export interface Arremesso {
+  velocidade: number; giro: readonly [min: number, max: number];
+  dano: number; empurrao: number;
+  /** Folga para acertar um corpo, e o tranco em quem apara com um escudo. */
+  raio: number; tranco: number;
+}
 export interface Ficha {
+  // corpo
   raio: number;
   /** Até onde para uma bala, de pé e caído. */
   altura: { pe: number; caido: number };
@@ -22,19 +35,31 @@ export interface Ficha {
   noBotijao: number;
   /** null é coisa pequena, que fica em cima de mesa ou balcão e cai com qualquer tranco. */
   movel: Movel | null;
+  // nas mãos de alguém
+  pega: Pega | null;
+  arremesso: Arremesso | null;
+  /** Dá para bater com ele sem soltar, e levantar na frente do corpo como escudo. */
+  bate: boolean; escudo: boolean;
 }
 
 export const FICHAS: Readonly<Record<TipoObjeto, Ficha>> = {
   mesa: {
     raio: 0.5, altura: { pe: 0.75, caido: 0.5 }, massa: 1, noBotijao: 1,
     movel: { atrito: 6, firme: 0.85, agua: 0.25, fecha: true, folga: 0.2 },
+    pega: null, arremesso: null, bate: false, escudo: false,
   },
   cadeira: {
     raio: 0.24, altura: { pe: 0.75, caido: 0.5 }, massa: 0.42, noBotijao: 1,
     movel: { atrito: 5, firme: 0.3, agua: 0.5, fecha: false, folga: 0.18 },
+    pega: { alcance: 0.6, atras: 0, peso: 0.36 },
+    arremesso: { velocidade: 6.6, giro: [7, 13], dano: 27, empurrao: 5, raio: 0.24, tranco: 2.6 },
+    bate: true, escudo: true,
   },
   garrafa: {
     raio: 0.09, altura: { pe: 0.4, caido: 0.4 }, massa: 0.12, noBotijao: 0.45,
     movel: null,
+    pega: { alcance: 0.95, atras: 0.35, peso: 0.08 },
+    arremesso: { velocidade: 8.2, giro: [13, 20], dano: 21, empurrao: 2.9, raio: 0.1, tranco: 1.7 },
+    bate: false, escudo: false,
   },
 };

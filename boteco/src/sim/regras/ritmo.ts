@@ -1,12 +1,14 @@
 import type { Mundo } from '../mundo.ts';
+import { FICHAS } from '../objetos/fichas.ts';
 import { AGARRAO } from '../parametros.ts';
 import { habilidade } from '../porrada/nivel.ts';
-import type { Pessoa } from '../tipos.ts';
+import type { Objeto, Pessoa } from '../tipos.ts';
 
 /** Quanto tempo o corpo gasta antes do contato e quanta vontade gasta depois. O valor 1 é o ritmo de base. */
 
-/** Quanto do tempo clássico sobra mesmo com o preparo no mínimo. Soco sai quase na hora; cadeira e gente continuam pesadas. */
-export const PESO = { soco: 0, empurrao: -0.06, garrafa: 0.08, cadeira: 0.36, mesa: 0.34, alcancar: 0.1, erguer: 0.5, girar: 0.6 } as const;
+/** Quanto do tempo clássico sobra mesmo com o preparo no mínimo. Soco sai quase na hora; gente continua pesada. O de cada objeto está na ficha dele. */
+export const PESO = { soco: 0, empurrao: -0.06, mesa: 0.34, alcancar: 0.1, erguer: 0.5, girar: 0.6 } as const;
+export const pesoDe = (o: Objeto): number => FICHAS[o.tipo].pega!.peso;
 
 export function preparo(m: Mundo, base: number, peso: number): number {
   const k = m.ajustes.preparo;

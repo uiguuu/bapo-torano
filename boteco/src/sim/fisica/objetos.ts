@@ -129,10 +129,11 @@ function voar(m: Mundo, o: Objeto): void {
 }
 
 function acertarGente(m: Mundo, o: Objeto): boolean {
+  const { arremesso } = FICHAS[o.tipo]; if (!arremesso) return false;
   for (const p of m.pessoas) {
     if ((p.id === o.autor && o.tVoo < 0.5) || deitado(p) || noAr(p)) continue;
     if (o.y > alturaCorpo(p) + (p.estado === 'abaixado' ? -0.3 : 0.12)) continue; // abaixou, passou por cima
-    if (hyp(p.x - o.x, p.z - o.z) > p.raio + (o.tipo === 'cadeira' ? 0.24 : 0.1)) continue;
+    if (hyp(p.x - o.x, p.z - o.z) > p.raio + arremesso.raio) continue;
     impacto(m, o, p);
     return true;
   }
