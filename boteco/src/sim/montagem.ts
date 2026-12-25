@@ -26,6 +26,7 @@ export function montarMoveis(planta: Planta): Objeto[] {
       por({ tipo: 'cadeira', y: piso(m.x, m.z), x: m.x + sen(a) * DIST_CADEIRA, z: m.z + cosseno(a) * DIST_CADEIRA, rot: a + Math.PI, mesa: i });
     }
   });
+  for (const s of planta.soltos) por({ ...s, y: piso(s.x, s.z) });
   mesas.forEach((m, i) => {
     for (let k = 0; k < (m.garrafas ?? 2 + (i % 2)); k++) {
       const a = k * 2.4 + i;

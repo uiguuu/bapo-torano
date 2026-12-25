@@ -1,4 +1,5 @@
 import type { Bairro, Via, Vidraca } from './bairro/tipos.ts';
+import type { TipoObjeto } from './objetos/fichas.ts';
 import type { Relevo } from './relevo.ts';
 import type { VagaDeRodado } from './rodas/rodado.ts';
 import { lim, type Ponto } from './util.ts';
@@ -33,10 +34,13 @@ export interface Salao {
   voltas: (Ponto & { dir: number })[];
 }
 export interface Mesa extends Ponto { lugares: number; /** Sem valor, 2 ou 3. */ garrafas?: number }
+/** Objeto que começa no chão e não é de nenhuma mesa. */
+export interface Solto extends Ponto { tipo: TipoObjeto }
 export interface Planta {
   nome: 'ladeira' | 'vila'; limite: Limite; saloes: Salao[]; fixos: Ret[]; fixosPerto: (x: number, z: number) => readonly Ret[];
   /** Todas as mesas e garrafas soltas do mapa. As dos salões vêm primeiro. */
   mesas: readonly Mesa[]; garrafas: readonly Ponto[];
+  soltos: readonly Solto[];
   /** Dá para ver um ponto do outro? Parede fechada e barranco tapam a vista. */
   enxerga: (x0: number, z0: number, x1: number, z1: number) => boolean;
   /** Só as paredes, sem olhar o relevo. */

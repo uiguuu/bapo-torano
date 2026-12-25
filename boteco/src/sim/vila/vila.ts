@@ -4,7 +4,7 @@ import type { VagaDeRodado } from '../rodas/rodado.ts';
 import { mobiliar } from './dentro.ts';
 import { deFora, FIXOS_DE_FORA } from './fora.ts';
 import type { Lugar } from './lotes.ts';
-import { botijoesDe, garrafasDe, type Ligar, mesasDe, moveisDe, murosDe, portasDe, salaoDe } from './lugares.ts';
+import { botijoesDe, garrafasDe, type Ligar, mesasDe, moveisDe, murosDe, portasDe, salaoDe, soltosDe } from './lugares.ts';
 import { BOTIJOES_DE_FORA, GARRAFAS_DE_FORA, MESAS_DE_FORA } from './moveis.ts';
 import { FICHAS_DA_VILA } from './moradores.ts';
 import { pedacoEm, regioesDe } from './regioes.ts';
@@ -57,6 +57,7 @@ function montar(semente: number): PlantaDaVila {
     relevo: PISOS, muros: muros.flat(), moveis: [...FIXOS_DE_FORA, ...vizinhanca.flatMap(moveisDe)],
     mesas: [...vizinhanca.flatMap(mesasDe), ...MESAS_DE_FORA],
     garrafas: [...vizinhanca.flatMap(garrafasDe), ...GARRAFAS_DE_FORA],
+    soltos: lugares.flatMap(soltosDe),
     botijoes: [...lugares.flatMap(botijoesDe), ...BOTIJOES_DE_FORA], beirais: BEIRAIS,
     paradas: [...dentro.flatMap((d) => d.paradas), ...fora.paradas], equipes: dentro.flatMap((d) => d.equipe ?? []),
     refugios: [...dentro.flatMap((d) => d.refugios), ...fora.refugios], passagens: fora.passagens,

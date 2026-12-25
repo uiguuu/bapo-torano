@@ -1,5 +1,5 @@
 import type { Muro } from '../bairro/construir.ts';
-import type { Mesa, Ret, Salao } from '../planta.ts';
+import type { Mesa, Ret, Salao, Solto } from '../planta.ts';
 import type { Lado } from '../receitas/tipos.ts';
 import type { Ponto } from '../util.ts';
 import type { Lugar } from './lotes.ts';
@@ -26,6 +26,7 @@ export const DE_RECEITA = 'r:';
 export const moveisDe = (l: Lugar): Ret[] => l.obra.pecas.map((p) => ({ nome: DE_RECEITA + p.nome, x0: l.x + p.x0, x1: l.x + p.x1, z0: l.z + p.z0, z1: l.z + p.z1, h: p.h }));
 export const mesasDe = (l: Lugar): Mesa[] => levar(l, l.obra.mesas);
 export const garrafasDe = (l: Lugar): Ponto[] => levar(l, l.obra.garrafas);
+export const soltosDe = (l: Lugar): Solto[] => levar(l, l.obra.soltos);
 export const botijoesDe = (l: Lugar): Ponto[] => levar(l, l.obra.botijoes);
 
 /** Por onde o elenco circula do lado de fora do bar: o mirante e o beco. */

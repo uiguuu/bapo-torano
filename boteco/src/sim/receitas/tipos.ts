@@ -1,4 +1,4 @@
-import type { Limite, Mesa } from '../planta.ts';
+import type { Limite, Mesa, Solto } from '../planta.ts';
 import type { Gesto } from '../tipos.ts';
 import type { Ponto } from '../util.ts';
 
@@ -32,6 +32,6 @@ export interface DoBar { balcao: Ponto[]; dono: Ponto[]; sinuca: Ponto[]; mesaSi
 export interface Obra {
   pedido: Pedido; /** Quantas variações foram jogadas fora antes desta. */ tentativa: number;
   nome: string; placa: string; estilo: string; cores: Cores;
-  vaos: Vao[]; pecas: Peca[]; tapetes: Tapete[]; mesas: Mesa[]; garrafas: Ponto[]; botijoes: Ponto[];
+  vaos: Vao[]; pecas: Peca[]; tapetes: Tapete[]; mesas: Mesa[]; garrafas: Ponto[]; soltos: Solto[]; botijoes: Ponto[];
   paradas: Parar[]; postos: (Ponto & { dir: number })[]; equipe: number; bar?: DoBar;
 }

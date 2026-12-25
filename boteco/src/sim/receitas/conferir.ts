@@ -23,6 +23,7 @@ export function conferir(o: Obra): string[] {
   });
   o.mesas.forEach((m, i) => { if (duros.some((r) => afasta(r, m.x, m.z) < CADEIRAS)) falhas.push(`mesa encostada ${p2(m)}`); if (Math.abs(m.x) > X - CADEIRAS || Math.abs(m.z) > Z - CADEIRAS) falhas.push(`mesa na parede ${p2(m)}`); if (o.mesas.some((n, j) => j > i && dist(m, n) < 2.2)) falhas.push(`mesas coladas ${p2(m)}`); });
   for (const g of o.garrafas) if (!o.pecas.some((r) => afasta(r, g.x, g.z) === 0)) falhas.push(`garrafa no ar ${p2(g)}`);
+  for (const g of o.soltos) if (!justo.chega(g.x, g.z, 0.2)) falhas.push(`${g.tipo} fora de alcance ${p2(g)}`);
   if (largo.livre < 0.24) falhas.push(`entulhado ${Math.round(largo.livre * 100)}%`);
   return falhas;
 }

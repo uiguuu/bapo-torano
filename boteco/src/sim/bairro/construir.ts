@@ -1,5 +1,5 @@
 import type { VagaDeRodado } from '../rodas/rodado.ts';
-import { indexarFixos, type Limite, type Mesa, type Planta, type Ret, type Salao } from '../planta.ts';
+import { indexarFixos, type Limite, type Mesa, type Planta, type Ret, type Salao, type Solto } from '../planta.ts';
 import { Celulas } from '../celulas.ts';
 import { cruza } from '../geometria.ts';
 import { lim, type Ponto } from '../util.ts';
@@ -21,7 +21,7 @@ export interface Muro {
 export interface Desenho {
   nome: Planta['nome']; limite: Limite; boteco: Salao;
   regioes: { nome: string; fechada: boolean; areas: Limite[]; atracao: number }[];
-  muros: Muro[]; moveis: Ret[]; mesas: Mesa[]; garrafas: Ponto[];
+  muros: Muro[]; moveis: Ret[]; mesas: Mesa[]; garrafas: Ponto[]; soltos?: Solto[];
   paradas: Parada[]; equipes: Equipe[]; refugios: (Ponto & { regiao: number })[];
   ruas: Limite[]; faixas: Limite[]; botijoes: Ponto[];
   /** Só com mais de uma avenida. */
@@ -118,7 +118,7 @@ export function construir(d: Desenho): Planta {
   const semParede = (x0: number, z0: number, x1: number, z1: number) => !paredesPerto.algum(x0, z0, x1, z1, cruza);
   return {
     nome: d.nome, limite: d.limite, saloes: [d.boteco], fixos, fixosPerto: indexarFixos(d.limite, fixos),
-    mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], semParede,
+    mesas: [...d.boteco.mesas, ...d.mesas], garrafas: [...d.boteco.garrafasBalcao, ...d.garrafas], soltos: d.soltos ?? [], semParede,
     enxerga: (x0, z0, x1, z1) => semParede(x0, z0, x1, z1) && veSobreORelevo(relevo, x0, z0, x1, z1),
     vidros, botijoes: d.botijoes, bairro, relevo, vias: d.vias, beirais: d.beirais, rodados: d.rodados, ...(d.insiste && { insiste: d.insiste }),
   };

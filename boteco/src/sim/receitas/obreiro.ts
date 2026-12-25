@@ -1,4 +1,4 @@
-import type { Limite, Mesa } from '../planta.ts';
+import type { Limite, Mesa, Solto } from '../planta.ts';
 import type { Rng } from '../rng.ts';
 import type { Gesto } from '../tipos.ts';
 import { dist, lim, type Ponto } from '../util.ts';
@@ -31,7 +31,7 @@ export class Obreiro {
   readonly C: number; readonly F: number; readonly rua: Face;
   /** Trecho da parede nobre sem porta. */
   util: [number, number];
-  pecas: Peca[] = []; tapetes: Tapete[] = []; mesas: Mesa[] = []; garrafas: Ponto[] = []; botijoes: Ponto[] = []; paradas: Parar[] = []; postos: (Ponto & { dir: number })[] = [];
+  pecas: Peca[] = []; tapetes: Tapete[] = []; mesas: Mesa[] = []; garrafas: Ponto[] = []; soltos: Solto[] = []; botijoes: Ponto[] = []; paradas: Parar[] = []; postos: (Ponto & { dir: number })[] = [];
   /** Chão que precisa continuar livre. */
   reservas: Limite[] = [];
   private vaos: { face: Face; de: number; ate: number; vidro: boolean }[] = [];
@@ -133,6 +133,6 @@ export class Obreiro {
       const lado = this.lado(v.face), emX = lado === 'norte' || lado === 'sul', o = emX ? X : noFundo ? Z : -Z;
       return { lado, vidro: v.vidro, ...(emX || noFundo ? { de: o + v.de, ate: o + v.ate } : { de: -o - v.ate, ate: -o - v.de }) };
     };
-    return { pedido: this.pedido, tentativa, nome, placa, estilo, cores, equipe, vaos: this.vaos.map(vao), pecas: this.pecas.map(area), tapetes: this.tapetes.map(area), mesas: this.mesas.map(ponto), garrafas: this.garrafas.map(ponto), botijoes: this.botijoes.map(ponto), paradas: this.paradas.map(olha), postos: this.postos.map(olha), ...(bar && { bar: { balcao: bar.balcao.map(ponto), dono: bar.dono.map(ponto), sinuca: bar.sinuca.map(ponto), refugios: bar.refugios.map(ponto), mesaSinuca: ponto(bar.mesaSinuca), voltas: bar.voltas.map(olha) } }) };
+    return { pedido: this.pedido, tentativa, nome, placa, estilo, cores, equipe, vaos: this.vaos.map(vao), pecas: this.pecas.map(area), tapetes: this.tapetes.map(area), mesas: this.mesas.map(ponto), garrafas: this.garrafas.map(ponto), soltos: this.soltos.map(ponto), botijoes: this.botijoes.map(ponto), paradas: this.paradas.map(olha), postos: this.postos.map(olha), ...(bar && { bar: { balcao: bar.balcao.map(ponto), dono: bar.dono.map(ponto), sinuca: bar.sinuca.map(ponto), refugios: bar.refugios.map(ponto), mesaSinuca: ponto(bar.mesaSinuca), voltas: bar.voltas.map(olha) } }) };
   }
 }
