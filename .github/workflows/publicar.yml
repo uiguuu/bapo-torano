@@ -1,0 +1,70 @@
+# Testa o jogo e publica só o HTML pronto no GitHub Pages.
+# A publicação fica desligada até a variável PUBLICAR_PAGES do repositório valer "sim".
+name: Testar e publicar
+
+on:
+  push:
+    branches: [main]
+    paths: ['boteco/**', 'arquivo/**', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        parte: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: boteco
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: boteco/package-lock.json
+      - run: npm ci
+      - run: node --test --test-concurrency=4 --test-shard=${{ matrix.parte }}/4 testes/*.test.ts
+
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: boteco
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: boteco/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: boteco/dist
+          retention-days: 7
+
+  publicar:
+    needs: [testar, montar]
+    if: github.ref == 'refs/heads/main' && vars.PUBLICAR_PAGES == 'sim'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
