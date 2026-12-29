@@ -56,27 +56,28 @@ export class Resultado {
   redesenhar(g: Grade): void { this.grade = g; if (this.aberto) this.pintar(); }
 
   private pintar(): void {
-    const { grade: g, dados: d } = this; if (!g || !d) return; const { n, W, H, emPe } = g, s = emPe ? 1 : Math.max(0.74, Math.min(1.6, W / 640, H / 360)), q = (v: number) => Math.round(v * s);
-    const mw = emPe ? W : q(484), topo = emPe ? 11 : q(20), piso = H - (emPe ? 0 : q(16)), chave = [n, W, H].join();
+    const { grade: g, dados: d } = this; if (!g || !d) return; const { n, W, H, emPe, monitor, fim: s } = g, q = (v: number) => Math.round(v * s);
+    const x0 = monitor ? Math.round((W - q(640)) / 2) : 0, fim = W - x0, base = monitor ? H - Math.round((H - q(360)) * 0.22) : H; // no computador, tudo fica no meio da janela, em pé na calçada
+    const mw = emPe ? W : q(484), topo = emPe ? 11 : (monitor ? base - q(360) : 0) + q(20), piso = base - (emPe ? 0 : q(16)), chave = [n, W, H, monitor].join();
     if (chave !== this.muroPronto) {
-      this.muroPronto = chave; const f = nova(W, H); por(f, muro(mw, H, topo, piso, !emPe), 0, 0); if (!emPe) por(f, calcada(W, H - piso), 0, piso);
-      if (!emPe) for (const x of [q(14), q(142) - q(22)]) pe(f, W - q(148) + x, H - q(130), q(130) - 6);
+      this.muroPronto = chave; const f = nova(W, H); por(f, muro(mw, H, topo, piso, !emPe, monitor), x0, 0); if (!emPe) por(f, calcada(W, H - piso), 0, piso);
+      if (!emPe) for (const x of [q(14), q(142) - q(22)]) pe(f, fim - q(148) + x, base - q(130), q(130) - 6);
       vestir($('resumo'), f, n);
     }
     const quantas = d.tiras.length, ah = emPe && n > 1 ? 30 : n === 1 ? 24 : 19, embaixo = emPe ? 50 + ah : 0, alto = H - embaixo - (topo + 8), th = emPe ? 37 : 0;
-    const cw = emPe ? W - 10 : q(244), ch = emPe ? Math.round(Math.min(cw * (quantas ? 1.45 : 1.8), Math.max(158, alto - quantas * (th + 2) - 6))) : piso - topo - q(18), cx = emPe ? 4 : q(10), cy = emPe ? 1 : topo + q(11);
+    const cw = emPe ? W - 10 : q(244), ch = emPe ? Math.round(Math.min(cw * (quantas ? 1.45 : 1.8), Math.max(158, alto - quantas * (th + 2) - 6))) : piso - topo - q(18), cx = emPe ? 4 : x0 + q(10), cy = emPe ? 1 : topo + q(11);
     situar($('mural'), n, 0, emPe ? topo + 8 : 0, W, emPe ? alto : H); $('mural').style.setProperty('--altura', `${(emPe ? ch + 4 + quantas * (th + 2) + 8 : H) * n}px`);
     situar($('cartaz'), n, cx, cy, cw, ch); situar($('campeao'), n, cx, cy, cw, ch); vestir($('cartaz'), entortar(cartaz(cw, ch, d.cartaz, this.a.foto), emPe ? -1 : -2, emPe ? 3 : 4), n);
     const e = $('selo'), pts = d.cartaz.pontos; e.hidden = !pts; if (pts) { const p = seloDoCartaz(cw, ch, pts); const [, dois] = d.cartaz.poses; situar(e, n, dois ? cx + Math.round((cw - p.canvas.width) / 2) : cx + cw - p.canvas.width + (emPe ? 0 : q(6)), cy + Math.round(emPe ? 20 : 29 * s), p.canvas.width, p.canvas.height); vestir(e, p, n); }
     const y0 = emPe ? ch + 6 : topo + q(12), passo = emPe ? th + 2 : (piso - y0 - q(3)) / TIRAS, h = emPe ? th : Math.round(Math.min(passo - q(7), 78 * s)), r = raioDaTira(h);
-    const bw = emPe ? W - 12 : q(142), bx = emPe ? 6 : W - bw - q(4), tw = emPe ? W - 14 : Math.min(q(214), bx - 2 - q(267) - r - 2); // o selo passa da tira, mas para antes da placa
+    const bw = emPe ? W - 12 : q(142), bx = emPe ? 6 : fim - bw - q(4), tw = emPe ? W - 14 : Math.min(q(214), bx - x0 - 2 - q(267) - r - 2); // o selo passa da tira, mas para antes da placa
     d.tiras.forEach((t, k) => {
-      const dx = emPe ? 0 : q([0, 5, -2, 4][k]), x = emPe ? 4 : q(262) + dx, y = Math.round(y0 + k * passo + (passo - h) / 2), papel = entortar(tira(tw, h, k, t, this.a.foto, emPe ? 2 * r + 2 : r + 9), emPe ? 0 : [2, -2, 1, -2][k], emPe ? 2 : 3), z = seloDaTira(h, t.pontos), dz = tw - r - 3 - (emPe ? r - 6 : 0), tudo = nova(Math.max(papel.canvas.width, dz + z.canvas.width), papel.canvas.height + 2);
+      const dx = emPe ? 0 : q([0, 5, -2, 4][k]), x = emPe ? 4 : x0 + q(262) + dx, y = Math.round(y0 + k * passo + (passo - h) / 2), papel = entortar(tira(tw, h, k, t, this.a.foto, emPe ? 2 * r + 2 : r + 9), emPe ? 0 : [2, -2, 1, -2][k], emPe ? 2 : 3), z = seloDaTira(h, t.pontos), dz = tw - r - 3 - (emPe ? r - 6 : 0), tudo = nova(Math.max(papel.canvas.width, dz + z.canvas.width), papel.canvas.height + 2);
       por(tudo, papel, 0, 0); por(tudo, z, dz, (h - z.canvas.height) / 2 + 1); const { b } = this.tiras[k]; situar(b, n, x, y, tw, h); vestir(b, tudo, n);
     });
-    const bh = emPe ? 38 : q(92), by = emPe ? H - bh - 5 : H - q(122), o = preco(bw, bh); pincelada(o, emPe ? ['Outra rodada'] : ['Outra', 'rodada'], emPe ? 7 : q(10), bh - (emPe ? 14 : q(20)));
+    const bh = emPe ? 38 : q(92), by = emPe ? H - bh - 5 : base - q(122), o = preco(bw, bh); pincelada(o, emPe ? ['Outra rodada'] : ['Outra', 'rodada'], emPe ? 7 : q(10), bh - (emPe ? 14 : q(20)));
     situar($('mais-uma'), n, bx, by, bw, bh); vestir($('mais-uma'), entortar(o, 0, 4), n);
     const metade = Math.round((bw - 4) * 0.45); situar($('ver-bairro'), n, bx, emPe ? by - ah - 4 : by - ah - q(9), emPe ? metade : bw, ah); situar($('abrir-completo'), n, emPe ? bx + metade + 4 : bx, emPe ? by - ah - 4 : by - 2 * ah - q(13), emPe ? bw - metade - 4 : bw, ah);
-    const ft = topo + (emPe ? 4 : q(12)); situar($('papelao'), n, emPe ? 3 : q(12), ft, emPe ? W - 6 : mw - q(26), (emPe ? by - ah - 8 : piso - q(6)) - ft);
+    const ft = topo + (emPe ? 4 : q(12)); situar($('papelao'), n, emPe ? 3 : x0 + q(12), ft, emPe ? W - 6 : mw - q(26), (emPe ? by - ah - 8 : piso - q(6)) - ft);
   }
 }

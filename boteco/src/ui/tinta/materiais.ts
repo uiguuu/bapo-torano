@@ -36,13 +36,13 @@ export const sombraNoChao = (p: Tela, x: number, y: number, w: number): void => 
 export function pe(p: Tela, x: number, y: number, h: number): void { caixa(p, x, y, 9, h, TINTA); caixa(p, x + 1, y, 7, h - 1, '#94531f'); caixa(p, x + 1, y, 2, h - 1, '#c98248'); }
 export function corrente(p: Tela, x: number, ate: number): void { for (let y = -4; y < ate; y += 7) { caixa(p, x - 2, y, 5, 8, TINTA); caixa(p, x - 1, y + 1, 3, 6, '#b9a58c'); caixa(p, x, y + 2, 1, 4, '#5b4636'); } }
 
-/** O muro do cartaz: reboco, barrado, tijolo aparecendo e caco de vidro em cima. aberto diz se ele acaba no meio da tela. topo é onde o muro começa e piso, onde encosta na calçada. */
-export function muro(w: number, h: number, topo: number, piso: number, aberto: boolean): Tela {
-  const c = nova(w + 6, h), barra = Math.round(topo + (piso - topo) * 0.735), fim = (y: number) => (aberto ? w + Math.round((mancha(0, y, 16, 8) - 0.5) * 6) : w + 9);
+/** O muro do cartaz: reboco, barrado, tijolo aparecendo e caco de vidro em cima. aberto diz se ele acaba no meio da tela, e solto, se também começa no meio. topo é onde o muro começa e piso, onde encosta na calçada. */
+export function muro(w: number, h: number, topo: number, piso: number, aberto: boolean, solto = false): Tela {
+  const c = nova(w + 6, h), barra = Math.round(topo + (piso - topo) * 0.735), fim = (y: number) => (aberto ? w + Math.round((mancha(0, y, 16, 8) - 0.5) * 6) : w + 9), ini = (y: number) => (solto ? 2 + Math.round(mancha(9, y, 16, 8) * 6) : -9);
   const tijolo = (x: number, y: number): string => { const f = Math.floor(y / 7), X = x + (f % 2) * 8, a = acaso(Math.floor(X / 16), f, 3); return y % 7 === 0 || X % 16 === 0 ? '#8d6a58' : a > 0.6 ? '#b4563a' : a > 0.25 ? '#a64a31' : '#94402c'; };
-  const falha = (x: number, y: number) => mancha(x, y, 34, 21) * 0.75 + mancha(x, y, 9, 22) * 0.25 + (aberto && x > w - 26 ? (x - w + 26) * 0.012 : 0) + (y > piso - 22 ? 0.06 : 0);
+  const falha = (x: number, y: number) => mancha(x, y, 34, 21) * 0.75 + mancha(x, y, 9, 22) * 0.25 + (aberto && x > w - 26 ? (x - w + 26) * 0.012 : 0) + (solto && x < 26 ? (26 - x) * 0.012 : 0) + (y > piso - 22 ? 0.06 : 0);
   caixa(c, 0, topo, w + 6, piso - topo, (x, y): Cor => {
-    if (x > fim(y)) return null; if (x > fim(y) - 2) return '#4a2a22'; const f = falha(x, y); if (f > 0.71) return f < 0.725 ? '#6d4a3c' : tijolo(x, y); if (y === barra || y === barra + 1) return '#7d3b2a';
+    if (x > fim(y) || x < ini(y)) return null; if (x > fim(y) - 2 || x < ini(y) + 2) return '#4a2a22'; const f = falha(x, y); if (f > 0.71) return f < 0.725 ? '#6d4a3c' : tijolo(x, y); if (y === barra || y === barra + 1) return '#7d3b2a';
     const s = mancha(x, y, 40, 5) + bayer(x, y) * 0.25; return y > barra ? (s > 0.8 ? '#2f8a86' : '#26777a') : s > 0.85 ? '#f3d9a4' : s < 0.35 ? '#ddb878' : '#e9c88c';
   });
   for (let x = 2; x < w - 4; x += 5 + Math.floor(acaso(x, 1) * 6)) { const a = 4 + Math.floor(acaso(x, 2) * 8), k = ['#5fae6e', '#8fd0b0', '#c98a3c', '#7fb8c9'][Math.floor(acaso(x, 3) * 4)]; pintar(c, Molde.de(7, a + 1, (i, b) => Math.abs(i - 3) <= (b / a) * 3), x, topo - a, PRETO); pintar(c, Molde.de(5, a - 1, (i, b) => Math.abs(i - 2) <= (b / a) * 2), x + 1, topo - a + 2, k); }

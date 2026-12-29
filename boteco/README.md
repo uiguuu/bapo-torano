@@ -29,7 +29,7 @@ A rodada começa tranquila. Uma única desavença acontece no bar, e daí em dia
 
 As telas são as duas imagens aprovadas em `../propostas/visual-1/`: placa de boteco, cartaz de preço, lousa e lambe-lambe no muro. A barra, Achar, a ficha e Opções usam os mesmos materiais. Nenhuma função nova, e as rodadas são as mesmas da versão 9.
 
-- Tudo é pintado por código, numa grade de pixels igual à da cena, em `src/ui/tinta/` (pincel, letras e materiais) e `src/ui/telas/` (cada tela). `telas/grade.ts` decide quantos pixels da tela vale um pixel do desenho.
+- Tudo é pintado por código, numa grade de pixels igual à da cena, em `src/ui/tinta/` (pincel, letras e materiais) e `src/ui/telas/` (cada tela). `telas/grade.ts` decide quantos pixels da tela vale um pixel do desenho. No computador, as peças ocupam uns 60% da janela, centralizadas, com o bairro em volta; em celular e tela de toque, os botões ficam grandes.
 - Cada peça é um elemento de verdade, com o texto dentro para leitor de tela. A pintura fica num canvas por baixo.
 - As caras dos cartazes são fotos do Bapinho do jogo, tiradas por `src/cena/retrato.ts`. A pose sai do que a pessoa mais fez na rodada.
 - As duas letras da lousa e dos botões são nossas: `npm run letras` as desenha a partir de `src/ui/tinta/tracos.ts`. As dos cartazes são Lilita One e Barlow Semi Condensed, com licença OFL. Vão todas dentro do HTML.

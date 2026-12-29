@@ -32,7 +32,7 @@ async function medida([l, a]) {
 }
 
 async function medidas() {
-  const todas = [[390, 844], [360, 640], [430, 932], [844, 390], [667, 375], [768, 1024], [1024, 768], [1280, 720], [1366, 641], [1600, 900], [1920, 945], [1920, 1080]], fila = [...todas];
+  const todas = [[390, 844], [360, 640], [430, 932], [844, 390], [667, 375], [768, 1024], [1024, 768], [1280, 720], [1366, 641], [1600, 900], [1920, 945], [1920, 1080], [960, 560], [2560, 1440]], fila = [...todas];
   await Promise.all([0, 1, 2].map(async () => { for (let m; (m = fila.shift());) await medida(m); })); ok(`nada cortado nem sobreposto em ${todas.length} tamanhos de tela`);
 }
 

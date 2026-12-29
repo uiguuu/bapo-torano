@@ -113,7 +113,7 @@ export function iniciarJogo(): void {
 
   const redimensionar = () => palco.tamanho(innerWidth, innerHeight, palco.grossura ? devicePixelRatio || 1 : qualidade.proporcao);
   /** Refaz as pinturas da interface para a janela de agora. */
-  const pintarTelas = () => { const g = medirGrade(innerWidth, innerHeight); vestirGrade(g); estudio.esquecer(); if (!$('abertura').hidden) pintarAbertura(g, foto); resultado.redesenhar(g); };
+  const pintarTelas = () => { const g = medirGrade(innerWidth, innerHeight, matchMedia('(pointer: coarse)').matches); vestirGrade(g); estudio.esquecer(); if (!$('abertura').hidden) pintarAbertura(g, foto); resultado.redesenhar(g); };
   addEventListener('resize', () => { redimensionar(); pintarTelas(); }); redimensionar(); ligarFundos();
 
   // ------------------------------------------------------------- laço
