@@ -190,7 +190,7 @@ Experimentar ruas e interiores feitos à mão em combinações variadas antes de
 
 ## Decisões em aberto
 
-- O que encerra uma rodada se a briga acabar cedo ou durar demais? No boteco, a rodada acaba com seis segundos de calma. Sem sobreviventes, não há vencedor.
+- O que encerra uma rodada se a briga acabar cedo ou durar demais? No boteco, a rodada acaba com seis segundos de calma. Sem sobreviventes, não há vencedor. Na ladeira, desde 29 de dezembro, uma calmaria não encerra mais a rodada com a maioria de pé: o Igor reclamou das paradas e de acabar com quase todo mundo vivo. Quem descansou volta a ter vontade e cobra um rancor ou uma rixa. Continua sem morte por sorteio nem por cota. Falta ele dizer se cinco a seis minutos é um bom tamanho.
 - Qual parcela do chat precisa participar para a partida parecer satisfatória? Como dar visibilidade a essas pessoas?
 - Hoje a sequência de acidentes credita quem causou cada queda, sem dividir com quem começou a briga. Isso basta quando a sequência for longa, como no trânsito?
 - Qual o custo de física 3D necessário para quedas e objetos convincentes? Quais aproximações bastam?

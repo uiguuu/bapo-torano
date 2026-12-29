@@ -45,7 +45,7 @@ async function acesso() {
   await p.waitForTimeout(60); assert.match(await p.textContent('#nomes-aviso'), /^2\.000 nomes/); const levou = Date.now() - antes; assert.ok(levou < 1500, `colar demorou ${levou} ms`); assert.equal(await p.evaluate(() => document.getElementById('nomes').scrollTop), 0, 'a lista colada começa pelo começo'); await foto(p, 'dois-mil-nomes');
   await p.fill('#nomes', ''); await p.waitForTimeout(80); assert.match(await p.textContent('#nomes-aviso'), /inventados/);
   await p.focus('#iniciar'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#abertura')); await p.keyboard.press('m'); await p.click('#ver-opcoes'); assert.equal(await p.isChecked('#op-som'), false); await p.click('#ver-opcoes'); await ateOFim(p); await p.waitForTimeout(300);
-  for (const [papel, nome] of [['heading', /Nenzinha/], ['button', /2º.*Marcílio Juízo.*38 pontos/], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
+  for (const [papel, nome] of [['heading', /Evaldo Bigorna/], ['button', /2º.*Helinho Curto.*53 pontos/], ['button', 'Outra rodada'], ['button', 'Ver o bairro']]) assert.equal(await quantos(papel, nome), 1, `${papel} ${nome}`);
   await p.keyboard.press('Tab'); await p.focus(TIRAS[0]); await foto(p, 'foco-tira'); await p.focus('#mais-uma'); await foto(p, 'foco-outra'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.ok(await p.isHidden('#resumo')); const s = await semente(p); await p.keyboard.press('n'); await p.waitForTimeout(100); assert.notEqual(await semente(p), s);
   ok(`2.000 nomes colam em ${levou} ms, o teclado faz tudo e o leitor de tela lê o cartaz`); await p.close();
 }

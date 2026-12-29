@@ -23,7 +23,7 @@ No fim aparece o cartaz de quem venceu. **Outra rodada** segue o jogo, **Ver o b
 
 A lista aceita até 2.000 nomes, um por linha ou separados por vírgula. O bairro cresce até 152 moradores para caber mais gente; se ainda sobrarem nomes, cada rodada sorteia quem entra.
 
-A rodada começa tranquila. Uma única desavença acontece no bar, e daí em diante só valem as decisões dos moradores. Às vezes ninguém briga, às vezes fica no bar, às vezes desce a escada ou sai pela janela. No fim, entre os sobreviventes, vence quem fez mais bagunça.
+A rodada começa tranquila. Uma única desavença acontece no bar, e daí em diante só valem as decisões dos moradores. Às vezes fica no bar, às vezes desce a escada ou sai pela janela. Quando a briga esfria com muita gente de pé, alguém lembra de quem bateu nele, ou de uma rixa antiga, e vai tirar satisfação. No fim, entre os sobreviventes, vence quem fez mais bagunça.
 
 ## O visual da versão 10
 
@@ -165,6 +165,7 @@ npm run economia    # desenho antes e depois da economia, na mesma cena
 npm run medir       # desempenho; grava medicoes/v7/. Feche outros programas antes
 npm run comparar    # modelo da v2 contra o low poly, na mesma cena; cerca de 30 segundos
 npm run letalidade  # mortes, desmaios e sobreviventes; aceita quantidade, semente inicial e letalidade
+npm run ritmo       # pausas, duração e quantos sobram nas rodadas como o jogo abre; aceita quantas, primeira semente e moradores
 npm run modelo      # fotografa a folha de modelo do Bapinho
 npm run rodadas     # estatísticas de muitas rodadas; aceita quantidade, semente inicial e --detalhe
 ```
@@ -211,6 +212,7 @@ Nada foi publicado. O jogo já está no formato que o GitHub Pages serve:
 | Socos e arremessos | `src/sim/regras/combate.ts` |
 | Agarrar e jogar, escudo, quedas em cadeia, tropeços | `agarrao.ts`, `defesa.ts`, `cadeia.ts`, `acidentes.ts`, em `src/sim/regras/` |
 | O que começa a confusão e quando ela acaba | `src/sim/regras/incidentes.ts` |
+| Como a briga volta quando esfria, e quantos de pé bastam para acabar | `src/sim/regras/retorno.ts` |
 | Movimento, colisão e voo | `src/sim/fisica/` |
 | Quanto machuca, quem morre | `LETALIDADE` em `parametros.ts` e `src/sim/regras/ferimentos.ts` |
 | Quanto vale cada bagunça | `BAGUNCA` em `parametros.ts` e `src/sim/regras/bagunca.ts` |
@@ -284,4 +286,4 @@ O auge de uma briga da versão 7, em quadros por segundo, está em [`medicoes/v7
 
 - **Foco:** grupo de duas ou mais pessoas em que alguém ataca alguém. Grupos a menos de 3 m, sem parede no meio, contam como um só.
 - **Envolvido:** deu ou recebeu golpe ou impacto de objeto, ou foi arremessado. Quem só levou encontrão ou perdeu a mesa conta como afetado.
-- **Fim da rodada:** seis segundos sem ninguém brigando, fugindo ou desmaiado e sem nada voando. O placar congela nesse momento.
+- **Fim da rodada:** seis segundos sem ninguém brigando, fugindo ou desmaiado e sem nada voando, com menos da metade do bairro de pé. O quanto varia de rodada para rodada, de 30% a 48%. Se ninguém acertar ninguém por 45 segundos, ou depois de 10 minutos, acaba do jeito que estiver. O placar congela nesse momento.

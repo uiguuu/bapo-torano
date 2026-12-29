@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node empacotar.mjs",
     "test": "node --test --test-concurrency=4 testes/*.test.ts",
+    "ritmo": "node testes/ritmo.ts",
     "rodadas": "node testes/rodadas.ts",
     "letalidade": "node testes/letalidade.ts",
     "navegador": "node testes/navegador.mjs && node testes/navegador-bairro.mjs && node testes/navegador-ladeira.mjs && node testes/navegador-v6.mjs && node testes/navegador-v7.mjs && node testes/navegador-v10.mjs && node testes/navegador-telas.mjs && node testes/roteiro-navegador.mjs",

@@ -56,8 +56,8 @@ export class Mundo {
   readonly rotas: Rotas;
   /** A briga e a propagação da versão 6. Só existem onde há relevo; nos mapas antigos nunca ligam. */
   readonly briga: boolean; readonly espalha: boolean;
-  /** Moradores ao volante, da versão 7. */
-  readonly motoristas: boolean;
+  /** Moradores ao volante, da versão 7; e a briga que esfria e volta (regras/retorno.ts), que não vale nas rodadas antigas nem nas demonstrações. */
+  readonly motoristas: boolean; readonly retorno: boolean;
   readonly rng: Rng;
   readonly grade: Grade;
   /** Índices de pessoas e de mesas e cadeiras por região. Refeitos a cada passo. */
@@ -109,7 +109,7 @@ export class Mundo {
     this.ajustes = { ...AJUSTES_PADRAO, ...opcoes.ajustes };
     this.planta = opcoes.planta ?? BOTECO;
     this.rotas = opcoes.rotas ?? 'natural';
-    this.briga = !!this.planta.relevo && this.ajustes.briga >= 0.5; this.espalha = !!this.planta.relevo && this.ajustes.espalha >= 0.5; this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5;
+    this.briga = !!this.planta.relevo && this.ajustes.briga >= 0.5; this.espalha = !!this.planta.relevo && this.ajustes.espalha >= 0.5; this.motoristas = !!this.planta.relevo && this.ajustes.transito >= 0.5 && this.ajustes.motoristas >= 0.5; this.retorno = this.motoristas && this.briga && this.espalha && this.incidentes && !opcoes.ensaio;
     const regioes = this.planta.bairro?.regioes ?? this.planta.saloes;
     this.violenciaEm = regioes.map(() => -99); this.envolvidosEm = regioes.map(() => 0);
     this.vidros = this.planta.vidros.map(() => ({ quebrado: false, trinca: 0, t: -1, autor: -1 })); this.recontarVidros();

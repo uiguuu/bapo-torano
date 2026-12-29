@@ -8,7 +8,7 @@ import { doPerfil, LADEIRA_V5, LADEIRA_V6, LADEIRA_V7, type Perfil } from '../sr
 const LISTA: [titulo: string, repare: string, mapa: Mapa, semente: number, perfil: Perfil['id'] | 'v7' | 'v6' | 'v5', rotas: Rodada['rotas'], t: number][] = [
   ['Briga lotada', 'Entre 0:24 e 0:28, dez a doze pessoas brigam juntas no bar, e a câmera fica quieta.', 'ladeira', 17, 'v7', 'natural', 22],
   ['Dois amigos pegam um carro', 'Em 0:13 duas pessoas da mesma turma entram, uma de cada lado, e saem dirigindo em 0:14.', 'ladeira', 2, 'v7', 'natural', 10],
-  ['Dos botijões ao carro', 'Em 1:14 três botijões explodem quase juntos, e o carro ao lado vai logo atrás.', 'ladeira', 136, 'v7', 'natural', 71],
+  ['Dos botijões ao carro', 'Em 0:40 três botijões explodem quase juntos, e um carro vai logo atrás.', 'ladeira', 41, 'v7', 'natural', 37],
   ['Fugiu de carro', 'Em 0:39 alguém larga a briga e corre para um carro vazio. Quem vinha atrás fica para trás, e outra pessoa ainda pula de carona.', 'ladeira', 7, 'v7', 'natural', 38],
   ['Capotou, e quem dirigia voou', 'Em 0:23 o carro desvia de um pedestre, acerta a lixeira e capota. Quem dirigia é jogado para fora e quem estava de carona vai rolando junto.', 'ladeira', 116, 'v7', 'natural', 20],
   ['Só porrada', 'Briga comum, sem acidente de carro nem tiro. Uma pessoa sai pela vidraça em 0:27, há cadeirada em 0:59 e golpes de troco a rodada toda.', 'ladeira', 118, 'v6', 'natural', 17],

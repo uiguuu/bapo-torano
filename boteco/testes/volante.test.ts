@@ -14,6 +14,7 @@ import type { Evento, Pessoa } from '../src/sim/tipos.ts';
 import { embarcar } from '../src/sim/volante/embarque.ts';
 import { aoLado, dandoAVolta, motorista, VAGAS } from '../src/sim/volante/lugares.ts';
 import { Fiscal } from './apoio/fiscal.ts';
+import { LIMITE } from './ritmo-rodadas.ts';
 
 function rua(semente = 5) {
   const m = criarMundo(rodadaPadrao('ladeira', semente), false), f = new Fiscal(m), ev: Evento[] = [];
@@ -112,6 +113,6 @@ test('voltar no tempo com gente dentro do carro repete tudo igual', () => {
 
 test('rodadas inteiras terminam, com todas as conferências, e a rua não vira o assunto', () => {
   let embarques = 0, porBatida = 0, mortes = 0;
-  for (const s of [2, 8]) { const m = criarMundo(rodadaPadrao('ladeira', s)), f = new Fiscal(m); while (m.fase !== 'fim' && m.t < 260) f.passo(); f.final(260); embarques += m.contagem.embarques; mortes += m.mortes.length; porBatida += m.mortes.filter((x) => x.causa === 'batida' || x.causa === 'atropelado').length; }
+  for (const s of [2, 8]) { const m = criarMundo(rodadaPadrao('ladeira', s)), f = new Fiscal(m); while (m.fase !== 'fim' && m.t < LIMITE) f.passo(); f.final(LIMITE); embarques += m.contagem.embarques; mortes += m.mortes.length; porBatida += m.mortes.filter((x) => x.causa === 'batida' || x.causa === 'atropelado').length; }
   assert.ok(embarques >= 4); assert.ok(porBatida <= mortes * 0.25, `${porBatida} de ${mortes}`);
 });

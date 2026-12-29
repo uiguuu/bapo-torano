@@ -6,6 +6,7 @@ import { cairNoChao } from './quedas.ts';
 import { levantar } from './corpo.ts';
 import { derramar } from './garrafas.ts';
 import { ofender } from './motivos.ts';
+import { retornar, temMais } from './retorno.ts';
 import { desistir, ESPERANDO_INCIDENTE, mandar } from './rotina.ts';
 
 /** Uma única desavença abre a rodada de um salão. Daí em diante só valem as decisões dos moradores. */
@@ -87,7 +88,9 @@ function acontecer(m: Mundo, d: Direcao): void {
 
 export function dirigir(m: Mundo): void {
   for (const d of m.direcoes) conduzir(m, d);
-  if (m.direcoes.every((d) => d.etapa === 'feito')) encerrar(m);
+  if (!m.direcoes.every((d) => d.etapa === 'feito')) return;
+  retornar(m);
+  encerrar(m);
 }
 
 function conduzir(m: Mundo, d: Direcao): void {
@@ -127,7 +130,7 @@ function encerrar(m: Mundo): void {
   if (m.tFim < 0) m.tFim = m.t;
   if (m.t - m.tFim > 2.5) m.fase = 'calmaria';
   // Ninguém é julgado com algo ainda no ar: objeto voando, corpo caindo ou gente que vai acordar.
-  if (m.t - m.tFim > 6 && !m.pessoas.some((p) => FORA_DE_ACAO.has(p.estado)) && !m.objetos.some((o) => o.estado === 'voando') && !m.perigoAtivo) {
+  if (m.t - m.tFim > 6 && !m.pessoas.some((p) => FORA_DE_ACAO.has(p.estado)) && !m.objetos.some((o) => o.estado === 'voando') && !m.perigoAtivo && !temMais(m)) {
     m.fase = 'fim'; m.evento('fim', -1);
     for (const r of m.rodados) if (r.estado === 'pe') r.autor = -1; // placar fechado: cadeira que ainda anda devagar não é mais embalo de ninguém
   }
