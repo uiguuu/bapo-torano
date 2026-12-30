@@ -1,6 +1,0 @@
-Ladeira-v7.html briga v6 com motoristas medio {"quadros":880,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":14,"acimaDe25ms":0,"de":22,"ate":34}
-Ladeira-v7.html briga v6 com motoristas original {"quadros":869,"fps":74.6,"mediana":13.3,"p95":13.4,"p99":13.4,"pior":66.7,"acimaDe25ms":1,"de":34,"ate":46}
-Ladeira-v6.html briga v6 sem motoristas medio {"quadros":880,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.9,"acimaDe25ms":0,"de":22,"ate":34}
-Ladeira-v6.html briga v6 sem motoristas original {"quadros":872,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.5,"acimaDe25ms":0,"de":34,"ate":46}
-Ladeira-v7.html briga v6 com motoristas medio {"quadros":426,"fps":74.3,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":66.8,"acimaDe25ms":1,"de":72,"ate":78}
-Ladeira-v7.html briga v6 com motoristas original {"quadros":418,"fps":74.3,"mediana":13.3,"p95":13.4,"p99":13.4,"pior":66.7,"acimaDe25ms":1,"de":78,"ate":84}

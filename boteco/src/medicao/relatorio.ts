@@ -19,7 +19,7 @@ export function escreverRelatorio(r: Medicao, node: LinhaNode[], maquina: Maquin
   });
   return `# Medições de desempenho
 
-Gerado por \`npm run medir\` em ${r.data.slice(0, 10)}. Os dados completos estão em \`navegador.json\` e \`node.json\`. Os números da versão 3 continuam em [../RESULTADOS.md](../RESULTADOS.md).
+Gerado por \`npm run medir\` em ${r.data.slice(0, 10)}. Os dados completos estão em \`navegador.json\` e \`node.json\`.
 
 - Processador: ${maquina.processador}, ${maquina.memoriaGB} GB de memória, ${maquina.sistema}
 - Placa de vídeo informada pelo navegador: ${r.placa}

@@ -1,4 +1,4 @@
-// Copia o HTML autocontido para a raiz do projeto. As versões anteriores ficam em arquivo/versoes-antigas e nunca são reescritas.
+// Copia o HTML autocontido para a raiz do projeto.
 import { copyFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const de = fileURLToPath(new URL('./dist/index.html', import.meta.url));

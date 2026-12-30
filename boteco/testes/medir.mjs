@@ -9,7 +9,7 @@ import { PLANO } from '../src/medicao/plano.ts';
 import { escreverRelatorio } from '../src/medicao/relatorio.ts';
 import { abrirBoteco } from './navegador/abrir.mjs';
 
-const pasta = fileURLToPath(new URL('../medicoes/v7/', import.meta.url)); mkdirSync(pasta, { recursive: true });
+const pasta = fileURLToPath(new URL('../resultados/medicoes/', import.meta.url)); mkdirSync(pasta, { recursive: true });
 const gravar = (nome, dados) => writeFileSync(`${pasta}${nome}.json`, JSON.stringify(dados, null, 2)), ler = (nome) => JSON.parse(readFileSync(`${pasta}${nome}.json`, 'utf8'));
 
 const etapas = {

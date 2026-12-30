@@ -34,7 +34,7 @@ export const LOTACAO: Readonly<Record<Mapa, { min: number; max: number; padrao: 
   boteco: { min: ELENCO.length, max: ELENCO.length, padrao: ELENCO.length },
   patio: { min: 1, max: 1000, padrao: 250 },
 };
-/** Como o jogo abre. A ladeira abre no caos intenso com tiros, escolha do Igor depois de jogar a versão 5; o quarteirão e o boteco continuam como eram. */
+/** Como o jogo abre. A ladeira abre no caos intenso com tiros; o quarteirão e o boteco continuam como eram. */
 export const rodadaPadrao = (mapa: Mapa, semente: number): Rodada => ({ mapa, semente, moradores: LOTACAO[mapa].padrao, rotas: 'natural', ajustes: mapa === 'ladeira' ? { ...LADEIRA_V7 } : ehBairro(mapa) ? doPerfil('rapido') : { ...AJUSTES_PADRAO }, ensaio: null });
 
 /** 26 por salão. O pátio repete o salão quantas vezes precisar. */

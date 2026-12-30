@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { abrirBoteco } from './navegador/abrir.mjs';
 import { QUARTEIRAO, umaVolta } from './navegador/volta.mjs';
 
-/** A prova longa, com 96 voltas em três páginas, parou em 47 programas (medicoes/v10/estabilidade.txt). A folga é para uma ou outra variação rara. */
+/** A prova longa, com 96 voltas em três páginas, parou em 47 programas. A folga é para uma ou outra variação rara. */
 const TETO = 50, AQUECER = 2;
 const voltas = Number(process.argv[2] ?? 8), paginas = Number(process.argv[3] ?? 2), { b, pagina, erros, rede } = await abrirBoteco();
 async function maratona(k) {

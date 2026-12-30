@@ -1,9 +1,0 @@
-import type { Caneta } from '../base/caneta.ts';
-
-/** Piscina com borda de pedra, água em dois tons e escadinha. */
-export function piscina(c: Caneta, w: number, d: number): void {
-  c.objeto('piscina', 'estrutura', () => { for (const k of [-1, 1]) c.s('#fbf1dc', w, 0.2, 0.3, 0, 0, k * (d / 2 - 0.15)).s('#fbf1dc', 0.3, 0.2, d - 0.6, k * (w / 2 - 0.15), 0, 0); c.s('#35b6dc', w - 0.6, 0.12, d - 0.6, 0, 0, 0); const n = Math.round(d / 0.55); for (let i = 0; i < n; i++) c.p('#7fdcf0', 0.5 + (i % 3) * 0.2, 0.008, 0.07, ((i * 5) % 4 - 1.5) * (w / 6), 0.12, -d / 2 + 0.55 + (i * (d - 1.1)) / (n - 1)); for (const x of [-0.2, 0.2]) c.p('#e4e8ea', 0.05, 0.6, 0.05, x, 0.12, d / 2 - 0.42).p('#e4e8ea', 0.05, 0.05, 0.4, x, 0.7, d / 2 - 0.26).p('#e4e8ea', 0.05, 0.5, 0.05, x, 0.2, d / 2 - 0.08); });
-}
-export function espreguicadeira(c: Caneta, cor: string): void { c.objeto('espreguicadeira', 'mobiliario', () => { c.s('#fffdf4', 0.62, 0.07, 1.6, 0, 0.26, 0.1).p(cor, 0.5, 0.05, 1.2, 0, 0.33, 0.26).p(cor, 0.5, 0.14, 0.2, 0, 0.33, -0.44).p(cor, 0.5, 0.3, 0.16, 0, 0.33, -0.62).p('#fffdf4', 0.52, 0.12, 0.12, 0, 0.63, -0.64); for (const x of [-1, 1]) for (const z of [-0.6, 0.8]) c.p('#dfe4e4', 0.06, 0.26, 0.06, x * 0.27, 0, z); }); c.ponto(0.66, 0.3, 'deitar', 'Tomar sol', 270, [0, 0.38, 0.1]); }
-export function guardaSol(c: Caneta, a: string, b: string): void { c.objeto('guarda-sol', 'mobiliario', () => { c.disco('#d8c8aa', 0.24, 0.12, 0, 0, 0, 3, true).p('#fffdf4', 0.06, 1.9, 0.06, 0, 0.12, 0).p(a, 1.7, 0.07, 1.1, 0, 1.82, 0).p(a, 1.1, 0.07, 1.7, 0, 1.822, 0).p(b, 1.1, 0.08, 1.1, 0, 1.87, 0).p(a, 0.6, 0.09, 0.6, 0, 1.94, 0).p(b, 0.14, 0.12, 0.14, 0, 2.02, 0); }); }
-export function boia(c: Caneta, cor: string, x: number, z: number, y = 0.12): void { c.objeto('boia', 'detalhe', () => { for (const k of [-1, 1]) c.p(cor, 0.6, 0.12, 0.16, x, y, z + k * 0.22).p('#fffdf4', 0.16, 0.12, 0.3, x + k * 0.22, y, z); }); }

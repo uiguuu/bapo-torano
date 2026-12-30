@@ -1,8 +1,0 @@
-chapeu   palha 178, bone 178, bone-virado 178, gorro 222, coco 202, chef 128, obra 274, bombeiro 235, quepe 226, couro 189, lenco 330, coroa 216, festa 124, panela 154, cone 112, viseira 148, faixa 160, flor 196, pescador 178
-cabelo   curto 126, topete 258, black 154, moicano 252, cuia 126, liso 306, chiquinhas 278, coque 215, cachos 443, dreads 486, rabo 202, coroinha 96, espetado 214
-oculos   redondo 196, quadrado 172, gatinho 224, escuro 236, piloto 256, coracao 272, estrela 252, natacao 216, tapa-olho 130, monoculo 80
-bigode   bigodao 34, enrolado 112, fininho 20, ferradura 34, cavanhaque 38, barba 146, barbona 198, costeletas 64
-roupa    camiseta 200, regata 80, listrada 272, varzea 250, social 310, florida 414, xadrez 310, moletom 304, jaqueta 246, terno 278, colete-social 235, jaleco 273, enfermagem 243, macacao 318, refletivo 239, limpeza 314, bombeiro 368, dolma 390, avental 326, vestido 384
-calca    bermuda 190, comprida 190, jeans 214, esporte 190, refletiva 238, pijama 190, saia 48
-sapato   chinelo 156, tenis 220, social 172, bota 284, galocha 268, chuteira 300, pantufa 212
-extra    gravata 91, borboleta 78, cachecol 100, medalha 75, apito 72, estetoscopio 70, mochila 160, bolsa 124, violao 191, boia 144, asas 152

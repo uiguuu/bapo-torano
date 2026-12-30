@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 /** Como os testes abrem o Edge: perfil temporário, com placa de vídeo. As configurações do navegador do usuário não mudam. */
 export const NAVEGADOR = { channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] };
 
-/** Abre o Ladeira-v11.html final (ou o que estiver em HTML=, contado da raiz: arquivo/versoes-antigas/Ladeira-v7.html) como arquivo local e anota erros do console e acessos à rede. */
+/** Abre o Ladeira-v11.html final (ou o que estiver em HTML=, contado da raiz) como arquivo local e anota erros do console e acessos à rede. */
 export async function abrirBoteco() {
   const b = await chromium.launch(NAVEGADOR), erros = [], rede = [], url = new URL(`../../../${process.env.HTML ?? 'Ladeira-v11.html'}`, import.meta.url).href;
   async function pagina(largura, altura, endereco = '') {

@@ -1,6 +1,0 @@
-Ladeira-v6.html briga v6 medio {"quadros":877,"fps":75,"mediana":13.3,"p95":13.7,"p99":13.8,"pior":13.9,"acimaDe25ms":0,"de":66,"ate":78}
-Ladeira-v6.html briga v6 original {"quadros":870,"fps":74.6,"mediana":13.3,"p95":13.6,"p99":13.8,"pior":53.3,"acimaDe25ms":2,"de":78,"ate":90}
-Ladeira-v6.html briga v5 medio {"quadros":875,"fps":74.6,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":66.7,"acimaDe25ms":1,"de":55,"ate":67}
-Ladeira-v6.html briga v5 original {"quadros":870,"fps":74.7,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":53.3,"acimaDe25ms":1,"de":67,"ate":79}
-Ladeira.html briga v5 medio {"quadros":863,"fps":74.5,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":80,"acimaDe25ms":1,"de":55,"ate":67}
-Ladeira.html briga v5 original {"quadros":874,"fps":75,"mediana":13.3,"p95":13.4,"p99":13.5,"pior":13.5,"acimaDe25ms":0,"de":67,"ate":79}

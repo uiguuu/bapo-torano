@@ -1,11 +1,11 @@
 # Testa o jogo e publica só o HTML pronto no GitHub Pages.
 # A publicação fica desligada até a variável PUBLICAR_PAGES do repositório valer "sim".
-name: Testar e publicar
+name: Publicar
 
 on:
   push:
     branches: [main]
-    paths: ['boteco/**', 'arquivo/**', '.github/workflows/publicar.yml']
+    paths: ['boteco/**', '.github/workflows/publicar.yml']
   workflow_dispatch:
 
 permissions:
