@@ -1,7 +1,5 @@
 # Bapo Torano
 
-Simulação de briga em pixel art, para navegador.
-
 [Jogar](https://uiguuu.github.io/bapo-torano/)
 
 ![Bapo Torano](docs/bairro.png)
